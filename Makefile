@@ -1,67 +1,74 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -Iinclude
 
-SRC_DIR   = src
-BUILD_DIR = build
+SRC_DIR    = src
+BUILD_DIR  = build
 ASSETS_DIR = assets
-TARGET    = $(BUILD_DIR)/noometernal
+TARGET     = $(BUILD_DIR)/noometernal
 
-SOURCES   = $(wildcard $(SRC_DIR)/*.c)
-OBJECTS   = $(SOURCES:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
+SOURCES    = $(wildcard $(SRC_DIR)/*.c)
+OBJECTS    = $(SOURCES:.c=.o)
 
 # ---------- raylib as submodule ----------
-RAYLIB_DIR = lib/raylib
+RAYLIB_DIR     = lib/raylib
 RAYLIB_SRC_DIR = $(RAYLIB_DIR)/src
-RAYLIB_LIB = $(RAYLIB_SRC_DIR)/libraylib.a
+RAYLIB_LIB     = $(RAYLIB_SRC_DIR)/libraylib.a
 
 # We need raylib headers
 CFLAGS += -I$(RAYLIB_SRC_DIR) -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33
 
-# Detect OS for system libs
 UNAME_S := $(shell uname -s)
 
 RAYLIB_SYS_LIBS =
 
 ifeq ($(UNAME_S),Linux)
-    # Ubuntu / other Linux
-    RAYLIB_SYS_LIBS = -lGL -lm -lpthread -ldl -lrt -lX11
+	RAYLIB_SYS_LIBS = -lGL -lm -lpthread -ldl -lrt -lX11
 endif
 
 ifeq ($(UNAME_S),Darwin)
-    # macOS (Intel + Apple Silicon)
-    RAYLIB_SYS_LIBS = \
-        -framework CoreVideo \
-        -framework IOKit \
-        -framework Cocoa \
-        -framework OpenGL \
-        -framework AudioToolbox \
-        -framework CoreAudio
+	RAYLIB_SYS_LIBS = \
+		-framework CoreVideo \
+		-framework IOKit \
+		-framework Cocoa \
+		-framework OpenGL \
+		-framework AudioToolbox \
+		-framework CoreAudio
 endif
 
-# ---------- Targets ----------
+# ---------- Default target ----------
+all: build-all
 
-all: $(TARGET)
+# ---------- Build raylib ----------
+build-lib: $(RAYLIB_LIB)
 
-# Link: your objects + raylib static lib + system libs
+$(RAYLIB_LIB):
+	$(MAKE) -C $(RAYLIB_SRC_DIR) PLATFORM=PLATFORM_DESKTOP
+
+# ---------- Build project (+ raylib first) ----------
+build-all: $(RAYLIB_LIB) $(TARGET)
+
 $(TARGET): $(OBJECTS) $(RAYLIB_LIB)
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(OBJECTS) $(RAYLIB_LIB) $(RAYLIB_SYS_LIBS) -o $(TARGET)
 	@echo "Build complete: $(TARGET)"
 
-# Your game sources
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
-	@mkdir -p $(BUILD_DIR)
+# ---------- Compile .c → .o directly in src/ ----------
+$(SRC_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Build raylib using its own Makefile
-$(RAYLIB_LIB):
-	$(MAKE) -C $(RAYLIB_SRC_DIR) PLATFORM=PLATFORM_DESKTOP
-
+# ---------- CLEAN ----------
 clean:
+	rm -f $(SRC_DIR)/*.o
 	rm -rf $(BUILD_DIR)
+
+clean-lib:
 	$(MAKE) -C $(RAYLIB_SRC_DIR) clean || true
 
+clean-all: clean
+	$(MAKE) -C $(RAYLIB_SRC_DIR) clean || true
+
+# ---------- RUN ----------
 run: $(TARGET)
 	./$(TARGET)
 
-.PHONY: all clean run
+.PHONY: all build-all build-lib clean clean-lib clean-all run
