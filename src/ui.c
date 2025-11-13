@@ -76,22 +76,66 @@ void DrawHomeScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 100});
 
-    // Player card
-    int cardW = 380;
-    int cardH = 190;
-    DrawRectangle(20, 20, cardW, cardH, (Color){0, 0, 0, 200});
-    DrawRectangleLinesEx((Rectangle){20, 20, cardW, cardH}, 3, ORANGE);
-
-    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name, 35, 35, 42, ORANGE);
-    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("LEVEL %d", player->level), 35, 90, 28, WHITE);
-
-    DrawRectangle(35, 135, 300, 28, (Color){40, 0, 0, 255});
+    // === PLAYER STATS CARD (thème DOOM) ===
+    int cardW = 420;
+    int cardH = 240;
+    int cardX = 30;
+    int cardY = 30;
+    
+    // Background sombre avec effet dégradé
+    DrawRectangle(cardX, cardY, cardW, cardH, (Color){15, 5, 5, 230});
+    DrawRectangleGradientV(cardX, cardY, cardW, cardH, (Color){40, 10, 0, 180}, (Color){10, 5, 5, 230});
+    
+    // Bordure double style DOOM
+    DrawRectangleLinesEx((Rectangle){cardX, cardY, cardW, cardH}, 4, (Color){255, 69, 0, 255});
+    DrawRectangleLinesEx((Rectangle){cardX + 4, cardY + 4, cardW - 8, cardH - 8}, 2, (Color){180, 40, 0, 200});
+    
+    // Nom du joueur avec effet ombre
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name, cardX + 18, cardY + 18, 48, (Color){60, 0, 0, 255});
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name, cardX + 15, cardY + 15, 48, (Color){255, 69, 0, 255});
+    
+    // Niveau avec icône
+    DrawDoomText(assets->doomFont, assets->fontLoaded, "LVL", cardX + 15, cardY + 75, 24, (Color){150, 150, 150, 255});
+    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->level), cardX + 75, cardY + 70, 32, (Color){255, 200, 0, 255});
+    
+    // Barre XP avec effet 3D
+    int xpBarX = cardX + 15;
+    int xpBarY = cardY + 120;
+    int xpBarW = cardW - 30;
+    int xpBarH = 35;
+    
+    // Ombre de la barre
+    DrawRectangle(xpBarX + 2, xpBarY + 2, xpBarW, xpBarH, (Color){0, 0, 0, 100});
+    
+    // Fond de la barre
+    DrawRectangle(xpBarX, xpBarY, xpBarW, xpBarH, (Color){60, 10, 0, 255});
+    
+    // Progression XP avec dégradé
     float xpPercent = (float)player->xp / player->maxXP;
-    DrawRectangle(35, 135, (int)(300 * xpPercent), 28, ORANGE);
-    DrawRectangleLinesEx((Rectangle){35, 135, 300, 28}, 2, ORANGE);
-
-    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d / %d XP", player->xp, player->maxXP), 40, 138, 20, WHITE);
-    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("SOULS: %d", player->souls), 35, 165, 30, GOLD);
+    int xpFillWidth = (int)(xpBarW * xpPercent);
+    DrawRectangleGradientH(xpBarX, xpBarY, xpFillWidth, xpBarH, (Color){255, 140, 0, 255}, (Color){255, 69, 0, 255});
+    
+    // Bordures de la barre XP
+    DrawRectangleLinesEx((Rectangle){xpBarX, xpBarY, xpBarW, xpBarH}, 3, (Color){255, 69, 0, 255});
+    DrawRectangleLinesEx((Rectangle){xpBarX + 2, xpBarY + 2, xpBarW - 4, xpBarH - 4}, 1, (Color){100, 30, 0, 200});
+    
+    // Texte XP centré
+    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d / %d XP", player->xp, player->maxXP), 
+                 xpBarX + xpBarW/2 - 70, xpBarY + 7, 22, WHITE);
+    
+    // Séparateur
+    DrawRectangle(cardX + 15, cardY + 170, cardW - 30, 2, (Color){255, 69, 0, 150});
+    
+    // SOULS avec effet brillant
+    DrawDoomText(assets->doomFont, assets->fontLoaded, "SOULS", cardX + 15, cardY + 185, 26, (Color){150, 120, 0, 255});
+    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->souls), cardX + 140, cardY + 180, 36, (Color){255, 215, 0, 255});
+    
+    // Petit effet de particules (décoration)
+    for (int i = 0; i < 3; i++) {
+        int px = cardX + cardW - 30 - i * 15;
+        int py = cardY + 195 + (int)(sinf(GetTime() * 2 + i) * 5);
+        DrawCircle(px, py, 3, (Color){255, 215, 0, (unsigned char)(150 - i * 30)});
+    }
 
     Vector2 mp = GetMousePosition();
 
