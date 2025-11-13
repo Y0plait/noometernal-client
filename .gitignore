@@ -3,10 +3,10 @@
 *.d
 
 # Object files
-*.o
-*.ko
-*.obj
-*.elf
+# *.o
+# *.ko
+# *.obj
+# *.elf
 
 # Linker output
 *.ilk
@@ -18,16 +18,16 @@
 *.pch
 
 # Libraries
-*.lib
-*.a
-*.la
-*.lo
+# *.lib
+# *.a
+# *.la
+# *.lo
 
 # Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
+# *.dll
+# *.so
+# *.so.*
+# *.dylib
 
 # Executables - nécessaire pour le professeur
 # *.exe
