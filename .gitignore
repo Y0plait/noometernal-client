@@ -1,0 +1,29 @@
+# Build artifacts
+build/
+*.o
+*.out
+*.exe
+
+# Executables
+noometernal
+main
+
+# IDE/Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+
+# Core dumps
+core
+vgcore.*
