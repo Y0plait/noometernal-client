@@ -15,7 +15,7 @@ int main(void)
     
     PlayerData player = {
         .name = "SLAYER",
-        .level = 1,
+        .level = 100,
         .xp = 350,
         .maxXP = 1000,
         .souls = 666,
@@ -75,9 +75,8 @@ int main(void)
                 case SCREEN_GAME:
                     DrawGameScreen(&assets, &player, &currentScreen, &game);
                     
-                    // L'IA joue son tour si c'est à elle
+                    // AI plays its turn
                     if (!game.gameOver && game.currentPlayer == -1) {
-                        // Petit délai pour voir l'IA "réfléchir"
                         static float aiThinkTime = 0;
                         aiThinkTime += GetFrameTime();
                         if (aiThinkTime > 0.5f) {
@@ -87,7 +86,7 @@ int main(void)
                         }
                     }
                     
-                    // Vérifier la victoire
+                    // Check victory
                     if (game.gameOver && game.winner == 1) {
                         player.souls += 150;
                         player.xp += 200;
