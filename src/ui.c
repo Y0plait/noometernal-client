@@ -98,9 +98,10 @@ void DrawHomeScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
 
     /* === Uniform Buttons === */
 
-    int btnWidth  = 350;
-    int btnHeight = 140;
+    int btnWidth  = 500;
+    int btnHeight = 200;
     int padding   = 40;
+
 
     // SHOP bottom-left
     Rectangle shopBtn = {
