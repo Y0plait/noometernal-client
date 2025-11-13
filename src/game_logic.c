@@ -1,0 +1,128 @@
+#include "game_logic.h"
+#include <stdlib.h>
+#include <time.h>
+
+// Initialiser le plateau de jeu avec 5 coins au milieu
+void InitGameBoard(GameState* game) {
+    for (int i = 0; i < 12; i++) {
+        game->board[i] = 0;
+    }
+    
+    // Placer 5 coins aux positions 2, 4, 6, 8, 10 (comme dans l'UI actuelle)
+    game->board[2] = 1;
+    game->board[4] = 2;
+    game->board[6] = 3;
+    game->board[8] = 4;
+    game->board[10] = 5;
+    
+    game->currentPlayer = 1;  // Le joueur commence
+    game->gameOver = false;
+    game->winner = 0;
+    game->selectedSlot = -1;
+    
+    srand(time(NULL));
+}
+
+// Réinitialiser la partie
+void ResetGame(GameState* game) {
+    InitGameBoard(game);
+}
+
+// Vérifier si un mouvement est valide
+// Règle : on peut déplacer un coin uniquement vers la gauche, sans sauter par-dessus un autre coin
+bool IsValidMove(GameState* game, int fromSlot, int toSlot) {
+    // Vérifications de base
+    if (fromSlot < 0 || fromSlot >= 12 || toSlot < 0 || toSlot >= 12) {
+        return false;
+    }
+    
+    // Il doit y avoir un coin à déplacer
+    if (game->board[fromSlot] == 0) {
+        return false;
+    }
+    
+    // La case de destination doit être vide
+    if (game->board[toSlot] != 0) {
+        return false;
+    }
+    
+    // On ne peut déplacer que vers la gauche
+    if (toSlot >= fromSlot) {
+        return false;
+    }
+    
+    // On ne peut pas sauter par-dessus un autre coin
+    for (int i = toSlot + 1; i < fromSlot; i++) {
+        if (game->board[i] != 0) {
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+// Effectuer un mouvement
+bool MakeMove(GameState* game, int fromSlot, int toSlot) {
+    if (!IsValidMove(game, fromSlot, toSlot)) {
+        return false;
+    }
+    
+    // Déplacer le coin
+    game->board[toSlot] = game->board[fromSlot];
+    game->board[fromSlot] = 0;
+    
+    // Changer de joueur
+    game->currentPlayer *= -1;
+    
+    return true;
+}
+
+// Vérifier si la partie est terminée
+// Le jeu se termine quand un joueur ne peut plus faire de mouvement
+void CheckGameOver(GameState* game) {
+    bool hasValidMove = false;
+    
+    // Vérifier s'il reste des mouvements possibles
+    for (int from = 0; from < 12; from++) {
+        if (game->board[from] != 0) {
+            for (int to = 0; to < from; to++) {
+                if (IsValidMove(game, from, to)) {
+                    hasValidMove = true;
+                    break;
+                }
+            }
+            if (hasValidMove) break;
+        }
+    }
+    
+    if (!hasValidMove) {
+        game->gameOver = true;
+        // Le joueur qui ne peut pas jouer perd
+        game->winner = -game->currentPlayer;
+    }
+}
+
+// IA simple : jouer un coup aléatoire valide
+void AIPlayTurn(GameState* game) {
+    // Collecter tous les mouvements possibles
+    int validMoves[144][2]; // Max 12*12 mouvements possibles
+    int moveCount = 0;
+    
+    for (int from = 0; from < 12; from++) {
+        if (game->board[from] != 0) {
+            for (int to = 0; to < from; to++) {
+                if (IsValidMove(game, from, to)) {
+                    validMoves[moveCount][0] = from;
+                    validMoves[moveCount][1] = to;
+                    moveCount++;
+                }
+            }
+        }
+    }
+    
+    // Choisir un mouvement aléatoire
+    if (moveCount > 0) {
+        int choice = rand() % moveCount;
+        MakeMove(game, validMoves[choice][0], validMoves[choice][1]);
+    }
+}

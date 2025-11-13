@@ -7,7 +7,8 @@ BUILD_DIR = build
 ASSETS_DIR = assets
 TARGET = $(BUILD_DIR)/noometernal
 
-SOURCES = $(wildcard $(SRC_DIR)/*.c)
+# Liste explicite des fichiers sources (exclure main.c, utiliser main_new.c)
+SOURCES = $(SRC_DIR)/main_new.c $(SRC_DIR)/ui.c $(SRC_DIR)/game_logic.c
 OBJECTS = $(SOURCES:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 
 all: $(TARGET)
