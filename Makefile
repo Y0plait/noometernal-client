@@ -1,54 +1,29 @@
-#**************************************************************************************************
-#
-#   Makefile pour le client du jeu de NIM avec raylib et raygui
-#
-#**************************************************************************************************
-
-# Configuration du compilateur
 CC = gcc
-CFLAGS = -O2 -Wall -Wno-missing-braces -I. -Iinclude
+CFLAGS = -Wall -Wextra -std=c99 -Iinclude
+LDFLAGS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 
-# Bibliothèques raylib à lier (Windows)
-LDFLAGS = -lraylib -lopengl32 -lgdi32 -lwinmm
-
-# Répertoires
 SRC_DIR = src
-OUTPUT_DIR = output
-INCLUDE_DIR = include
+BUILD_DIR = build
+ASSETS_DIR = assets
+TARGET = $(BUILD_DIR)/noometernal
 
-# Fichiers sources et exécutable
-SOURCES = $(SRC_DIR)/main.c
-TARGET = $(OUTPUT_DIR)/nim_client.exe
+SOURCES = $(wildcard $(SRC_DIR)/*.c)
+OBJECTS = $(SOURCES:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 
-# Règle par défaut
-.PHONY: all
 all: $(TARGET)
 
-# Compilation de l'exécutable
-$(TARGET): $(SOURCES)
-	@echo "Compilation du client du jeu de NIM..."
-	$(CC) $(SOURCES) -o $(TARGET) $(CFLAGS) $(LDFLAGS)
-	@echo "Compilation terminée! Exécutable: $(TARGET)"
+$(TARGET): $(OBJECTS)
+	$(CC) $(OBJECTS) -o $(TARGET) $(LDFLAGS)
+	@echo "Build complete: $(TARGET)"
 
-# Nettoyage
-.PHONY: clean
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 clean:
-	@echo "Nettoyage des fichiers compilés..."
-	del /Q $(OUTPUT_DIR)\*.exe 2>NUL || exit 0
-	@echo "Nettoyage terminé!"
+	rm -rf $(BUILD_DIR)
 
-# Exécution
-.PHONY: run
 run: $(TARGET)
-	@echo "Lancement du jeu..."
-	$(TARGET)
+	cd $(dir $(TARGET)) && DISPLAY=:0 ./$(notdir $(TARGET))
 
-# Aide
-.PHONY: help
-help:
-	@echo "Makefile pour le jeu de NIM - Client"
-	@echo "-----------------------------------"
-	@echo "make        - Compiler le projet"
-	@echo "make run    - Compiler et lancer le jeu"
-	@echo "make clean  - Nettoyer les fichiers compilés"
-	@echo "make help   - Afficher cette aide"
+.PHONY: all clean run
