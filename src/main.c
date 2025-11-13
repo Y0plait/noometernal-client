@@ -46,8 +46,8 @@ int main(void)
     Texture2D background = {0};
     bool backgroundLoaded = false;
     
-    if (FileExists("assets/doom_eternal_tower.png")) {
-        background = LoadTexture("assets/doom_eternal_tower.png");
+    if (FileExists("../assets/doom_eternal_tower.png")) {
+        background = LoadTexture("../assets/doom_eternal_tower.png");
         backgroundLoaded = true;
     }
 
