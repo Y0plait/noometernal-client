@@ -360,17 +360,10 @@ void DrawLoadingScreen(Assets* assets, PlayerData* player, GameScreen* currentSc
     DrawCircle(centerX, centerY, 180, (Color){60, 30, 20, 220});
     DrawRing((Vector2){centerX, centerY}, 173, 187, 0, 360, 64, ORANGE);
 
-    for (int i = 0; i < 12; i++) {
-        float angle = i * 30.0f + GetTime() * 50;
-        float rad = angle * DEG2RAD;
-        int rx = centerX + (int)(195 * cosf(rad));
-        int ry = centerY + (int)(195 * sinf(rad));
-        DrawCircle(rx, ry, 6, (Color){255, 69, 0, (unsigned char)(200 - i * 15)});
-    }
 
     if (assets->coinTextures[player->selectedCoin].id > 0) {
 
-        int coinDisplaySize = 300;
+        int coinDisplaySize = 645;
         float scale = (float)coinDisplaySize /
                       fmaxf(assets->coinTextures[player->selectedCoin].width,
                             assets->coinTextures[player->selectedCoin].height);
@@ -392,17 +385,17 @@ void DrawLoadingScreen(Assets* assets, PlayerData* player, GameScreen* currentSc
     *loadingProgress += 0.008f;
     if (*loadingProgress > 1.0f) *loadingProgress = 1.0f;
 
-    int barWidth = 500;
+    int barWidth = 300;
     int barHeight = 35;
     int barX = (1600 - barWidth) / 2;
-    int barY = 800 / 2 + 120;
+    int barY = centerY + 220;
 
     DrawRectangle(barX, barY, barWidth, barHeight, (Color){40, 0, 0, 255});
     DrawRectangle(barX, barY, (int)(barWidth * (*loadingProgress)), barHeight, ORANGE);
     DrawRectangleLinesEx((Rectangle){barX, barY, barWidth, barHeight}, 3, ORANGE);
 
     DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "LOADING...", (1600 - 200) / 2, barY - 50, 32, ORANGE);
+                 "", (1600 - 200) / 2, barY - 50, 32, ORANGE);
 
     if (*loadingProgress >= 1.0f) {
         *currentScreen = SCREEN_GAME;
