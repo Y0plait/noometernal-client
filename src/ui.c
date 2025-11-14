@@ -213,100 +213,136 @@ void DrawHomeScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
    ========================= SHOP SCREEN =======================
    ============================================================ */
 
-void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, bool coinOwned[6], int coinPrices[6]) {
+void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen,
+                    bool coinOwned[6], int coinPrices[6])
+{
+    DrawRectangle(0, 0, 1600, 800, (Color){0,0,0,140});
 
-    DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 120});
+    DrawDoomText(assets->doomFont, assets->fontLoaded,
+                 "DEMON COIN SKINS", 1600/2 - 300, 40, 60, ORANGE);
 
-    DrawDoomText(assets->doomFont, assets->fontLoaded, "DEMON COIN SKINS", 1600/2 - 300, 40, 60, ORANGE);
-    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("SOULS: %d", player->souls), 1600 - 260, 50, 36, GOLD);
+    DrawDoomText(assets->doomFont, assets->fontLoaded,
+                 TextFormat("SOULS: %d", player->souls), 1600 - 260, 50, 36, GOLD);
 
-    int coinSize = 300;
-    int buttonWidth = 260;
-    int buttonHeight = 100;
-    int spacingX = 380;
-    int spacingY = 290;
-    int startX = 1600/2 - spacingX;
-    int startY = 150;
+    // --- Harmonisation des items ---
+    // Shop layout calibré pour 1600x800
+    int ITEM_W = 300;
+    int ITEM_H = 240;
+
+    int COIN_SIZE = 160;
+
+    int BTN_W = 200;
+    int BTN_H = 150;
+
+    int spacingX = 80;
+
+    int startX = (1600 - (ITEM_W*3 + spacingX*2)) / 2;
+    int startY = 170;
 
     Vector2 mp = GetMousePosition();
 
-    for (int i = 0; i < 6; i++) {
-
+    for (int i = 0; i < 6; i++)
+    {
         int col = i % 3;
         int row = i / 3;
-        int x = startX + col * spacingX;
-        int y = startY + row * spacingY;
+
+        int x = startX + col * (ITEM_W + 50);
+        int y = startY + row * (ITEM_H + 40);
+
+        // --- DRAW FRAME INVISIBLE POUR ALIGNEMENT (DEBUG) ---
+        // DrawRectangleLines(x, y, ITEM_W, ITEM_H, RED);
+
+        // ---- COIN ----
+        Rectangle coinDest = {
+            x + ITEM_W/2 - COIN_SIZE/2,
+            y,
+            COIN_SIZE,
+            COIN_SIZE
+        };
 
         DrawTexturePro(
             assets->coinTextures[i],
-            (Rectangle){0, 0, assets->coinTextures[i].width, assets->coinTextures[i].height},
-            (Rectangle){x - coinSize/2, y - coinSize/2, coinSize, coinSize},
+            (Rectangle){0,0,assets->coinTextures[i].width,assets->coinTextures[i].height},
+            coinDest,
             (Vector2){0,0},
             0,
             WHITE
         );
 
-        Rectangle btn = {x - buttonWidth/2, y + coinSize/2 + 20, buttonWidth, buttonHeight};
+        // ---- BOUTON ----
+        Rectangle btn = {
+            x + ITEM_W/2 - BTN_W/2,
+            y + COIN_SIZE + 15,
+            BTN_W,
+            BTN_H
+        };
 
-        if (coinOwned[i]) {
-
-            if (player->selectedCoin == i) {
-                DrawDoomText(assets->doomFont, assets->fontLoaded, "EQUIPPED",
-                             x - 80, y + coinSize/2 + 140, 34, GREEN);
+        if (coinOwned[i])
+        {
+            if (player->selectedCoin == i)
+            {
+                DrawDoomText(assets->doomFont, assets->fontLoaded,
+                             "EQUIPPED",
+                             x + ITEM_W/2 - 80,
+                             y + COIN_SIZE + BTN_H + 20,
+                             34, GREEN);
             }
-            else {
-                if (assets->btnSkin.id)
-                    DrawTexturePro(assets->btnSkin,
-                        (Rectangle){0,0,assets->btnSkin.width,assets->btnSkin.height},
-                        btn, (Vector2){0,0}, 0, WHITE);
+            else
+            {
+                DrawTexturePro(
+                    assets->btnSkin,
+                    (Rectangle){0,0,assets->btnSkin.width,assets->btnSkin.height},
+                    btn, (Vector2){0,0}, 0, WHITE);
 
-                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, btn))
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
+                    CheckCollisionPointRec(mp, btn))
+                {
                     player->selectedCoin = i;
+                }
             }
         }
-        else {
+        else
+        {
+            Color tint = (player->souls >= coinPrices[i])
+                         ? WHITE
+                         : (Color){120,120,120,255};
 
-            Color tint = player->souls >= coinPrices[i] ? WHITE : (Color){120,120,120,255};
-
-            if (assets->btnBuy.id)
-                DrawTexturePro(
-                    assets->btnBuy,
-                    (Rectangle){0,0,assets->btnBuy.width,assets->btnBuy.height},
-                    btn,
-                    (Vector2){0,0},
-                    0,
-                    tint
-                );
+            DrawTexturePro(
+                assets->btnBuy,
+                (Rectangle){0,0,assets->btnBuy.width,assets->btnBuy.height},
+                btn, (Vector2){0,0}, 0, tint);
 
             if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
                 CheckCollisionPointRec(mp, btn) &&
-                player->souls >= coinPrices[i]
-            ) {
+                player->souls >= coinPrices[i])
+            {
                 player->souls -= coinPrices[i];
                 coinOwned[i] = true;
                 player->selectedCoin = i;
             }
 
+            // prix centré
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          TextFormat("%d", coinPrices[i]),
-                         x - 20, y + coinSize/2 + 145, 36, GOLD);
+                         x + ITEM_W/2 - 20,
+                         y + COIN_SIZE + BTN_H + 20,
+                         36, GOLD);
         }
     }
 
+    // BACK BUTTON
     Rectangle backB = {40, 800 - 150, 300, 130};
 
-    if (assets->btnBack.id)
-        DrawTexturePro(
-            assets->btnBack,
-            (Rectangle){0, 0, assets->btnBack.width, assets->btnBack.height},
-            backB,
-            (Vector2){0, 0},
-            0,
-            WHITE
-        );
+    DrawTexturePro(
+        assets->btnBack,
+        (Rectangle){0,0,assets->btnBack.width,assets->btnBack.height},
+        backB, (Vector2){0,0}, 0, WHITE);
 
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(GetMousePosition(), backB))
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
+        CheckCollisionPointRec(mp, backB))
+    {
         *currentScreen = SCREEN_HOME;
+    }
 }
 
 
