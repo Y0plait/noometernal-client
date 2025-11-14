@@ -5,74 +5,105 @@
 #include <stdlib.h>
 #include <math.h>
 
-void DrawDoomText(Font font, bool fontLoaded, const char* text, int x, int y, int fontSize, Color color) {
-    if (fontLoaded) {
+void DrawDoomText(Font font, bool fontLoaded, const char *text, int x, int y, int fontSize, Color color)
+{
+    if (fontLoaded)
+    {
         DrawTextEx(font, text, (Vector2){x, y}, fontSize, fontSize * 0.05f, color);
-    } else {
+    }
+    else
+    {
         DrawText(text, x, y, fontSize, color);
     }
 }
 
-void LoadAssets(Assets* assets) {
+void LoadAssets(Assets *assets)
+{
     assets->backgroundLoaded = false;
     assets->fontLoaded = false;
 
-    if (FileExists("assets/doom_eternal_tower.png")) {
+    if (FileExists("assets/doom_eternal_tower.png"))
+    {
         assets->background = LoadTexture("assets/doom_eternal_tower.png");
         assets->backgroundLoaded = true;
     }
 
-    if (FileExists("assets/SHOP.png")) assets->btnShop = LoadTexture("assets/SHOP.png");
-    if (FileExists("assets/PLAY.png")) assets->btnPlay = LoadTexture("assets/PLAY.png");
-    if (FileExists("assets/BACK.png")) assets->btnBack = LoadTexture("assets/BACK.png");
-    if (FileExists("assets/BUY.png")) assets->btnBuy = LoadTexture("assets/BUY.png");
-    if (FileExists("assets/SKIN.png")) assets->btnSkin = LoadTexture("assets/SKIN.png");
-    if (FileExists("assets/CANCEL.png")) assets->btnCancel = LoadTexture("assets/CANCEL.png");
-    if (FileExists("assets/CONTINUE.png")) assets->btnContinue = LoadTexture("assets/CONTINUE.png");
-    if (FileExists("assets/RETRY.png")) assets->btnRetry = LoadTexture("assets/RETRY.png");
-    if (FileExists("assets/MENU.png")) assets->btnMenu = LoadTexture("assets/MENU.png");
-    if (FileExists("assets/RESTART.png")) assets->btnRestart = LoadTexture("assets/RESTART.png");
+    if (FileExists("assets/SHOP.png"))
+        assets->btnShop = LoadTexture("assets/SHOP.png");
+    if (FileExists("assets/PLAY.png"))
+        assets->btnPlay = LoadTexture("assets/PLAY.png");
+    if (FileExists("assets/BACK.png"))
+        assets->btnBack = LoadTexture("assets/BACK.png");
+    if (FileExists("assets/BUY.png"))
+        assets->btnBuy = LoadTexture("assets/BUY.png");
+    if (FileExists("assets/SKIN.png"))
+        assets->btnSkin = LoadTexture("assets/SKIN.png");
+    if (FileExists("assets/CANCEL.png"))
+        assets->btnCancel = LoadTexture("assets/CANCEL.png");
+    if (FileExists("assets/CONTINUE.png"))
+        assets->btnContinue = LoadTexture("assets/CONTINUE.png");
+    if (FileExists("assets/RETRY.png"))
+        assets->btnRetry = LoadTexture("assets/RETRY.png");
+    if (FileExists("assets/MENU.png"))
+        assets->btnMenu = LoadTexture("assets/MENU.png");
+    if (FileExists("assets/RESTART.png"))
+        assets->btnRestart = LoadTexture("assets/RESTART.png");
 
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 6; i++)
+    {
         char path[64];
         snprintf(path, sizeof(path), "assets/Coin%d.png", i + 1);
         if (FileExists(path))
             assets->coinTextures[i] = LoadTexture(path);
     }
 
-    if (FileExists("assets/AmazDooMLeft.ttf")) {
+    if (FileExists("assets/AmazDooMLeft.ttf"))
+    {
         assets->doomFont = LoadFontEx("assets/AmazDooMLeft.ttf", 128, 0, 0);
         assets->fontLoaded = true;
         SetTextureFilter(assets->doomFont.texture, TEXTURE_FILTER_BILINEAR);
     }
 }
 
-void UnloadAssets(Assets* assets) {
-    if (assets->backgroundLoaded) UnloadTexture(assets->background);
-    if (assets->fontLoaded) UnloadFont(assets->doomFont);
+void UnloadAssets(Assets *assets)
+{
+    if (assets->backgroundLoaded)
+        UnloadTexture(assets->background);
+    if (assets->fontLoaded)
+        UnloadFont(assets->doomFont);
 
-    if (assets->btnShop.id > 0) UnloadTexture(assets->btnShop);
-    if (assets->btnPlay.id > 0) UnloadTexture(assets->btnPlay);
-    if (assets->btnBack.id > 0) UnloadTexture(assets->btnBack);
-    if (assets->btnBuy.id > 0) UnloadTexture(assets->btnBuy);
-    if (assets->btnSkin.id > 0) UnloadTexture(assets->btnSkin);
-    if (assets->btnCancel.id > 0) UnloadTexture(assets->btnCancel);
-    if (assets->btnContinue.id > 0) UnloadTexture(assets->btnContinue);
-    if (assets->btnRetry.id > 0) UnloadTexture(assets->btnRetry);
-    if (assets->btnMenu.id > 0) UnloadTexture(assets->btnMenu);
-    if (assets->btnRestart.id > 0) UnloadTexture(assets->btnRestart);
+    if (assets->btnShop.id > 0)
+        UnloadTexture(assets->btnShop);
+    if (assets->btnPlay.id > 0)
+        UnloadTexture(assets->btnPlay);
+    if (assets->btnBack.id > 0)
+        UnloadTexture(assets->btnBack);
+    if (assets->btnBuy.id > 0)
+        UnloadTexture(assets->btnBuy);
+    if (assets->btnSkin.id > 0)
+        UnloadTexture(assets->btnSkin);
+    if (assets->btnCancel.id > 0)
+        UnloadTexture(assets->btnCancel);
+    if (assets->btnContinue.id > 0)
+        UnloadTexture(assets->btnContinue);
+    if (assets->btnRetry.id > 0)
+        UnloadTexture(assets->btnRetry);
+    if (assets->btnMenu.id > 0)
+        UnloadTexture(assets->btnMenu);
+    if (assets->btnRestart.id > 0)
+        UnloadTexture(assets->btnRestart);
 
     for (int i = 0; i < 6; i++)
         if (assets->coinTextures[i].id > 0)
             UnloadTexture(assets->coinTextures[i]);
 }
 
-
 /* ============================================================
    ====================== HOME SCREEN FIX ======================
    ============================================================ */
 
-void DrawHomeScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress) {
+void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress)
+{
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 100});
 
@@ -81,57 +112,58 @@ void DrawHomeScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
     int cardH = 240;
     int cardX = 30;
     int cardY = 30;
-    
+
     // Background sombre avec effet dégradé
     DrawRectangle(cardX, cardY, cardW, cardH, (Color){15, 5, 5, 230});
     DrawRectangleGradientV(cardX, cardY, cardW, cardH, (Color){40, 10, 0, 180}, (Color){10, 5, 5, 230});
-    
+
     // Bordure double style DOOM
     DrawRectangleLinesEx((Rectangle){cardX, cardY, cardW, cardH}, 4, (Color){255, 69, 0, 255});
     DrawRectangleLinesEx((Rectangle){cardX + 4, cardY + 4, cardW - 8, cardH - 8}, 2, (Color){180, 40, 0, 200});
-    
+
     // Nom du joueur avec effet ombre
     DrawDoomText(assets->doomFont, assets->fontLoaded, player->name, cardX + 18, cardY + 18, 48, (Color){60, 0, 0, 255});
     DrawDoomText(assets->doomFont, assets->fontLoaded, player->name, cardX + 15, cardY + 15, 48, (Color){255, 69, 0, 255});
-    
+
     // Niveau avec icône
     DrawDoomText(assets->doomFont, assets->fontLoaded, "LVL", cardX + 15, cardY + 75, 24, (Color){150, 150, 150, 255});
     DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->level), cardX + 75, cardY + 70, 32, (Color){255, 200, 0, 255});
-    
+
     // Barre XP avec effet 3D
     int xpBarX = cardX + 15;
     int xpBarY = cardY + 120;
     int xpBarW = cardW - 30;
     int xpBarH = 35;
-    
+
     // Ombre de la barre
     DrawRectangle(xpBarX + 2, xpBarY + 2, xpBarW, xpBarH, (Color){0, 0, 0, 100});
-    
+
     // Fond de la barre
     DrawRectangle(xpBarX, xpBarY, xpBarW, xpBarH, (Color){60, 10, 0, 255});
-    
+
     // Progression XP avec dégradé
     float xpPercent = (float)player->xp / player->maxXP;
     int xpFillWidth = (int)(xpBarW * xpPercent);
     DrawRectangleGradientH(xpBarX, xpBarY, xpFillWidth, xpBarH, (Color){255, 140, 0, 255}, (Color){255, 69, 0, 255});
-    
+
     // Bordures de la barre XP
     DrawRectangleLinesEx((Rectangle){xpBarX, xpBarY, xpBarW, xpBarH}, 3, (Color){255, 69, 0, 255});
     DrawRectangleLinesEx((Rectangle){xpBarX + 2, xpBarY + 2, xpBarW - 4, xpBarH - 4}, 1, (Color){100, 30, 0, 200});
-    
+
     // Texte XP centré
-    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d / %d XP", player->xp, player->maxXP), 
-                 xpBarX + xpBarW/2 - 70, xpBarY + 7, 22, WHITE);
-    
+    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d / %d XP", player->xp, player->maxXP),
+                 xpBarX + xpBarW / 2 - 70, xpBarY + 7, 22, WHITE);
+
     // Séparateur
     DrawRectangle(cardX + 15, cardY + 170, cardW - 30, 2, (Color){255, 69, 0, 150});
-    
+
     // SOULS avec effet brillant
     DrawDoomText(assets->doomFont, assets->fontLoaded, "SOULS", cardX + 15, cardY + 185, 26, (Color){150, 120, 0, 255});
     DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->souls), cardX + 140, cardY + 180, 36, (Color){255, 215, 0, 255});
-    
+
     // Petit effet de particules (décoration)
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++)
+    {
         int px = cardX + cardW - 30 - i * 15;
         int py = cardY + 195 + (int)(sinf(GetTime() * 2 + i) * 5);
         DrawCircle(px, py, 3, (Color){255, 215, 0, (unsigned char)(150 - i * 30)});
@@ -139,73 +171,75 @@ void DrawHomeScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
 
     Vector2 mp = GetMousePosition();
 
-
     /* === Uniform Buttons === */
 
-    int btnWidth  = 500;
+    int btnWidth = 500;
     int btnHeight = 200;
-    int padding   = 40;
-
+    int padding = 40;
 
     // SHOP bottom-left
     Rectangle shopBtn = {
         padding,
         800 - btnHeight - padding,
         btnWidth,
-        btnHeight
-    };
+        btnHeight};
 
     // PLAY bottom-right
     Rectangle playBtn = {
         1600 - btnWidth - padding,
         800 - btnHeight - padding,
         btnWidth,
-        btnHeight
-    };
+        btnHeight};
 
     // DRAW SHOP
-    if (assets->btnShop.id) {
+    if (assets->btnShop.id)
+    {
         DrawTexturePro(
             assets->btnShop,
             (Rectangle){0, 0, assets->btnShop.width, assets->btnShop.height},
             shopBtn,
-            (Vector2){0,0},
+            (Vector2){0, 0},
             0,
-            WHITE
-        );
-    } else {
+            WHITE);
+    }
+    else
+    {
         DrawRectangleLinesEx(shopBtn, 3, GOLD);
         DrawDoomText(assets->doomFont, assets->fontLoaded, "SHOP",
-                      shopBtn.x + btnWidth/2 - 60,
-                      shopBtn.y + btnHeight/2 - 25,
-                      50, GOLD);
+                     shopBtn.x + btnWidth / 2 - 60,
+                     shopBtn.y + btnHeight / 2 - 25,
+                     50, GOLD);
     }
 
     // DRAW PLAY
-    if (assets->btnPlay.id) {
+    if (assets->btnPlay.id)
+    {
         DrawTexturePro(
             assets->btnPlay,
-            (Rectangle){0,0,assets->btnPlay.width, assets->btnPlay.height},
+            (Rectangle){0, 0, assets->btnPlay.width, assets->btnPlay.height},
             playBtn,
-            (Vector2){0,0},
+            (Vector2){0, 0},
             0,
-            WHITE
-        );
-    } else {
+            WHITE);
+    }
+    else
+    {
         DrawRectangleLinesEx(playBtn, 4, ORANGE);
         DrawDoomText(assets->doomFont, assets->fontLoaded, "PLAY",
-                      playBtn.x + btnWidth/2 - 70,
-                      playBtn.y + btnHeight/2 - 30,
-                      60, ORANGE);
+                     playBtn.x + btnWidth / 2 - 70,
+                     playBtn.y + btnHeight / 2 - 30,
+                     60, ORANGE);
     }
 
     // INTERACTIONS
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playBtn)) {
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playBtn))
+    {
         *currentScreen = SCREEN_LOADING;
         *loadingProgress = 0.0f;
     }
 
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopBtn)) {
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopBtn))
+    {
         *currentScreen = SCREEN_SHOP;
     }
 }
@@ -213,13 +247,13 @@ void DrawHomeScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
    ========================= SHOP SCREEN =======================
    ============================================================ */
 
-void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen,
+void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen,
                     bool coinOwned[6], int coinPrices[6])
 {
-    DrawRectangle(0, 0, 1600, 800, (Color){0,0,0,140});
+    DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 140});
 
     DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "DEMON COIN SKINS", 1600/2 - 300, 40, 60, ORANGE);
+                 "DEMON COIN SKINS", 1600 / 2 - 300, 40, 60, ORANGE);
 
     DrawDoomText(assets->doomFont, assets->fontLoaded,
                  TextFormat("SOULS: %d", player->souls), 1600 - 260, 50, 36, GOLD);
@@ -236,7 +270,7 @@ void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
 
     int spacingX = 80;
 
-    int startX = (1600 - (ITEM_W*3 + spacingX*2)) / 2;
+    int startX = (1600 - (ITEM_W * 3 + spacingX * 2)) / 2;
     int startY = 170;
 
     Vector2 mp = GetMousePosition();
@@ -254,28 +288,25 @@ void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
 
         // ---- COIN ----
         Rectangle coinDest = {
-            x + ITEM_W/2 - COIN_SIZE/2,
+            x + ITEM_W / 2 - COIN_SIZE / 2,
             y,
             COIN_SIZE,
-            COIN_SIZE
-        };
+            COIN_SIZE};
 
         DrawTexturePro(
             assets->coinTextures[i],
-            (Rectangle){0,0,assets->coinTextures[i].width,assets->coinTextures[i].height},
+            (Rectangle){0, 0, assets->coinTextures[i].width, assets->coinTextures[i].height},
             coinDest,
-            (Vector2){0,0},
+            (Vector2){0, 0},
             0,
-            WHITE
-        );
+            WHITE);
 
         // ---- BOUTON ----
         Rectangle btn = {
-            x + ITEM_W/2 - BTN_W/2,
+            x + ITEM_W / 2 - BTN_W / 2,
             y + COIN_SIZE + 15,
             BTN_W,
-            BTN_H
-        };
+            BTN_H};
 
         if (coinOwned[i])
         {
@@ -283,7 +314,7 @@ void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
             {
                 DrawDoomText(assets->doomFont, assets->fontLoaded,
                              "EQUIPPED",
-                             x + ITEM_W/2 - 80,
+                             x + ITEM_W / 2 - 80,
                              y + COIN_SIZE + BTN_H + 20,
                              34, GREEN);
             }
@@ -291,8 +322,8 @@ void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
             {
                 DrawTexturePro(
                     assets->btnSkin,
-                    (Rectangle){0,0,assets->btnSkin.width,assets->btnSkin.height},
-                    btn, (Vector2){0,0}, 0, WHITE);
+                    (Rectangle){0, 0, assets->btnSkin.width, assets->btnSkin.height},
+                    btn, (Vector2){0, 0}, 0, WHITE);
 
                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
                     CheckCollisionPointRec(mp, btn))
@@ -304,13 +335,13 @@ void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
         else
         {
             Color tint = (player->souls >= coinPrices[i])
-                         ? WHITE
-                         : (Color){120,120,120,255};
+                             ? WHITE
+                             : (Color){120, 120, 120, 255};
 
             DrawTexturePro(
                 assets->btnBuy,
-                (Rectangle){0,0,assets->btnBuy.width,assets->btnBuy.height},
-                btn, (Vector2){0,0}, 0, tint);
+                (Rectangle){0, 0, assets->btnBuy.width, assets->btnBuy.height},
+                btn, (Vector2){0, 0}, 0, tint);
 
             if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
                 CheckCollisionPointRec(mp, btn) &&
@@ -324,7 +355,7 @@ void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
             // prix centré
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          TextFormat("%d", coinPrices[i]),
-                         x + ITEM_W/2 - 20,
+                         x + ITEM_W / 2 - 20,
                          y + COIN_SIZE + BTN_H + 20,
                          36, GOLD);
         }
@@ -335,8 +366,8 @@ void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
 
     DrawTexturePro(
         assets->btnBack,
-        (Rectangle){0,0,assets->btnBack.width,assets->btnBack.height},
-        backB, (Vector2){0,0}, 0, WHITE);
+        (Rectangle){0, 0, assets->btnBack.width, assets->btnBack.height},
+        backB, (Vector2){0, 0}, 0, WHITE);
 
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
         CheckCollisionPointRec(mp, backB))
@@ -345,12 +376,12 @@ void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
     }
 }
 
-
 /* ============================================================
    ======================== LOADING SCREEN =====================
    ============================================================ */
 
-void DrawLoadingScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress) {
+void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress)
+{
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 180});
 
@@ -360,30 +391,51 @@ void DrawLoadingScreen(Assets* assets, PlayerData* player, GameScreen* currentSc
     DrawCircle(centerX, centerY, 180, (Color){60, 30, 20, 220});
     DrawRing((Vector2){centerX, centerY}, 173, 187, 0, 360, 64, ORANGE);
 
-
-    if (assets->coinTextures[player->selectedCoin].id > 0) {
-
+    // --- COIN DISPLAY WITH ROTATION (SANS BOUGER) ---
+    if (assets->coinTextures[player->selectedCoin].id > 0)
+    {
         int coinDisplaySize = 645;
         float scale = (float)coinDisplaySize /
                       fmaxf(assets->coinTextures[player->selectedCoin].width,
                             assets->coinTextures[player->selectedCoin].height);
 
-        int drawWidth = (int)(assets->coinTextures[player->selectedCoin].width * scale);
+        int drawWidth  = (int)(assets->coinTextures[player->selectedCoin].width * scale);
         int drawHeight = (int)(assets->coinTextures[player->selectedCoin].height * scale);
+
+        float rotation = GetTime() * 75.0f;   // rotation douce
+
+        // Rectangles
+        Rectangle src = (Rectangle){
+            0, 0,
+            assets->coinTextures[player->selectedCoin].width,
+            assets->coinTextures[player->selectedCoin].height
+        };
+
+        // IMPORTANT : dest.x et dest.y = POSITION DU CENTRE
+        Rectangle dest = (Rectangle){
+            centerX,
+            centerY,
+            drawWidth,
+            drawHeight
+        };
+
+        // Pivot au centre exact → garantit AUCUN déplacement
+        Vector2 origin = (Vector2){ drawWidth / 2, drawHeight / 2 };
 
         DrawTexturePro(
             assets->coinTextures[player->selectedCoin],
-            (Rectangle){0, 0, assets->coinTextures[player->selectedCoin].width,
-                        assets->coinTextures[player->selectedCoin].height},
-            (Rectangle){centerX - drawWidth/2, centerY - drawHeight/2, drawWidth, drawHeight},
-            (Vector2){0, 0},
-            0.0f,
+            src,
+            dest,
+            origin,
+            rotation,
             WHITE
         );
     }
 
+    // --- LOADING PROGRESS ---
     *loadingProgress += 0.008f;
-    if (*loadingProgress > 1.0f) *loadingProgress = 1.0f;
+    if (*loadingProgress > 1.0f)
+        *loadingProgress = 1.0f;
 
     int barWidth = 300;
     int barHeight = 35;
@@ -394,18 +446,27 @@ void DrawLoadingScreen(Assets* assets, PlayerData* player, GameScreen* currentSc
     DrawRectangle(barX, barY, (int)(barWidth * (*loadingProgress)), barHeight, ORANGE);
     DrawRectangleLinesEx((Rectangle){barX, barY, barWidth, barHeight}, 3, ORANGE);
 
-    DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "", (1600 - 200) / 2, barY - 50, 32, ORANGE);
+    DrawDoomText(
+        assets->doomFont,
+        assets->fontLoaded,
+        "",
+        (1600 - 200) / 2,
+        barY - 50,
+        32,
+        ORANGE
+    );
 
-    if (*loadingProgress >= 1.0f) {
+    if (*loadingProgress >= 1.0f)
+    {
         *currentScreen = SCREEN_GAME;
     }
 
+    // --- CANCEL BUTTON ---
     Vector2 mousePos = GetMousePosition();
-    Rectangle cancelBtnRect = {30, 800 - 130, 260, 100};
+    Rectangle cancelBtnRect = (Rectangle){30, 800 - 130, 260, 100};
 
-    if (assets->btnCancel.id > 0) {
-
+    if (assets->btnCancel.id > 0)
+    {
         DrawTexturePro(
             assets->btnCancel,
             (Rectangle){0, 0, assets->btnCancel.width, assets->btnCancel.height},
@@ -416,16 +477,19 @@ void DrawLoadingScreen(Assets* assets, PlayerData* player, GameScreen* currentSc
         );
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, cancelBtnRect)) {
+            CheckCollisionPointRec(mousePos, cancelBtnRect))
+        {
             *currentScreen = SCREEN_HOME;
         }
     }
 }
+
 /* ============================================================
    ========================= GAME SCREEN =======================
    ============================================================ */
 
-void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, GameState* game) {
+void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, GameState *game)
+{
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 50});
     DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -440,13 +504,14 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
 
     Vector2 mp = GetMousePosition();
 
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < 12; i++)
+    {
 
         int x = startX + i * (slotSize + slotSpacing);
 
         Color slotColor = (game->selectedSlot == i)
-            ? (Color){100, 50, 0, 255}
-            : (Color){20, 20, 30, 255};
+                              ? (Color){100, 50, 0, 255}
+                              : (Color){20, 20, 30, 255};
 
         DrawRectangle(x, boardY, slotSize, slotSize, slotColor);
         DrawRectangleLinesEx((Rectangle){x, boardY, slotSize, slotSize}, 2, (Color){100, 50, 50, 255});
@@ -460,12 +525,15 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
         if (isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             !game->gameOver && game->currentPlayer == 1)
         {
-            if (game->selectedSlot == -1) {
+            if (game->selectedSlot == -1)
+            {
                 if (game->board[i] != 0)
                     game->selectedSlot = i;
             }
-            else {
-                if (MakeMove(game, game->selectedSlot, i)) {
+            else
+            {
+                if (MakeMove(game, game->selectedSlot, i))
+                {
                     game->selectedSlot = -1;
                     CheckGameOver(game);
                 }
@@ -476,7 +544,8 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
             }
         }
 
-        if (game->board[i] != 0) {
+        if (game->board[i] != 0)
+        {
 
             int coinIndex = abs(game->board[i]) - 1;
 
@@ -489,18 +558,18 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
                     (Rectangle){0, 0,
                                 assets->coinTextures[player->selectedCoin].width,
                                 assets->coinTextures[player->selectedCoin].height},
-                    (Rectangle){x + slotSize/2 - coinSize/2,
-                                boardY + slotSize/2 - coinSize/2,
+                    (Rectangle){x + slotSize / 2 - coinSize / 2,
+                                boardY + slotSize / 2 - coinSize / 2,
                                 coinSize, coinSize},
                     (Vector2){0, 0},
                     0.0f,
-                    WHITE
-                );
+                    WHITE);
             }
         }
     }
 
-    if (!game->gameOver) {
+    if (!game->gameOver)
+    {
 
         if (game->currentPlayer == 1)
             DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -511,7 +580,8 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
                          "AI THINKING...",
                          50, 350, 32, ORANGE);
     }
-    else {
+    else
+    {
 
         if (game->winner == 1)
             DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -523,9 +593,10 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
 
     Vector2 mousePos = GetMousePosition();
 
-    Rectangle restartBtnRect = {1600/2 - 150, 800 - 130, 300, 110};
+    Rectangle restartBtnRect = {1600 / 2 - 150, 800 - 130, 300, 110};
 
-    if (assets->btnRestart.id > 0) {
+    if (assets->btnRestart.id > 0)
+    {
 
         DrawTexturePro(
             assets->btnRestart,
@@ -533,8 +604,7 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
             restartBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE
-        );
+            WHITE);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, restartBtnRect))
@@ -545,7 +615,8 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
 
     Rectangle menuBtnRect = {1600 - 330, 800 - 130, 300, 110};
 
-    if (assets->btnMenu.id > 0) {
+    if (assets->btnMenu.id > 0)
+    {
 
         DrawTexturePro(
             assets->btnMenu,
@@ -553,8 +624,7 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
             menuBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE
-        );
+            WHITE);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, menuBtnRect))
@@ -564,12 +634,12 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
     }
 }
 
-
 /* ============================================================
    ======================== VICTORY SCREEN =====================
    ============================================================ */
 
-void DrawVictoryScreen(Assets* assets, GameScreen* currentScreen, float* loadingProgress) {
+void DrawVictoryScreen(Assets *assets, GameScreen *currentScreen, float *loadingProgress)
+{
 
     DrawRectangle(0, 0, 1600, 800, (Color){255, 100, 0, 30});
     DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -594,7 +664,8 @@ void DrawVictoryScreen(Assets* assets, GameScreen* currentScreen, float* loading
 
     Rectangle continueBtnRect = {1600 - 290, 800 - 130, 260, 100};
 
-    if (assets->btnContinue.id > 0) {
+    if (assets->btnContinue.id > 0)
+    {
 
         DrawTexturePro(
             assets->btnContinue,
@@ -602,8 +673,7 @@ void DrawVictoryScreen(Assets* assets, GameScreen* currentScreen, float* loading
             continueBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE
-        );
+            WHITE);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, continueBtnRect))
@@ -614,7 +684,8 @@ void DrawVictoryScreen(Assets* assets, GameScreen* currentScreen, float* loading
 
     Rectangle retryBtnRect = {30, 800 - 130, 260, 100};
 
-    if (assets->btnRetry.id > 0) {
+    if (assets->btnRetry.id > 0)
+    {
 
         DrawTexturePro(
             assets->btnRetry,
@@ -622,8 +693,7 @@ void DrawVictoryScreen(Assets* assets, GameScreen* currentScreen, float* loading
             retryBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE
-        );
+            WHITE);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, retryBtnRect))
@@ -634,12 +704,12 @@ void DrawVictoryScreen(Assets* assets, GameScreen* currentScreen, float* loading
     }
 }
 
-
 /* ============================================================
    ======================== GAME OVER SCREEN ===================
    ============================================================ */
 
-void DrawGameOverScreen(Assets* assets, GameScreen* currentScreen, float* loadingProgress) {
+void DrawGameOverScreen(Assets *assets, GameScreen *currentScreen, float *loadingProgress)
+{
 
     DrawRectangle(0, 0, 1600, 800, (Color){30, 0, 0, 100});
     DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -664,7 +734,8 @@ void DrawGameOverScreen(Assets* assets, GameScreen* currentScreen, float* loadin
 
     Rectangle retryBtnRect = {1600 - 290, 800 - 130, 260, 100};
 
-    if (assets->btnRetry.id > 0) {
+    if (assets->btnRetry.id > 0)
+    {
 
         DrawTexturePro(
             assets->btnRetry,
@@ -672,8 +743,7 @@ void DrawGameOverScreen(Assets* assets, GameScreen* currentScreen, float* loadin
             retryBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE
-        );
+            WHITE);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, retryBtnRect))
@@ -685,7 +755,8 @@ void DrawGameOverScreen(Assets* assets, GameScreen* currentScreen, float* loadin
 
     Rectangle menuBtnRect = {30, 800 - 130, 260, 100};
 
-    if (assets->btnMenu.id > 0) {
+    if (assets->btnMenu.id > 0)
+    {
 
         DrawTexturePro(
             assets->btnMenu,
@@ -693,8 +764,7 @@ void DrawGameOverScreen(Assets* assets, GameScreen* currentScreen, float* loadin
             menuBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE
-        );
+            WHITE);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, menuBtnRect))
