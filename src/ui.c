@@ -328,7 +328,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int spacingX = 80;
 
     int ITEM_H = COIN_SIZE + BTN_H + 20;
-    int startX = (1600 - (ITEM_W * 3 + spacingX * 2)) / 2;
+    int startX = (1600 - (ITEM_W * 3 + spacingX * 2)) / 2+90;
     int startY = 90;
 
     Vector2 mp = GetMousePosition();
