@@ -171,6 +171,37 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     Vector2 mp = GetMousePosition();
 
+    // === DISPLAY SELECTED COIN IN CENTER ===
+    int centerX = 1600 / 2;
+    int centerY = 800 / 2;
+    int coinDisplaySize = 500;
+    
+    if (assets->coinTextures[player->selectedCoin].id > 0)
+    {
+        // Display the selected coin (static)
+        Rectangle src = (Rectangle){
+            0, 0,
+            assets->coinTextures[player->selectedCoin].width,
+            assets->coinTextures[player->selectedCoin].height
+        };
+        
+        Rectangle dest = (Rectangle){
+            centerX - coinDisplaySize / 2,
+            centerY - coinDisplaySize / 2,
+            coinDisplaySize,
+            coinDisplaySize
+        };
+        
+        DrawTexturePro(
+            assets->coinTextures[player->selectedCoin],
+            src,
+            dest,
+            (Vector2){0, 0},
+            0,
+            WHITE
+        );
+    }
+
     /* === Uniform Buttons === */
 
     int btnWidth = 500;
@@ -463,7 +494,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
 
     // --- CANCEL BUTTON ---
     Vector2 mousePos = GetMousePosition();
-    Rectangle cancelBtnRect = (Rectangle){30, 800 - 130, 260, 100};
+    Rectangle cancelBtnRect = (Rectangle){40, 800 - 200 - 40, 500, 200};
 
     if (assets->btnCancel.id > 0)
     {
@@ -593,7 +624,11 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     Vector2 mousePos = GetMousePosition();
 
-    Rectangle restartBtnRect = {1600 / 2 - 150, 800 - 130, 300, 110};
+    int btnWidth = 500;
+    int btnHeight = 200;
+    int padding = 40;
+
+    Rectangle restartBtnRect = {1600 / 2 - btnWidth / 2, 800 - btnHeight - padding, btnWidth, btnHeight};
 
     if (assets->btnRestart.id > 0)
     {
@@ -613,7 +648,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         }
     }
 
-    Rectangle menuBtnRect = {1600 - 330, 800 - 130, 300, 110};
+    Rectangle menuBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
 
     if (assets->btnMenu.id > 0)
     {
