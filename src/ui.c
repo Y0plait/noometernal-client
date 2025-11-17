@@ -556,8 +556,8 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     // === BOARD SANS PANEL ROUGE ===
     int boardY = 150;
-    int slotSize = 170;
-    int slotSpacing = 5;
+    int slotSize = 130;
+    int slotSpacing = 2;
     int totalWidth = 12 * slotSize + 11 * slotSpacing;
     int startX = (1600 - totalWidth) / 2;
 
@@ -609,9 +609,6 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         Rectangle slotRect = {x, boardY, slotSize, slotSize};
         bool isHovered = CheckCollisionPointRec(mp, slotRect);
 
-        if (game && isHovered && !game->gameOver)
-            DrawRectangleLinesEx(slotRect, 4, (Color){255, 140, 0, 255});
-
         if (game && isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             !game->gameOver && game->currentPlayer == 1)
         {
@@ -643,6 +640,14 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                 assets->coinTextures[player->selectedCoin].id > 0)
             {
                 float coinSize = 110;
+                
+                // Surbrillance sur le coin au survol
+                Color coinTint = WHITE;
+                if (isHovered && !game->gameOver)
+                {
+                    coinTint = (Color){255, 255, 200, 255}; // Teinte jaune/dorée claire
+                }
+                
                 DrawTexturePro(
                     assets->coinTextures[player->selectedCoin],
                     (Rectangle){0, 0,
@@ -653,7 +658,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                                 coinSize, coinSize},
                     (Vector2){0, 0},
                     0.0f,
-                    WHITE);
+                    coinTint);
             }
         }
     }
