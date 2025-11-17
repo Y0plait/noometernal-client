@@ -545,8 +545,8 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     
     // === TITLE CENTRÉ AVEC STYLE DOOM ===
     int titleY = 30;
-    const char *title = "COIN STRIP ARENA";
-    int titleWidth = 650;
+    const char *title = "";
+    int titleWidth = 1050;
     DrawDoomText(assets->doomFont, assets->fontLoaded,
                  title,
                  (1600 - titleWidth) / 2 + 3, titleY + 3, 60, (Color){60, 0, 0, 255});
