@@ -318,7 +318,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // --- Harmonisation des items ---
     // Shop layout calibré pour 1600x800
     int ITEM_W = 300;
-    int ITEM_H = 240;
+    // int ITEM_H = 240;
 
     int COIN_SIZE = 160;
 
@@ -327,8 +327,9 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     int spacingX = 80;
 
+    int ITEM_H = COIN_SIZE + BTN_H + 20;
     int startX = (1600 - (ITEM_W * 3 + spacingX * 2)) / 2;
-    int startY = 170;
+    int startY = 90;
 
     Vector2 mp = GetMousePosition();
 
@@ -361,7 +362,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         // ---- BOUTON ----
         Rectangle btn = {
             x + ITEM_W / 2 - BTN_W / 2,
-            y + COIN_SIZE + 15,
+            y + COIN_SIZE + 5,
             BTN_W,
             BTN_H};
 
@@ -419,7 +420,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          TextFormat("%d", coinPrices[i]),
                          x + ITEM_W / 2 - 20,
-                         y + COIN_SIZE + BTN_H + 20,
+                         y + COIN_SIZE + BTN_H + 5,
                          36, GOLD);
         }
     }
