@@ -7,19 +7,16 @@ ASSETS_DIR = assets
 TARGET     = $(BUILD_DIR)/noometernal
 
 SOURCES    = $(wildcard $(SRC_DIR)/*.c)
-OBJECTS    = $(SOURCES:.c=.o)
+OBJECTS    = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 
 # ---------- raylib as submodule ----------
 RAYLIB_DIR     = lib/raylib
 RAYLIB_SRC_DIR = $(RAYLIB_DIR)/src
 RAYLIB_LIB     = $(RAYLIB_SRC_DIR)/libraylib.a
 
-# We need raylib headers
 CFLAGS += -I$(RAYLIB_SRC_DIR) -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33
 
 UNAME_S := $(shell uname -s)
-
-RAYLIB_SYS_LIBS =
 
 ifeq ($(UNAME_S),Linux)
 	RAYLIB_SYS_LIBS = -lGL -lm -lpthread -ldl -lrt -lX11
@@ -44,7 +41,7 @@ build-lib: $(RAYLIB_LIB)
 $(RAYLIB_LIB):
 	$(MAKE) -C $(RAYLIB_SRC_DIR) PLATFORM=PLATFORM_DESKTOP
 
-# ---------- Build project (+ raylib first) ----------
+# ---------- Build project ----------
 build-all: $(RAYLIB_LIB) $(TARGET)
 
 $(TARGET): $(OBJECTS) $(RAYLIB_LIB)
@@ -52,13 +49,13 @@ $(TARGET): $(OBJECTS) $(RAYLIB_LIB)
 	$(CC) $(OBJECTS) $(RAYLIB_LIB) $(RAYLIB_SYS_LIBS) -o $(TARGET)
 	@echo "Build complete: $(TARGET)"
 
-# ---------- Compile .c → .o directly in src/ ----------
-$(SRC_DIR)/%.o: $(SRC_DIR)/%.c
+# ---------- Compile .c → .o in build/ ----------
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # ---------- CLEAN ----------
 clean:
-	rm -f $(SRC_DIR)/*.o
 	rm -rf $(BUILD_DIR)
 
 clean-lib:

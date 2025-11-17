@@ -1,13 +1,11 @@
-# Source : https://stackoverflow.com/questions/846639/git-ignore-file-for-c-projects & https://github.com/github/gitignore/blob/main/C.gitignore
 # Prerequisites
 *.d
 
 # Object files
 src/*.o
-# *.o
-# *.ko
-# *.obj
-# *.elf
+build/
+lib/raylib/src/*.o
+lib/raylib/src/*.a
 
 # Linker output
 *.ilk
@@ -18,26 +16,8 @@ src/*.o
 *.gch
 *.pch
 
-# Libraries
-# *.lib
-# *.a
-# *.la
-# *.lo
-
-# Shared objects (inc. Windows DLLs)
-# *.dll
-# *.so
-# *.so.*
-# *.dylib
-
-# Executables - nécessaire pour le professeur
+# Executables - laisser noometernal spécifique pour professeur
 noometernal
-# *.exe
-# *.out
-# *.app
-# *.i*86
-# *.x86_64
-# *.hex
 
 # Debug files
 *.dSYM/
@@ -54,25 +34,19 @@ Module.symvers
 Mkfile.old
 dkms.conf
 
-# debug information files
+# Debug information files
 *.dwo
 
 # Automatic backups
-.~
+.~*
 
 # Swap files
-*.sw
+*.swp
+*.swo
 
 # VSCode folder
 **/.vscode/**
 
-# Result files
-#*.csv
-
 # Ignore documentation, built with CI-CD except .dox files for Doxygen
-# Ignore everything in docs/
 docs/*
-
-# But keep all .dox files
 !docs/*.dox
-
