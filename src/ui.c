@@ -28,6 +28,11 @@ void LoadAssets(Assets *assets)
         assets->background = LoadTexture("assets/doom_eternal_tower.png");
         assets->backgroundLoaded = true;
     }
+    
+    if (FileExists("assets/b2.jpg"))
+    {
+        assets->gameBackground = LoadTexture("assets/b2.jpg");
+    }
 
     if (FileExists("assets/song.mp3"))
     {
@@ -80,6 +85,8 @@ void UnloadAssets(Assets *assets)
 {
     if (assets->backgroundLoaded)
         UnloadTexture(assets->background);
+    if (assets->gameBackground.id > 0)
+        UnloadTexture(assets->gameBackground);
     if (assets->fontLoaded)
         UnloadFont(assets->doomFont);
     if (assets->musicLoaded)
@@ -541,7 +548,21 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // Vérification de sécurité
     if (!game) return;
 
-    DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 50});
+    // Background b2.jpg
+    if (assets->gameBackground.id > 0)
+    {
+        DrawTexturePro(
+            assets->gameBackground,
+            (Rectangle){0, 0, assets->gameBackground.width, assets->gameBackground.height},
+            (Rectangle){0, 0, 1600, 800},
+            (Vector2){0, 0},
+            0.0f,
+            WHITE);
+    }
+    else
+    {
+        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 50});
+    }
     
     // === TITLE CENTRÉ AVEC STYLE DOOM ===
     int titleY = 30;

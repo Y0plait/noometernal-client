@@ -43,6 +43,7 @@ typedef struct {
 // ===== ASSETS =====
 typedef struct {
     Texture2D background;
+    Texture2D gameBackground;
     Texture2D btnShop;
     Texture2D btnPlay;
     Texture2D btnBack;
