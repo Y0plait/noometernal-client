@@ -249,13 +249,14 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // DRAW SHOP
     if (assets->btnShop.id)
     {
+        Color shopTint = CheckCollisionPointRec(mp, shopBtn) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnShop,
             (Rectangle){0, 0, assets->btnShop.width, assets->btnShop.height},
             shopBtn,
             (Vector2){0, 0},
             0,
-            WHITE);
+            shopTint);
     }
     else
     {
@@ -269,13 +270,14 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // DRAW PLAY
     if (assets->btnPlay.id)
     {
+        Color playTint = CheckCollisionPointRec(mp, playBtn) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnPlay,
             (Rectangle){0, 0, assets->btnPlay.width, assets->btnPlay.height},
             playBtn,
             (Vector2){0, 0},
             0,
-            WHITE);
+            playTint);
     }
     else
     {
@@ -375,10 +377,11 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             }
             else
             {
+                Color skinTint = CheckCollisionPointRec(mp, btn) ? (Color){255, 200, 100, 255} : WHITE;
                 DrawTexturePro(
                     assets->btnSkin,
                     (Rectangle){0, 0, assets->btnSkin.width, assets->btnSkin.height},
-                    btn, (Vector2){0, 0}, 0, WHITE);
+                    btn, (Vector2){0, 0}, 0, skinTint);
 
                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
                     CheckCollisionPointRec(mp, btn))
@@ -389,9 +392,11 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         }
         else
         {
-            Color tint = (player->souls >= coinPrices[i])
-                             ? WHITE
-                             : (Color){120, 120, 120, 255};
+            Color tint = (Color){120, 120, 120, 255};
+            if (player->souls >= coinPrices[i])
+            {
+                tint = CheckCollisionPointRec(mp, btn) ? (Color){255, 200, 100, 255} : WHITE;
+            }
 
             DrawTexturePro(
                 assets->btnBuy,
@@ -419,10 +424,11 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // BACK BUTTON
     Rectangle backB = {40, 800 - 150, 300, 130};
 
+    Color backTint = CheckCollisionPointRec(mp, backB) ? (Color){255, 200, 100, 255} : WHITE;
     DrawTexturePro(
         assets->btnBack,
         (Rectangle){0, 0, assets->btnBack.width, assets->btnBack.height},
-        backB, (Vector2){0, 0}, 0, WHITE);
+        backB, (Vector2){0, 0}, 0, backTint);
 
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
         CheckCollisionPointRec(mp, backB))
@@ -522,13 +528,14 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
 
     if (assets->btnCancel.id > 0)
     {
+        Color cancelTint = CheckCollisionPointRec(mousePos, cancelBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnCancel,
             (Rectangle){0, 0, assets->btnCancel.width, assets->btnCancel.height},
             cancelBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE
+            cancelTint
         );
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
@@ -754,14 +761,14 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     if (assets->btnRestart.id > 0)
     {
-
+        Color restartTint = CheckCollisionPointRec(mousePos, restartBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnRestart,
             (Rectangle){0, 0, assets->btnRestart.width, assets->btnRestart.height},
             restartBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE);
+            restartTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, restartBtnRect))
@@ -827,14 +834,14 @@ void DrawVictoryScreen(Assets *assets, GameScreen *currentScreen, float *loading
 
     if (assets->btnContinue.id > 0)
     {
-
+        Color continueTint = CheckCollisionPointRec(mousePos, continueBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnContinue,
             (Rectangle){0, 0, assets->btnContinue.width, assets->btnContinue.height},
             continueBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE);
+            continueTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, continueBtnRect))
@@ -847,14 +854,14 @@ void DrawVictoryScreen(Assets *assets, GameScreen *currentScreen, float *loading
 
     if (assets->btnRetry.id > 0)
     {
-
+        Color retryTint = CheckCollisionPointRec(mousePos, retryBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnRetry,
             (Rectangle){0, 0, assets->btnRetry.width, assets->btnRetry.height},
             retryBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE);
+            retryTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, retryBtnRect))
@@ -901,14 +908,14 @@ void DrawGameOverScreen(Assets *assets, GameScreen *currentScreen, float *loadin
 
     if (assets->btnRetry.id > 0)
     {
-
+        Color retryTint = CheckCollisionPointRec(mousePos, retryBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnRetry,
             (Rectangle){0, 0, assets->btnRetry.width, assets->btnRetry.height},
             retryBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE);
+            retryTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, retryBtnRect))
@@ -922,14 +929,14 @@ void DrawGameOverScreen(Assets *assets, GameScreen *currentScreen, float *loadin
 
     if (assets->btnMenu.id > 0)
     {
-
+        Color menuTint = CheckCollisionPointRec(mousePos, menuBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnMenu,
             (Rectangle){0, 0, assets->btnMenu.width, assets->btnMenu.height},
             menuBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE);
+            menuTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, menuBtnRect))
