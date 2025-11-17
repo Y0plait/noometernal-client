@@ -523,13 +523,22 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 {
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 50});
+    
+    // === TITLE CENTRÉ AVEC STYLE DOOM ===
+    int titleY = 30;
+    const char *title = "COIN STRIP ARENA";
+    int titleWidth = 650;
     DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "COIN STRIP ARENA",
-                 (1600 - 500) / 2, 25, 48, ORANGE);
+                 title,
+                 (1600 - titleWidth) / 2 + 3, titleY + 3, 60, (Color){60, 0, 0, 255});
+    DrawDoomText(assets->doomFont, assets->fontLoaded,
+                 title,
+                 (1600 - titleWidth) / 2, titleY, 60, ORANGE);
 
-    int boardY = 200;
-    int slotSize = 100;
-    int slotSpacing = 10;
+    // === BOARD SANS PANEL ROUGE ===
+    int boardY = 150;
+    int slotSize = 110;
+    int slotSpacing = 12;
     int totalWidth = 12 * slotSize + 11 * slotSpacing;
     int startX = (1600 - totalWidth) / 2;
 
@@ -544,14 +553,22 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                               ? (Color){100, 50, 0, 255}
                               : (Color){20, 20, 30, 255};
 
-        DrawRectangle(x, boardY, slotSize, slotSize, slotColor);
-        DrawRectangleLinesEx((Rectangle){x, boardY, slotSize, slotSize}, 2, (Color){100, 50, 50, 255});
+        // Slot avec effet 3D et dégradé
+        DrawRectangle(x + 3, boardY + 3, slotSize, slotSize, (Color){0, 0, 0, 150});
+        DrawRectangleGradientV(x, boardY, slotSize, slotSize, 
+                              slotColor, (Color){slotColor.r / 2, slotColor.g / 2, slotColor.b / 2, 255});
+        
+        // Bordure interne dorée
+        DrawRectangleLinesEx((Rectangle){x + 2, boardY + 2, slotSize - 4, slotSize - 4}, 
+                            2, (Color){100, 80, 40, 200});
+        // Bordure externe orange
+        DrawRectangleLinesEx((Rectangle){x, boardY, slotSize, slotSize}, 3, (Color){180, 80, 20, 255});
 
         Rectangle slotRect = {x, boardY, slotSize, slotSize};
         bool isHovered = CheckCollisionPointRec(mp, slotRect);
 
         if (isHovered && !game->gameOver)
-            DrawRectangleLinesEx(slotRect, 3, ORANGE);
+            DrawRectangleLinesEx(slotRect, 4, (Color){255, 140, 0, 255});
 
         if (isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             !game->gameOver && game->currentPlayer == 1)
@@ -583,7 +600,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             if (coinIndex >= 0 && coinIndex < 6 &&
                 assets->coinTextures[player->selectedCoin].id > 0)
             {
-                float coinSize = 80;
+                float coinSize = 90;
                 DrawTexturePro(
                     assets->coinTextures[player->selectedCoin],
                     (Rectangle){0, 0,
@@ -599,27 +616,64 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         }
     }
 
+    // === STATUS MESSAGE AVEC CARD STYLE DOOM ===
+    int msgCardY = 340;
+    int msgCardW = 1200;
+    int msgCardH = 100;
+    int msgCardX = (1600 - msgCardW) / 2;
+    
     if (!game->gameOver)
     {
-
+        // Background card
+        DrawRectangle(msgCardX, msgCardY, msgCardW, msgCardH, (Color){15, 5, 5, 230});
+        DrawRectangleGradientV(msgCardX, msgCardY, msgCardW, msgCardH,
+                              (Color){40, 10, 0, 180}, (Color){10, 5, 5, 230});
+        DrawRectangleLinesEx((Rectangle){msgCardX, msgCardY, msgCardW, msgCardH},
+                            4, (Color){255, 69, 0, 255});
+        
         if (game->currentPlayer == 1)
+        {
             DrawDoomText(assets->doomFont, assets->fontLoaded,
-                         "YOUR TURN - Click a coin, then click an empty slot to the left",
-                         50, 350, 22, WHITE);
+                         "YOUR TURN",
+                         msgCardX + 40, msgCardY + 15, 36, (Color){255, 200, 0, 255});
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "Click a coin, then click an empty slot to the left",
+                         msgCardX + 40, msgCardY + 55, 24, (Color){200, 200, 200, 255});
+        }
         else
+        {
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          "AI THINKING...",
-                         50, 350, 32, ORANGE);
+                         msgCardX + msgCardW / 2 - 180, msgCardY + 30, 42, ORANGE);
+        }
     }
     else
     {
+        // Game Over message with larger card
+        DrawRectangle(msgCardX, msgCardY, msgCardW, msgCardH, (Color){15, 5, 5, 230});
+        DrawRectangleGradientV(msgCardX, msgCardY, msgCardW, msgCardH,
+                              (Color){40, 10, 0, 180}, (Color){10, 5, 5, 230});
+        DrawRectangleLinesEx((Rectangle){msgCardX, msgCardY, msgCardW, msgCardH},
+                            5, (game->winner == 1) ? GREEN : RED);
 
         if (game->winner == 1)
+        {
             DrawDoomText(assets->doomFont, assets->fontLoaded,
-                         "VICTORY!", (1600 - 200) / 2, 350, 48, GREEN);
+                         "VICTORY!",
+                         msgCardX + msgCardW / 2 - 130 + 3, msgCardY + 23, 56, (Color){0, 60, 0, 255});
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "VICTORY!",
+                         msgCardX + msgCardW / 2 - 130, msgCardY + 20, 56, GREEN);
+        }
         else
+        {
             DrawDoomText(assets->doomFont, assets->fontLoaded,
-                         "DEFEAT!", (1600 - 200) / 2, 350, 48, RED);
+                         "DEFEAT!",
+                         msgCardX + msgCardW / 2 - 110 + 3, msgCardY + 23, 56, (Color){60, 0, 0, 255});
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "DEFEAT!",
+                         msgCardX + msgCardW / 2 - 110, msgCardY + 20, 56, RED);
+        }
     }
 
     Vector2 mousePos = GetMousePosition();
