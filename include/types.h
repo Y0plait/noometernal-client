@@ -54,6 +54,7 @@ typedef struct {
     Texture2D btnMenu;
     Texture2D btnRestart;
     Texture2D btnSettings;
+    Texture2D slotTexture;
     Texture2D coinTextures[6];
     Font doomFont;
     Music backgroundMusic;

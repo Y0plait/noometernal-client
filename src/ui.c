@@ -57,6 +57,8 @@ void LoadAssets(Assets *assets)
         assets->btnRestart = LoadTexture("assets/RESTART.png");
     if (FileExists("assets/settings.png"))
         assets->btnSettings = LoadTexture("assets/settings.png");
+    if (FileExists("assets/carres.png"))
+        assets->slotTexture = LoadTexture("assets/carres.png");
 
     for (int i = 0; i < 6; i++)
     {
@@ -105,6 +107,8 @@ void UnloadAssets(Assets *assets)
         UnloadTexture(assets->btnRestart);
     if (assets->btnSettings.id > 0)
         UnloadTexture(assets->btnSettings);
+    if (assets->slotTexture.id > 0)
+        UnloadTexture(assets->slotTexture);
 
     for (int i = 0; i < 6; i++)
         if (assets->coinTextures[i].id > 0)
@@ -534,6 +538,8 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
 
 void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, GameState *game)
 {
+    // Vérification de sécurité
+    if (!game) return;
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 50});
     
@@ -550,8 +556,8 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     // === BOARD SANS PANEL ROUGE ===
     int boardY = 150;
-    int slotSize = 110;
-    int slotSpacing = 12;
+    int slotSize = 170;
+    int slotSpacing = 5;
     int totalWidth = 12 * slotSize + 11 * slotSpacing;
     int startX = (1600 - totalWidth) / 2;
 
@@ -562,28 +568,51 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
         int x = startX + i * (slotSize + slotSpacing);
 
-        Color slotColor = (game->selectedSlot == i)
-                              ? (Color){100, 50, 0, 255}
-                              : (Color){20, 20, 30, 255};
+        // Utiliser la texture carres.png pour les slots
+        if (assets->slotTexture.id > 0)
+        {
+            Color slotTint = WHITE;
+            if (game && game->selectedSlot == i)
+            {
+                slotTint = (Color){255, 150, 100, 255};
+            }
+            
+            DrawTexturePro(
+                assets->slotTexture,
+                (Rectangle){0, 0, assets->slotTexture.width, assets->slotTexture.height},
+                (Rectangle){x, boardY, slotSize, slotSize},
+                (Vector2){0, 0},
+                0.0f,
+                slotTint);
+        }
+        else
+        {
+            // Fallback si l'image n'existe pas
+            Color slotColor = (Color){20, 20, 30, 255};
+            if (game && game->selectedSlot == i)
+            {
+                slotColor = (Color){100, 50, 0, 255};
+            }
 
-        // Slot avec effet 3D et dégradé
-        DrawRectangle(x + 3, boardY + 3, slotSize, slotSize, (Color){0, 0, 0, 150});
-        DrawRectangleGradientV(x, boardY, slotSize, slotSize, 
-                              slotColor, (Color){slotColor.r / 2, slotColor.g / 2, slotColor.b / 2, 255});
-        
-        // Bordure interne dorée
-        DrawRectangleLinesEx((Rectangle){x + 2, boardY + 2, slotSize - 4, slotSize - 4}, 
-                            2, (Color){100, 80, 40, 200});
-        // Bordure externe orange
-        DrawRectangleLinesEx((Rectangle){x, boardY, slotSize, slotSize}, 3, (Color){180, 80, 20, 255});
+            // Slot avec effet 3D et dégradé
+            DrawRectangle(x + 3, boardY + 3, slotSize, slotSize, (Color){0, 0, 0, 150});
+            DrawRectangleGradientV(x, boardY, slotSize, slotSize, 
+                                  slotColor, (Color){slotColor.r / 2, slotColor.g / 2, slotColor.b / 2, 255});
+            
+            // Bordure interne dorée
+            DrawRectangleLinesEx((Rectangle){x + 2, boardY + 2, slotSize - 4, slotSize - 4}, 
+                                2, (Color){100, 80, 40, 200});
+            // Bordure externe orange
+            DrawRectangleLinesEx((Rectangle){x, boardY, slotSize, slotSize}, 3, (Color){180, 80, 20, 255});
+        }
 
         Rectangle slotRect = {x, boardY, slotSize, slotSize};
         bool isHovered = CheckCollisionPointRec(mp, slotRect);
 
-        if (isHovered && !game->gameOver)
+        if (game && isHovered && !game->gameOver)
             DrawRectangleLinesEx(slotRect, 4, (Color){255, 140, 0, 255});
 
-        if (isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
+        if (game && isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             !game->gameOver && game->currentPlayer == 1)
         {
             if (game->selectedSlot == -1)
@@ -605,7 +634,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             }
         }
 
-        if (game->board[i] != 0)
+        if (game && game->board[i] != 0)
         {
 
             int coinIndex = abs(game->board[i]) - 1;
@@ -613,7 +642,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             if (coinIndex >= 0 && coinIndex < 6 &&
                 assets->coinTextures[player->selectedCoin].id > 0)
             {
-                float coinSize = 90;
+                float coinSize = 110;
                 DrawTexturePro(
                     assets->coinTextures[player->selectedCoin],
                     (Rectangle){0, 0,
