@@ -140,19 +140,25 @@ int main(void)
             
             // === SETTINGS BUTTON (top-right) ===
             Vector2 mousePos = GetMousePosition();
-            Rectangle settingsBtn = {1600 - 80, 20, 60, 60};
+            Rectangle settingsBtn = {1600 - 110, 15, 90, 90};
             
-            Color settingsColor = CheckCollisionPointRec(mousePos, settingsBtn) ? ORANGE : (Color){255, 200, 0, 255};
-            DrawCircle(settingsBtn.x + 30, settingsBtn.y + 30, 30, (Color){20, 20, 30, 230});
-            DrawCircle(settingsBtn.x + 30, settingsBtn.y + 30, 20, settingsColor);
-            DrawCircle(settingsBtn.x + 30, settingsBtn.y + 30, 10, (Color){20, 20, 30, 255});
-            
-            for (int i = 0; i < 8; i++)
+            if (assets.btnSettings.id > 0)
             {
-                float angle = i * 45 * DEG2RAD;
-                int px = settingsBtn.x + 30 + (int)(25 * cosf(angle));
-                int py = settingsBtn.y + 30 + (int)(25 * sinf(angle));
-                DrawCircle(px, py, 3, settingsColor);
+                Color tint = CheckCollisionPointRec(mousePos, settingsBtn) ? (Color){255, 255, 255, 255} : (Color){255, 255, 255, 200};
+                DrawTexturePro(
+                    assets.btnSettings,
+                    (Rectangle){0, 0, assets.btnSettings.width, assets.btnSettings.height},
+                    settingsBtn,
+                    (Vector2){0, 0},
+                    0.0f,
+                    tint);
+            }
+            else
+            {
+                // Fallback si l'image n'existe pas
+                Color settingsColor = CheckCollisionPointRec(mousePos, settingsBtn) ? ORANGE : (Color){255, 200, 0, 255};
+                DrawCircle(settingsBtn.x + 45, settingsBtn.y + 45, 40, (Color){20, 20, 30, 230});
+                DrawCircle(settingsBtn.x + 45, settingsBtn.y + 45, 30, settingsColor);
             }
             
             if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mousePos, settingsBtn))
@@ -175,11 +181,11 @@ int main(void)
                 DrawRectangle(panelX, panelY, panelW, panelH, (Color){15, 5, 5, 250});
                 DrawRectangleGradientV(panelX, panelY, panelW, panelH,
                                       (Color){40, 10, 0, 230}, (Color){10, 5, 5, 250});
-                DrawRectangleLinesEx((Rectangle){panelX, panelY, panelW, panelH}, 4, ORANGE);
+                DrawRectangleLinesEx((Rectangle){panelX, panelY, panelW, panelH}, 4, (Color){150, 0, 0, 255});
                 
                 // Title
                 DrawDoomText(assets.doomFont, assets.fontLoaded, "SETTINGS",
-                            panelX + panelW / 2 - 100, panelY + 20, 42, ORANGE);
+                            panelX + panelW / 2 - 100, panelY + 20, 42, (Color){200, 50, 50, 255});
                 
                 // Music Volume
                 DrawDoomText(assets.doomFont, assets.fontLoaded, "MUSIC VOLUME",
@@ -187,8 +193,22 @@ int main(void)
                 
                 Rectangle musicSlider = {panelX + 30, panelY + 140, panelW - 60, 30};
                 DrawRectangle(musicSlider.x, musicSlider.y, musicSlider.width, musicSlider.height, (Color){40, 0, 0, 255});
-                DrawRectangle(musicSlider.x, musicSlider.y, (int)(musicSlider.width * settings.musicVolume), musicSlider.height, ORANGE);
-                DrawRectangleLinesEx(musicSlider, 3, ORANGE);
+                
+                // Dégradé de rouge en fonction du pourcentage
+                int fillWidth = (int)(musicSlider.width * settings.musicVolume);
+                for (int i = 0; i < fillWidth; i++)
+                {
+                    float ratio = (float)i / musicSlider.width;
+                    Color gradientColor = (Color){
+                        (unsigned char)(150 + ratio * 105),
+                        0,
+                        0,
+                        255
+                    };
+                    DrawRectangle(musicSlider.x + i, musicSlider.y, 1, musicSlider.height, gradientColor);
+                }
+                
+                DrawRectangleLinesEx(musicSlider, 3, (Color){150, 0, 0, 255});
                 
                 if (CheckCollisionPointRec(mousePos, musicSlider) && IsMouseButtonDown(MOUSE_LEFT_BUTTON))
                 {
@@ -198,7 +218,7 @@ int main(void)
                 }
                 
                 DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("%.0f%%", settings.musicVolume * 100),
-                            panelX + panelW - 80, panelY + 142, 26, GOLD);
+                            panelX + panelW - 80, panelY + 142, 26, (Color){255, 100, 100, 255});
                 
                 // SFX Volume
                 DrawDoomText(assets.doomFont, assets.fontLoaded, "SFX VOLUME",
@@ -206,8 +226,22 @@ int main(void)
                 
                 Rectangle sfxSlider = {panelX + 30, panelY + 240, panelW - 60, 30};
                 DrawRectangle(sfxSlider.x, sfxSlider.y, sfxSlider.width, sfxSlider.height, (Color){40, 0, 0, 255});
-                DrawRectangle(sfxSlider.x, sfxSlider.y, (int)(sfxSlider.width * settings.sfxVolume), sfxSlider.height, ORANGE);
-                DrawRectangleLinesEx(sfxSlider, 3, ORANGE);
+                
+                // Dégradé de rouge en fonction du pourcentage
+                int sfxFillWidth = (int)(sfxSlider.width * settings.sfxVolume);
+                for (int i = 0; i < sfxFillWidth; i++)
+                {
+                    float ratio = (float)i / sfxSlider.width;
+                    Color gradientColor = (Color){
+                        (unsigned char)(150 + ratio * 105),
+                        0,
+                        0,
+                        255
+                    };
+                    DrawRectangle(sfxSlider.x + i, sfxSlider.y, 1, sfxSlider.height, gradientColor);
+                }
+                
+                DrawRectangleLinesEx(sfxSlider, 3, (Color){150, 0, 0, 255});
                 
                 if (CheckCollisionPointRec(mousePos, sfxSlider) && IsMouseButtonDown(MOUSE_LEFT_BUTTON))
                 {
@@ -217,13 +251,13 @@ int main(void)
                 }
                 
                 DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("%.0f%%", settings.sfxVolume * 100),
-                            panelX + panelW - 80, panelY + 242, 26, GOLD);
+                            panelX + panelW - 80, panelY + 242, 26, (Color){255, 100, 100, 255});
                 
                 // Music Toggle
                 Rectangle musicToggle = {panelX + 30, panelY + 300, 50, 30};
                 DrawRectangle(musicToggle.x, musicToggle.y, musicToggle.width, musicToggle.height,
-                             settings.musicEnabled ? GREEN : (Color){100, 0, 0, 255});
-                DrawRectangleLinesEx(musicToggle, 3, ORANGE);
+                             settings.musicEnabled ? (Color){0, 150, 0, 255} : (Color){100, 0, 0, 255});
+                DrawRectangleLinesEx(musicToggle, 3, (Color){150, 0, 0, 255});
                 
                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mousePos, musicToggle))
                 {
@@ -244,8 +278,8 @@ int main(void)
                 // Show FPS Toggle
                 Rectangle fpsToggle = {panelX + 30, panelY + 350, 50, 30};
                 DrawRectangle(fpsToggle.x, fpsToggle.y, fpsToggle.width, fpsToggle.height,
-                             settings.showFPS ? GREEN : (Color){100, 0, 0, 255});
-                DrawRectangleLinesEx(fpsToggle, 3, ORANGE);
+                             settings.showFPS ? (Color){0, 150, 0, 255} : (Color){100, 0, 0, 255});
+                DrawRectangleLinesEx(fpsToggle, 3, (Color){150, 0, 0, 255});
                 
                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mousePos, fpsToggle))
                 {

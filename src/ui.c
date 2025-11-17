@@ -55,6 +55,8 @@ void LoadAssets(Assets *assets)
         assets->btnMenu = LoadTexture("assets/MENU.png");
     if (FileExists("assets/RESTART.png"))
         assets->btnRestart = LoadTexture("assets/RESTART.png");
+    if (FileExists("assets/settings.png"))
+        assets->btnSettings = LoadTexture("assets/settings.png");
 
     for (int i = 0; i < 6; i++)
     {
@@ -101,6 +103,8 @@ void UnloadAssets(Assets *assets)
         UnloadTexture(assets->btnMenu);
     if (assets->btnRestart.id > 0)
         UnloadTexture(assets->btnRestart);
+    if (assets->btnSettings.id > 0)
+        UnloadTexture(assets->btnSettings);
 
     for (int i = 0; i < 6; i++)
         if (assets->coinTextures[i].id > 0)
