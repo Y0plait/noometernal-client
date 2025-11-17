@@ -747,7 +747,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     Vector2 mousePos = GetMousePosition();
 
     int btnWidth = 500;
-    int btnHeight = 200;
+    int btnHeight = 350;
     int padding = 40;
 
     Rectangle restartBtnRect = {1600 / 2 - btnWidth / 2, 800 - btnHeight - padding, btnWidth, btnHeight};
@@ -820,7 +820,7 @@ void DrawVictoryScreen(Assets *assets, GameScreen *currentScreen, float *loading
     Vector2 mousePos = GetMousePosition();
 
     int btnWidth = 500;
-    int btnHeight = 200;
+    int btnHeight = 350;
     int padding = 40;
 
     Rectangle continueBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
@@ -894,7 +894,7 @@ void DrawGameOverScreen(Assets *assets, GameScreen *currentScreen, float *loadin
     Vector2 mousePos = GetMousePosition();
 
     int btnWidth = 500;
-    int btnHeight = 200;
+    int btnHeight = 350;
     int padding = 40;
 
     Rectangle retryBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
