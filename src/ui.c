@@ -798,7 +798,11 @@ void DrawVictoryScreen(Assets *assets, GameScreen *currentScreen, float *loading
 
     Vector2 mousePos = GetMousePosition();
 
-    Rectangle continueBtnRect = {1600 - 290, 800 - 130, 260, 100};
+    int btnWidth = 500;
+    int btnHeight = 200;
+    int padding = 40;
+
+    Rectangle continueBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
 
     if (assets->btnContinue.id > 0)
     {
@@ -818,7 +822,7 @@ void DrawVictoryScreen(Assets *assets, GameScreen *currentScreen, float *loading
         }
     }
 
-    Rectangle retryBtnRect = {30, 800 - 130, 260, 100};
+    Rectangle retryBtnRect = {padding, 800 - btnHeight - padding, btnWidth, btnHeight};
 
     if (assets->btnRetry.id > 0)
     {
@@ -868,7 +872,11 @@ void DrawGameOverScreen(Assets *assets, GameScreen *currentScreen, float *loadin
 
     Vector2 mousePos = GetMousePosition();
 
-    Rectangle retryBtnRect = {1600 - 290, 800 - 130, 260, 100};
+    int btnWidth = 500;
+    int btnHeight = 200;
+    int padding = 40;
+
+    Rectangle retryBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
 
     if (assets->btnRetry.id > 0)
     {
@@ -889,7 +897,7 @@ void DrawGameOverScreen(Assets *assets, GameScreen *currentScreen, float *loadin
         }
     }
 
-    Rectangle menuBtnRect = {30, 800 - 130, 260, 100};
+    Rectangle menuBtnRect = {padding, 800 - btnHeight - padding, btnWidth, btnHeight};
 
     if (assets->btnMenu.id > 0)
     {
