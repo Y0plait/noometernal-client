@@ -32,6 +32,14 @@ typedef struct {
     int selectedSlot;        // slot sélectionné par le joueur (-1 si aucun)
 } GameState;
 
+// ===== GAME SETTINGS =====
+typedef struct {
+    float musicVolume;
+    float sfxVolume;
+    bool showFPS;
+    bool musicEnabled;
+} GameSettings;
+
 // ===== ASSETS =====
 typedef struct {
     Texture2D background;
@@ -47,8 +55,10 @@ typedef struct {
     Texture2D btnRestart;
     Texture2D coinTextures[6];
     Font doomFont;
+    Music backgroundMusic;
     bool backgroundLoaded;
     bool fontLoaded;
+    bool musicLoaded;
 } Assets;
 
 #endif // TYPES_H

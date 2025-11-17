@@ -2,6 +2,8 @@
 #include "types.h"
 #include "ui.h"
 #include "game_logic.h"
+#include <math.h>
+#include <stdio.h>
 
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 800
@@ -10,6 +12,15 @@ int main(void)
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "NoomEternal - Coin Strip Arena");
     SetTargetFPS(60);
+    
+    // Try to initialize audio
+    InitAudioDevice();
+    bool audioAvailable = IsAudioDeviceReady();
+    
+    if (!audioAvailable)
+    {
+        printf("WARNING: Audio device not available. Music will be disabled.\n");
+    }
 
     GameScreen currentScreen = SCREEN_HOME;
     
@@ -22,8 +33,23 @@ int main(void)
         .selectedCoin = 0
     };
     
+    GameSettings settings = {
+        .musicVolume = 0.5f,
+        .sfxVolume = 0.7f,
+        .showFPS = false,
+        .musicEnabled = true
+    };
+    
     Assets assets = {0};
     LoadAssets(&assets);
+    
+    if (audioAvailable && assets.musicLoaded)
+    {
+        PlayMusicStream(assets.backgroundMusic);
+        SetMusicVolume(assets.backgroundMusic, settings.musicVolume);
+    }
+    
+    bool showSettings = false;
     
     float loadingProgress = 0.0f;
     bool coinOwned[6] = {true, false, false, false, false, false};
@@ -34,6 +60,13 @@ int main(void)
     
     while (!WindowShouldClose())
     {
+        // Update music
+        if (audioAvailable && assets.musicLoaded && settings.musicEnabled)
+        {
+            UpdateMusicStream(assets.backgroundMusic);
+            SetMusicVolume(assets.backgroundMusic, settings.musicVolume);
+        }
+        
         BeginDrawing();
         
             // Draw background
@@ -104,11 +137,141 @@ int main(void)
                     DrawGameOverScreen(&assets, &currentScreen, &loadingProgress);
                     break;
             }
+            
+            // === SETTINGS BUTTON (top-right) ===
+            Vector2 mousePos = GetMousePosition();
+            Rectangle settingsBtn = {1600 - 80, 20, 60, 60};
+            
+            Color settingsColor = CheckCollisionPointRec(mousePos, settingsBtn) ? ORANGE : (Color){255, 200, 0, 255};
+            DrawCircle(settingsBtn.x + 30, settingsBtn.y + 30, 30, (Color){20, 20, 30, 230});
+            DrawCircle(settingsBtn.x + 30, settingsBtn.y + 30, 20, settingsColor);
+            DrawCircle(settingsBtn.x + 30, settingsBtn.y + 30, 10, (Color){20, 20, 30, 255});
+            
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = i * 45 * DEG2RAD;
+                int px = settingsBtn.x + 30 + (int)(25 * cosf(angle));
+                int py = settingsBtn.y + 30 + (int)(25 * sinf(angle));
+                DrawCircle(px, py, 3, settingsColor);
+            }
+            
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mousePos, settingsBtn))
+            {
+                showSettings = !showSettings;
+            }
+            
+            // === SETTINGS PANEL ===
+            if (showSettings)
+            {
+                int panelW = 500;
+                int panelH = 450;
+                int panelX = (1600 - panelW) / 2;
+                int panelY = (800 - panelH) / 2;
+                
+                // Background overlay
+                DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 180});
+                
+                // Panel
+                DrawRectangle(panelX, panelY, panelW, panelH, (Color){15, 5, 5, 250});
+                DrawRectangleGradientV(panelX, panelY, panelW, panelH,
+                                      (Color){40, 10, 0, 230}, (Color){10, 5, 5, 250});
+                DrawRectangleLinesEx((Rectangle){panelX, panelY, panelW, panelH}, 4, ORANGE);
+                
+                // Title
+                DrawDoomText(assets.doomFont, assets.fontLoaded, "SETTINGS",
+                            panelX + panelW / 2 - 100, panelY + 20, 42, ORANGE);
+                
+                // Music Volume
+                DrawDoomText(assets.doomFont, assets.fontLoaded, "MUSIC VOLUME",
+                            panelX + 30, panelY + 100, 28, (Color){200, 200, 200, 255});
+                
+                Rectangle musicSlider = {panelX + 30, panelY + 140, panelW - 60, 30};
+                DrawRectangle(musicSlider.x, musicSlider.y, musicSlider.width, musicSlider.height, (Color){40, 0, 0, 255});
+                DrawRectangle(musicSlider.x, musicSlider.y, (int)(musicSlider.width * settings.musicVolume), musicSlider.height, ORANGE);
+                DrawRectangleLinesEx(musicSlider, 3, ORANGE);
+                
+                if (CheckCollisionPointRec(mousePos, musicSlider) && IsMouseButtonDown(MOUSE_LEFT_BUTTON))
+                {
+                    settings.musicVolume = (mousePos.x - musicSlider.x) / musicSlider.width;
+                    if (settings.musicVolume < 0.0f) settings.musicVolume = 0.0f;
+                    if (settings.musicVolume > 1.0f) settings.musicVolume = 1.0f;
+                }
+                
+                DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("%.0f%%", settings.musicVolume * 100),
+                            panelX + panelW - 80, panelY + 142, 26, GOLD);
+                
+                // SFX Volume
+                DrawDoomText(assets.doomFont, assets.fontLoaded, "SFX VOLUME",
+                            panelX + 30, panelY + 200, 28, (Color){200, 200, 200, 255});
+                
+                Rectangle sfxSlider = {panelX + 30, panelY + 240, panelW - 60, 30};
+                DrawRectangle(sfxSlider.x, sfxSlider.y, sfxSlider.width, sfxSlider.height, (Color){40, 0, 0, 255});
+                DrawRectangle(sfxSlider.x, sfxSlider.y, (int)(sfxSlider.width * settings.sfxVolume), sfxSlider.height, ORANGE);
+                DrawRectangleLinesEx(sfxSlider, 3, ORANGE);
+                
+                if (CheckCollisionPointRec(mousePos, sfxSlider) && IsMouseButtonDown(MOUSE_LEFT_BUTTON))
+                {
+                    settings.sfxVolume = (mousePos.x - sfxSlider.x) / sfxSlider.width;
+                    if (settings.sfxVolume < 0.0f) settings.sfxVolume = 0.0f;
+                    if (settings.sfxVolume > 1.0f) settings.sfxVolume = 1.0f;
+                }
+                
+                DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("%.0f%%", settings.sfxVolume * 100),
+                            panelX + panelW - 80, panelY + 242, 26, GOLD);
+                
+                // Music Toggle
+                Rectangle musicToggle = {panelX + 30, panelY + 300, 50, 30};
+                DrawRectangle(musicToggle.x, musicToggle.y, musicToggle.width, musicToggle.height,
+                             settings.musicEnabled ? GREEN : (Color){100, 0, 0, 255});
+                DrawRectangleLinesEx(musicToggle, 3, ORANGE);
+                
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mousePos, musicToggle))
+                {
+                    settings.musicEnabled = !settings.musicEnabled;
+                    if (audioAvailable && assets.musicLoaded)
+                    {
+                        if (settings.musicEnabled)
+                            ResumeMusicStream(assets.backgroundMusic);
+                        else
+                            PauseMusicStream(assets.backgroundMusic);
+                    }
+                }
+                
+                DrawDoomText(assets.doomFont, assets.fontLoaded,
+                            settings.musicEnabled ? "MUSIC: ON" : "MUSIC: OFF",
+                            panelX + 90, panelY + 303, 26, (Color){200, 200, 200, 255});
+                
+                // Show FPS Toggle
+                Rectangle fpsToggle = {panelX + 30, panelY + 350, 50, 30};
+                DrawRectangle(fpsToggle.x, fpsToggle.y, fpsToggle.width, fpsToggle.height,
+                             settings.showFPS ? GREEN : (Color){100, 0, 0, 255});
+                DrawRectangleLinesEx(fpsToggle, 3, ORANGE);
+                
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mousePos, fpsToggle))
+                {
+                    settings.showFPS = !settings.showFPS;
+                }
+                
+                DrawDoomText(assets.doomFont, assets.fontLoaded,
+                            settings.showFPS ? "SHOW FPS: ON" : "SHOW FPS: OFF",
+                            panelX + 90, panelY + 353, 26, (Color){200, 200, 200, 255});
+            }
+            
+            // Show FPS if enabled
+            if (settings.showFPS)
+            {
+                DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("FPS: %d", GetFPS()),
+                            10, 10, 24, GREEN);
+            }
 
         EndDrawing();
     }
 
     UnloadAssets(&assets);
+    if (audioAvailable)
+    {
+        CloseAudioDevice();
+    }
     CloseWindow();
 
     return 0;

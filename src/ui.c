@@ -21,11 +21,18 @@ void LoadAssets(Assets *assets)
 {
     assets->backgroundLoaded = false;
     assets->fontLoaded = false;
+    assets->musicLoaded = false;
 
     if (FileExists("assets/doom_eternal_tower.png"))
     {
         assets->background = LoadTexture("assets/doom_eternal_tower.png");
         assets->backgroundLoaded = true;
+    }
+
+    if (FileExists("assets/song.mp3"))
+    {
+        assets->backgroundMusic = LoadMusicStream("assets/song.mp3");
+        assets->musicLoaded = true;
     }
 
     if (FileExists("assets/SHOP.png"))
@@ -71,6 +78,8 @@ void UnloadAssets(Assets *assets)
         UnloadTexture(assets->background);
     if (assets->fontLoaded)
         UnloadFont(assets->doomFont);
+    if (assets->musicLoaded)
+        UnloadMusicStream(assets->backgroundMusic);
 
     if (assets->btnShop.id > 0)
         UnloadTexture(assets->btnShop);
