@@ -639,7 +639,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             if (coinIndex >= 0 && coinIndex < 6 &&
                 assets->coinTextures[player->selectedCoin].id > 0)
             {
-                float coinSize = 110;
+                float coinSize = 90;
                 
                 // Surbrillance sur le coin au survol
                 Color coinTint = WHITE;
