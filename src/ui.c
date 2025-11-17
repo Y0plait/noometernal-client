@@ -322,7 +322,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     int COIN_SIZE = 160;
 
-    int BTN_W = 200;
+    int BTN_W = 300;
     int BTN_H = 150;
 
     int spacingX = 80;
@@ -369,10 +369,13 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         {
             if (player->selectedCoin == i)
             {
+                // Afficher un bouton "EQUIPPED" grisé de la même taille
+                // DrawRectangle(btn.x, btn.y, btn.width, btn.height, (Color){30, 60, 30, 200});
+                // DrawRectangleLinesEx(btn, 3, GREEN);
                 DrawDoomText(assets->doomFont, assets->fontLoaded,
                              "EQUIPPED",
-                             x + ITEM_W / 2 - 80,
-                             y + COIN_SIZE + BTN_H + 20,
+                             btn.x + BTN_W / 2 - 80,
+                             btn.y + BTN_H / 2 - 17,
                              34, GREEN);
             }
             else
