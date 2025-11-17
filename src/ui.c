@@ -229,7 +229,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     /* === Uniform Buttons === */
 
     int btnWidth = 500;
-    int btnHeight = 200;
+    int btnHeight = 350;
     int padding = 40;
 
     // SHOP bottom-left
@@ -518,7 +518,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
 
     // --- CANCEL BUTTON ---
     Vector2 mousePos = GetMousePosition();
-    Rectangle cancelBtnRect = (Rectangle){40, 800 - 200 - 40, 500, 200};
+    Rectangle cancelBtnRect = (Rectangle){40, 800 - 200 - 40, 500, 350};
 
     if (assets->btnCancel.id > 0)
     {
