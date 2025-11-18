@@ -757,7 +757,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     Vector2 mousePos = GetMousePosition();
 
-    int btnWidth = 500;
+    int btnWidth = 375;
     int btnHeight = 350;
     int padding = 40;
 
@@ -785,14 +785,14 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     if (assets->btnMenu.id > 0)
     {
-
+        Color menuTint = CheckCollisionPointRec(mousePos, menuBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnMenu,
             (Rectangle){0, 0, assets->btnMenu.width, assets->btnMenu.height},
             menuBtnRect,
             (Vector2){0, 0},
             0.0f,
-            WHITE);
+            menuTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, menuBtnRect))
