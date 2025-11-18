@@ -58,9 +58,11 @@ typedef struct {
     Texture2D slotTexture;
     Texture2D coinTextures[6];
     Font doomFont;
+    Font eternalFont;
     Music backgroundMusic;
     bool backgroundLoaded;
     bool fontLoaded;
+    bool eternalFontLoaded;
     bool musicLoaded;
 } Assets;
 

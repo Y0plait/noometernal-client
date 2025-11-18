@@ -79,6 +79,14 @@ void LoadAssets(Assets *assets)
         assets->fontLoaded = true;
         SetTextureFilter(assets->doomFont.texture, TEXTURE_FILTER_BILINEAR);
     }
+
+    assets->eternalFontLoaded = false;
+    if (FileExists("assets/EternalUiRegular-BWZGd.ttf"))
+    {
+        assets->eternalFont = LoadFontEx("assets/EternalUiRegular-BWZGd.ttf", 64, 0, 0);
+        assets->eternalFontLoaded = true;
+        SetTextureFilter(assets->eternalFont.texture, TEXTURE_FILTER_BILINEAR);
+    }
 }
 
 void UnloadAssets(Assets *assets)
@@ -89,6 +97,8 @@ void UnloadAssets(Assets *assets)
         UnloadTexture(assets->gameBackground);
     if (assets->fontLoaded)
         UnloadFont(assets->doomFont);
+    if (assets->eternalFontLoaded)
+        UnloadFont(assets->eternalFont);
     if (assets->musicLoaded)
         UnloadMusicStream(assets->backgroundMusic);
 
@@ -150,8 +160,16 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     DrawDoomText(assets->doomFont, assets->fontLoaded, player->name, cardX + 15, cardY + 15, 48, (Color){255, 69, 0, 255});
 
     // Niveau avec icône
-    DrawDoomText(assets->doomFont, assets->fontLoaded, "LVL", cardX + 15, cardY + 75, 24, (Color){150, 150, 150, 255});
-    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->level), cardX + 75, cardY + 70, 32, (Color){255, 200, 0, 255});
+    if (assets->eternalFontLoaded)
+    {
+        DrawTextEx(assets->eternalFont, "LVL", (Vector2){cardX + 15, cardY + 75}, 24, 1.2f, (Color){150, 150, 150, 255});
+        DrawTextEx(assets->eternalFont, TextFormat("%d", player->level), (Vector2){cardX + 75, cardY + 70}, 32, 1.6f, (Color){255, 200, 0, 255});
+    }
+    else
+    {
+        DrawDoomText(assets->doomFont, assets->fontLoaded, "LVL", cardX + 15, cardY + 75, 24, (Color){150, 150, 150, 255});
+        DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->level), cardX + 75, cardY + 70, 32, (Color){255, 200, 0, 255});
+    }
 
     // Barre XP avec effet 3D
     int xpBarX = cardX + 15;
@@ -182,8 +200,16 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     DrawRectangle(cardX + 15, cardY + 170, cardW - 30, 2, (Color){255, 69, 0, 150});
 
     // SOULS avec effet brillant
-    DrawDoomText(assets->doomFont, assets->fontLoaded, "SOULS", cardX + 15, cardY + 185, 26, (Color){150, 120, 0, 255});
-    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->souls), cardX + 140, cardY + 180, 36, (Color){255, 215, 0, 255});
+    if (assets->eternalFontLoaded)
+    {
+        DrawTextEx(assets->eternalFont, "SOULS", (Vector2){cardX + 15, cardY + 185}, 26, 1.3f, (Color){150, 120, 0, 255});
+        DrawTextEx(assets->eternalFont, TextFormat("%d", player->souls), (Vector2){cardX + 140, cardY + 180}, 36, 1.8f, (Color){255, 215, 0, 255});
+    }
+    else
+    {
+        DrawDoomText(assets->doomFont, assets->fontLoaded, "SOULS", cardX + 15, cardY + 185, 26, (Color){150, 120, 0, 255});
+        DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->souls), cardX + 140, cardY + 180, 36, (Color){255, 215, 0, 255});
+    }
 
     // Petit effet de particules (décoration)
     for (int i = 0; i < 3; i++)
