@@ -25,9 +25,9 @@ void DrawLoadingScreen(Assets* assets, PlayerData* player, GameScreen* currentSc
 void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, GameState* game);
 
 // Dessiner l'écran VICTORY
-void DrawVictoryScreen(Assets* assets, GameScreen* currentScreen, float* loadingProgress);
+void DrawVictoryScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress);
 
 // Dessiner l'écran GAMEOVER
-void DrawGameOverScreen(Assets* assets, GameScreen* currentScreen, float* loadingProgress);
+void DrawGameOverScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress);
 
 #endif // UI_H

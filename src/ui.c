@@ -819,10 +819,35 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
    ======================== VICTORY SCREEN =====================
    ============================================================ */
 
-void DrawVictoryScreen(Assets *assets, GameScreen *currentScreen, float *loadingProgress)
+void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress)
 {
+    // Background b2.jpg avec scaling comme game screen
+    if (assets->gameBackground.id > 0)
+    {
+        float scaleX = (float)1600 / assets->gameBackground.width;
+        float scaleY = (float)800 / assets->gameBackground.height;
+        float scale = (scaleX > scaleY) ? scaleX : scaleY;
+        
+        int drawWidth = (int)(assets->gameBackground.width * scale);
+        int drawHeight = (int)(assets->gameBackground.height * scale);
+        int drawX = (1600 - drawWidth) / 2;
+        int drawY = (800 - drawHeight) / 2;
+        
+        DrawTexturePro(
+            assets->gameBackground,
+            (Rectangle){0, 0, (float)assets->gameBackground.width, (float)assets->gameBackground.height},
+            (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
+            (Vector2){0, 0},
+            0.0f,
+            WHITE);
+        
+        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 150});
+    }
+    else
+    {
+        DrawRectangle(0, 0, 1600, 800, (Color){255, 100, 0, 30});
+    }
 
-    DrawRectangle(0, 0, 1600, 800, (Color){255, 100, 0, 30});
     DrawDoomText(assets->doomFont, assets->fontLoaded,
                  "VICTORY",
                  (1600 - 400) / 2, 80, 100, GOLD);
@@ -830,8 +855,18 @@ void DrawVictoryScreen(Assets *assets, GameScreen *currentScreen, float *loading
     int centerX = 1600 / 2;
     int centerY = 300;
 
-    DrawCircle(centerX, centerY, 80, (Color){255, 200, 0, 200});
-    DrawRing((Vector2){centerX, centerY}, 75, 85, 0, 360, 64, ORANGE);
+    // Afficher le coin sélectionné au centre
+    int coinDisplaySize = 350;
+    if (assets->coinTextures[player->selectedCoin].id > 0)
+    {
+        DrawTexturePro(
+            assets->coinTextures[player->selectedCoin],
+            (Rectangle){0, 0, assets->coinTextures[player->selectedCoin].width, assets->coinTextures[player->selectedCoin].height},
+            (Rectangle){centerX - coinDisplaySize / 2, centerY - coinDisplaySize / 2, coinDisplaySize, coinDisplaySize},
+            (Vector2){0, 0},
+            0.0f,
+            WHITE);
+    }
 
     DrawDoomText(assets->doomFont, assets->fontLoaded,
                  "SOULS EARNED: +150",
@@ -893,10 +928,35 @@ void DrawVictoryScreen(Assets *assets, GameScreen *currentScreen, float *loading
    ======================== GAME OVER SCREEN ===================
    ============================================================ */
 
-void DrawGameOverScreen(Assets *assets, GameScreen *currentScreen, float *loadingProgress)
+void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress)
 {
+    // Background b2.jpg avec scaling comme game screen
+    if (assets->gameBackground.id > 0)
+    {
+        float scaleX = (float)1600 / assets->gameBackground.width;
+        float scaleY = (float)800 / assets->gameBackground.height;
+        float scale = (scaleX > scaleY) ? scaleX : scaleY;
+        
+        int drawWidth = (int)(assets->gameBackground.width * scale);
+        int drawHeight = (int)(assets->gameBackground.height * scale);
+        int drawX = (1600 - drawWidth) / 2;
+        int drawY = (800 - drawHeight) / 2;
+        
+        DrawTexturePro(
+            assets->gameBackground,
+            (Rectangle){0, 0, (float)assets->gameBackground.width, (float)assets->gameBackground.height},
+            (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
+            (Vector2){0, 0},
+            0.0f,
+            WHITE);
+        
+        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 150});
+    }
+    else
+    {
+        DrawRectangle(0, 0, 1600, 800, (Color){30, 0, 0, 100});
+    }
 
-    DrawRectangle(0, 0, 1600, 800, (Color){30, 0, 0, 100});
     DrawDoomText(assets->doomFont, assets->fontLoaded,
                  "GAME OVER",
                  (1600 - 450) / 2, 100, 90, (Color){150, 0, 0, 255});
@@ -904,8 +964,18 @@ void DrawGameOverScreen(Assets *assets, GameScreen *currentScreen, float *loadin
     int centerX = 1600 / 2;
     int centerY = 320;
 
-    DrawCircle(centerX, centerY, 70, (Color){80, 0, 0, 200});
-    DrawRing((Vector2){centerX, centerY}, 65, 75, 0, 360, 64, (Color){150, 50, 50, 255});
+    // Afficher le coin sélectionné au centre
+    int coinDisplaySize = 350;
+    if (assets->coinTextures[player->selectedCoin].id > 0)
+    {
+        DrawTexturePro(
+            assets->coinTextures[player->selectedCoin],
+            (Rectangle){0, 0, assets->coinTextures[player->selectedCoin].width, assets->coinTextures[player->selectedCoin].height},
+            (Rectangle){centerX - coinDisplaySize / 2, centerY - coinDisplaySize / 2, coinDisplaySize, coinDisplaySize},
+            (Vector2){0, 0},
+            0.0f,
+            WHITE);
+    }
 
     DrawDoomText(assets->doomFont, assets->fontLoaded,
                  "TIME SURVIVED: 2:34",

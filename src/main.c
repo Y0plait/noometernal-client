@@ -130,11 +130,11 @@ int main(void)
                     break;
                 
                 case SCREEN_VICTORY:
-                    DrawVictoryScreen(&assets, &currentScreen, &loadingProgress);
+                    DrawVictoryScreen(&assets, &player, &currentScreen, &loadingProgress);
                     break;
                 
                 case SCREEN_GAMEOVER:
-                    DrawGameOverScreen(&assets, &currentScreen, &loadingProgress);
+                    DrawGameOverScreen(&assets, &player, &currentScreen, &loadingProgress);
                     break;
             }
             
