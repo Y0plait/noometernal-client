@@ -309,8 +309,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 {
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 140});
 
-    DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "DEMON COIN SKINS", 1600 / 2 - 300, 40, 60, ORANGE);
+    
 
     DrawDoomText(assets->doomFont, assets->fontLoaded,
                  TextFormat("SOULS: %d", player->souls), 1600 - 260, 50, 36, GOLD);
