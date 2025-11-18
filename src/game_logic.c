@@ -8,19 +8,22 @@ void InitGameBoard(GameState* game) {
         game->board[i] = 0;
     }
     
-    // Placer 5 coins aux positions 2, 4, 6, 8, 10 (comme dans l'UI actuelle)
-    game->board[2] = 1;
-    game->board[4] = 2;
-    game->board[6] = 3;
-    game->board[8] = 4;
-    game->board[10] = 5;
+    srand(time(NULL));
+    
+    // Placer 5 coins aléatoirement sur le plateau
+    int coinsPlaced = 0;
+    while (coinsPlaced < 5) {
+        int pos = rand() % 12;
+        if (game->board[pos] == 0) {
+            game->board[pos] = coinsPlaced + 1;
+            coinsPlaced++;
+        }
+    }
     
     game->currentPlayer = 1;  // Le joueur commence
     game->gameOver = false;
     game->winner = 0;
     game->selectedSlot = -1;
-    
-    srand(time(NULL));
 }
 
 // Réinitialiser la partie
