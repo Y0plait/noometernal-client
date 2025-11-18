@@ -393,8 +393,8 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     
     // Boutons et prix
     int btnWidth = 400;
-    int btnHeight = 200;
-    int btnY = 800 - btnHeight - 80;
+    int btnHeight = 300;
+    int btnY = 800 - btnHeight;
     
     if (coinOwned[*currentCoin])
     {
@@ -483,7 +483,8 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
 
     // BACK BUTTON
-    Rectangle backB = {40, 800 - 150, 300, 130};
+    Rectangle backB = {40, 800 - 200, 300, 280};
+
 
     Color backTint = CheckCollisionPointRec(mp, backB) ? (Color){255, 200, 100, 255} : WHITE;
     DrawTexturePro(
