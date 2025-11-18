@@ -528,7 +528,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
 
     // --- CANCEL BUTTON ---
     Vector2 mousePos = GetMousePosition();
-    Rectangle cancelBtnRect = (Rectangle){40, 800 - 200 - 40, 500, 350};
+    Rectangle cancelBtnRect = (Rectangle){40, 800 - 245 - 40, 350, 245};
 
     if (assets->btnCancel.id > 0)
     {
@@ -768,8 +768,9 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     Vector2 mousePos = GetMousePosition();
 
-    int btnWidth = 375;
-    int btnHeight = 350;
+    float ratio = 0.7f;
+    int btnWidth = (int)(375 * ratio);
+    int btnHeight = (int)(350 * ratio);
     int padding = 40;
 
     Rectangle restartBtnRect = {1600 / 2 - btnWidth / 2, 800 - btnHeight - padding, btnWidth, btnHeight};
