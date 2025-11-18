@@ -453,8 +453,6 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     int centerX = 1600 / 2;
     int centerY = 800 / 2 - 60;
 
-    DrawCircle(centerX, centerY, 180, (Color){60, 30, 20, 220});
-    DrawRing((Vector2){centerX, centerY}, 173, 187, 0, 360, 64, ORANGE);
 
     // --- COIN DISPLAY WITH ROTATION (SANS BOUGER) ---
     if (assets->coinTextures[player->selectedCoin].id > 0)
