@@ -351,7 +351,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         DrawCircle(dotsStartX + i * dotSpacing, dotY, dotSize, dotColor);
     }
     
-    // Flèches de navigation gauche/droite (rouges)
+    // Flèches de navigation gauche/droite (rouges) - dessinées PAR-DESSUS la pièce
     int arrowSize = 80;
     int arrowY = centerY;
     
@@ -392,6 +392,8 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         else
             *currentCoin = 0;  // Retour au premier coin
     }
+    
+    
     
     // Boutons et prix
     int btnWidth = 400;
