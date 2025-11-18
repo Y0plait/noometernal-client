@@ -559,16 +559,27 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // Vérification de sécurité
     if (!game) return;
 
-    // Background b2.jpg
+    // Background b2.jpg avec scaling comme home screen
     if (assets->gameBackground.id > 0)
     {
+        float scaleX = (float)1600 / assets->gameBackground.width;
+        float scaleY = (float)800 / assets->gameBackground.height;
+        float scale = (scaleX > scaleY) ? scaleX : scaleY;
+        
+        int drawWidth = (int)(assets->gameBackground.width * scale);
+        int drawHeight = (int)(assets->gameBackground.height * scale);
+        int drawX = (1600 - drawWidth) / 2;
+        int drawY = (800 - drawHeight) / 2;
+        
         DrawTexturePro(
             assets->gameBackground,
-            (Rectangle){0, 0, assets->gameBackground.width, assets->gameBackground.height},
-            (Rectangle){0, 0, 1600, 800},
+            (Rectangle){0, 0, (float)assets->gameBackground.width, (float)assets->gameBackground.height},
+            (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
             (Vector2){0, 0},
             0.0f,
             WHITE);
+        
+        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 150});
     }
     else
     {
