@@ -16,7 +16,7 @@ void DrawDoomText(Font font, bool fontLoaded, const char* text, int x, int y, in
 void DrawHomeScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress);
 
 // Dessiner l'écran SHOP
-void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, bool coinOwned[6], int coinPrices[6]);
+void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, bool coinOwned[6], int coinPrices[6], int* currentCoin);
 
 // Dessiner l'écran LOADING
 void DrawLoadingScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress);

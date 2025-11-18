@@ -54,6 +54,7 @@ int main(void)
     float loadingProgress = 0.0f;
     bool coinOwned[6] = {true, false, false, false, false, false};
     int coinPrices[6] = {0, 100, 150, 200, 250, 300};
+    int currentShopCoin = 0;  // Index du coin actuellement affiché dans le shop
     
     GameState game;
     InitGameBoard(&game);
@@ -98,7 +99,7 @@ int main(void)
                     break;
                 
                 case SCREEN_SHOP:
-                    DrawShopScreen(&assets, &player, &currentScreen, coinOwned, coinPrices);
+                    DrawShopScreen(&assets, &player, &currentScreen, coinOwned, coinPrices, &currentShopCoin);
                     break;
                 
                 case SCREEN_LOADING:

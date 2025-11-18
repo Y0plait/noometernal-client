@@ -305,7 +305,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
    ============================================================ */
 
 void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen,
-                    bool coinOwned[6], int coinPrices[6])
+                    bool coinOwned[6], int coinPrices[6], int *currentCoin)
 {
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 140});
 
@@ -315,113 +315,170 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     DrawDoomText(assets->doomFont, assets->fontLoaded,
                  TextFormat("SOULS: %d", player->souls), 1600 - 260, 50, 36, GOLD);
 
-    // --- Harmonisation des items ---
-    // Shop layout calibré pour 1600x800
-    int ITEM_W = 300;
-    // int ITEM_H = 240;
-
-    int COIN_SIZE = 160;
-
-    int BTN_W = 300;
-    int BTN_H = 150;
-
-    int spacingX = 80;
-
-    int ITEM_H = COIN_SIZE + BTN_H + 20;
-    int startX = (1600 - (ITEM_W * 3 + spacingX * 2)) / 2+90;
-    int startY = 90;
-
     Vector2 mp = GetMousePosition();
-
-    for (int i = 0; i < 6; i++)
+    
+    int centerX = 1600 / 2;
+    int centerY = 400;
+    
+    // Grande pièce au centre (500x500)
+    int coinSize = 500;
+    Rectangle coinRect = {
+        centerX - coinSize / 2,
+        centerY - coinSize / 2 - 50,
+        coinSize,
+        coinSize
+    };
+    
+    if (assets->coinTextures[*currentCoin].id > 0)
     {
-        int col = i % 3;
-        int row = i / 3;
-
-        int x = startX + col * (ITEM_W + 50);
-        int y = startY + row * (ITEM_H + 40);
-
-        // --- DRAW FRAME INVISIBLE POUR ALIGNEMENT (DEBUG) ---
-        // DrawRectangleLines(x, y, ITEM_W, ITEM_H, RED);
-
-        // ---- COIN ----
-        Rectangle coinDest = {
-            x + ITEM_W / 2 - COIN_SIZE / 2,
-            y,
-            COIN_SIZE,
-            COIN_SIZE};
-
         DrawTexturePro(
-            assets->coinTextures[i],
-            (Rectangle){0, 0, assets->coinTextures[i].width, assets->coinTextures[i].height},
-            coinDest,
+            assets->coinTextures[*currentCoin],
+            (Rectangle){0, 0, assets->coinTextures[*currentCoin].width, assets->coinTextures[*currentCoin].height},
+            coinRect,
             (Vector2){0, 0},
             0,
             WHITE);
-
-        // ---- BOUTON ----
-        Rectangle btn = {
-            x + ITEM_W / 2 - BTN_W / 2,
-            y + COIN_SIZE + 5,
-            BTN_W,
-            BTN_H};
-
-        if (coinOwned[i])
+    }
+    
+    // Indicateurs de position (points rouges)
+    int dotSpacing = 30;
+    int dotY = 150;
+    int dotsStartX = centerX - (6 * dotSpacing) / 2;
+    for (int i = 0; i < 6; i++)
+    {
+        Color dotColor = (i == *currentCoin) ? (Color){255, 50, 0, 255} : (Color){100, 30, 20, 255};
+        int dotSize = (i == *currentCoin) ? 12 : 8;
+        DrawCircle(dotsStartX + i * dotSpacing, dotY, dotSize, dotColor);
+    }
+    
+    // Flèches de navigation gauche/droite (rouges)
+    int arrowSize = 80;
+    int arrowY = centerY;
+    
+    // Flèche gauche
+    Rectangle leftArrow = {100, arrowY - arrowSize / 2, arrowSize, arrowSize};
+    Color leftColor = (*currentCoin > 0 && CheckCollisionPointRec(mp, leftArrow)) ? (Color){255, 80, 40, 255} : (Color){200, 50, 30, 255};
+    
+    // Toujours afficher la flèche, mais grisée si on est au début
+    Color actualLeftColor = (*currentCoin > 0) ? leftColor : (Color){80, 30, 20, 150};
+    DrawTriangle(
+        (Vector2){leftArrow.x + arrowSize, leftArrow.y},
+        (Vector2){leftArrow.x + arrowSize, leftArrow.y + arrowSize},
+        (Vector2){leftArrow.x, leftArrow.y + arrowSize / 2},
+        actualLeftColor
+    );
+    
+    if (*currentCoin > 0 && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, leftArrow))
+    {
+        (*currentCoin)--;
+    }
+    
+    // Flèche droite
+    Rectangle rightArrow = {1600 - 100 - arrowSize, arrowY - arrowSize / 2, arrowSize, arrowSize};
+    Color rightColor = (*currentCoin < 5 && CheckCollisionPointRec(mp, rightArrow)) ? (Color){255, 80, 40, 255} : (Color){200, 50, 30, 255};
+    
+    // Toujours afficher la flèche, mais grisée si on est à la fin
+    Color actualRightColor = (*currentCoin < 5) ? rightColor : (Color){80, 30, 20, 150};
+    DrawTriangle(
+        (Vector2){rightArrow.x, rightArrow.y},
+        (Vector2){rightArrow.x, rightArrow.y + arrowSize},
+        (Vector2){rightArrow.x + arrowSize, rightArrow.y + arrowSize / 2},
+        actualRightColor
+    );
+    
+    if (*currentCoin < 5 && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, rightArrow))
+    {
+        (*currentCoin)++;
+    }
+    
+    // Boutons et prix
+    int btnWidth = 400;
+    int btnHeight = 200;
+    int btnY = 800 - btnHeight - 80;
+    
+    if (coinOwned[*currentCoin])
+    {
+        if (player->selectedCoin == *currentCoin)
         {
-            if (player->selectedCoin == i)
-            {
-                // Afficher un bouton "EQUIPPED" grisé de la même taille
-                // DrawRectangle(btn.x, btn.y, btn.width, btn.height, (Color){30, 60, 30, 200});
-                // DrawRectangleLinesEx(btn, 3, GREEN);
-                DrawDoomText(assets->doomFont, assets->fontLoaded,
-                             "EQUIPPED",
-                             btn.x + BTN_W / 2 - 80,
-                             btn.y + BTN_H / 2 - 17,
-                             34, GREEN);
-            }
-            else
-            {
-                Color skinTint = CheckCollisionPointRec(mp, btn) ? (Color){255, 200, 100, 255} : WHITE;
-                DrawTexturePro(
-                    assets->btnSkin,
-                    (Rectangle){0, 0, assets->btnSkin.width, assets->btnSkin.height},
-                    btn, (Vector2){0, 0}, 0, skinTint);
-
-                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-                    CheckCollisionPointRec(mp, btn))
-                {
-                    player->selectedCoin = i;
-                }
-            }
+            // Bouton EQUIPPED
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "EQUIPPED",
+                         centerX - 120, btnY + 70,
+                         48, GREEN);
         }
         else
         {
-            Color tint = (Color){120, 120, 120, 255};
-            if (player->souls >= coinPrices[i])
+            // Bouton EQUIP
+            Rectangle equipBtn = {centerX - btnWidth / 2, btnY, btnWidth, btnHeight};
+            Color equipTint = CheckCollisionPointRec(mp, equipBtn) ? (Color){255, 200, 100, 255} : WHITE;
+            
+            if (assets->btnSkin.id > 0)
             {
-                tint = CheckCollisionPointRec(mp, btn) ? (Color){255, 200, 100, 255} : WHITE;
+                DrawTexturePro(
+                    assets->btnSkin,
+                    (Rectangle){0, 0, assets->btnSkin.width, assets->btnSkin.height},
+                    equipBtn,
+                    (Vector2){0, 0},
+                    0,
+                    equipTint);
             }
-
+            else
+            {
+                DrawRectangle(equipBtn.x, equipBtn.y, equipBtn.width, equipBtn.height, (Color){0, 100, 0, 200});
+                DrawDoomText(assets->doomFont, assets->fontLoaded,
+                             "EQUIP",
+                             centerX - 80, btnY + 70,
+                             48, WHITE);
+            }
+            
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, equipBtn))
+            {
+                player->selectedCoin = *currentCoin;
+            }
+        }
+    }
+    else
+    {
+        // Afficher le prix au-dessus du bouton BUY
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     TextFormat("%d SOULS", coinPrices[*currentCoin]),
+                     centerX - 100, btnY - 80,
+                     38, GOLD);
+        
+        // Bouton BUY
+        Rectangle buyBtn = {centerX - btnWidth / 2, btnY, btnWidth, btnHeight};
+        bool canAfford = player->souls >= coinPrices[*currentCoin];
+        Color buyTint = (Color){120, 120, 120, 255};
+        
+        if (canAfford)
+        {
+            buyTint = CheckCollisionPointRec(mp, buyBtn) ? (Color){255, 200, 100, 255} : WHITE;
+        }
+        
+        if (assets->btnBuy.id > 0)
+        {
             DrawTexturePro(
                 assets->btnBuy,
                 (Rectangle){0, 0, assets->btnBuy.width, assets->btnBuy.height},
-                btn, (Vector2){0, 0}, 0, tint);
-
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-                CheckCollisionPointRec(mp, btn) &&
-                player->souls >= coinPrices[i])
-            {
-                player->souls -= coinPrices[i];
-                coinOwned[i] = true;
-                player->selectedCoin = i;
-            }
-
-            // prix centré
+                buyBtn,
+                (Vector2){0, 0},
+                0,
+                buyTint);
+        }
+        else
+        {
+            DrawRectangle(buyBtn.x, buyBtn.y, buyBtn.width, buyBtn.height, canAfford ? (Color){200, 100, 0, 200} : (Color){60, 60, 60, 200});
             DrawDoomText(assets->doomFont, assets->fontLoaded,
-                         TextFormat("%d", coinPrices[i]),
-                         x + ITEM_W / 2 - 20,
-                         y + COIN_SIZE + BTN_H + 5,
-                         36, GOLD);
+                         "BUY",
+                         centerX - 50, btnY + 70,
+                         48, canAfford ? WHITE : (Color){100, 100, 100, 255});
+        }
+        
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, buyBtn) && canAfford)
+        {
+            player->souls -= coinPrices[*currentCoin];
+            coinOwned[*currentCoin] = true;
+            player->selectedCoin = *currentCoin;
         }
     }
 
