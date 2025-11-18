@@ -599,8 +599,9 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     // === BOARD SANS PANEL ROUGE ===
     int boardY = 150;
-    int slotSize = 130;
-    int slotSpacing = 2;
+    float slotRatio = 1.40f;
+    int slotSize = (int)(130 * slotRatio);
+    int slotSpacing = -50;  // Négatif pour superposer et compenser les bords de la texture
     int totalWidth = 12 * slotSize + 11 * slotSpacing;
     int startX = (1600 - totalWidth) / 2;
 
@@ -682,7 +683,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             if (coinIndex >= 0 && coinIndex < 6 &&
                 assets->coinTextures[player->selectedCoin].id > 0)
             {
-                float coinSize = 90;
+                float coinSize = 90 * slotRatio;
                 
                 // Surbrillance sur le coin au survol
                 Color coinTint = WHITE;
