@@ -355,40 +355,42 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int arrowSize = 80;
     int arrowY = centerY;
     
-    // Flèche gauche
+    // Flèche gauche (navigation circulaire)
     Rectangle leftArrow = {100, arrowY - arrowSize / 2, arrowSize, arrowSize};
-    Color leftColor = (*currentCoin > 0 && CheckCollisionPointRec(mp, leftArrow)) ? (Color){255, 80, 40, 255} : (Color){200, 50, 30, 255};
+    Color leftColor = CheckCollisionPointRec(mp, leftArrow) ? (Color){255, 80, 40, 255} : (Color){200, 50, 30, 255};
     
-    // Toujours afficher la flèche, mais grisée si on est au début
-    Color actualLeftColor = (*currentCoin > 0) ? leftColor : (Color){80, 30, 20, 150};
     DrawTriangle(
         (Vector2){leftArrow.x + arrowSize, leftArrow.y},
         (Vector2){leftArrow.x + arrowSize, leftArrow.y + arrowSize},
         (Vector2){leftArrow.x, leftArrow.y + arrowSize / 2},
-        actualLeftColor
+        leftColor
     );
     
-    if (*currentCoin > 0 && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, leftArrow))
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, leftArrow))
     {
-        (*currentCoin)--;
+        if (*currentCoin > 0)
+            (*currentCoin)--;
+        else
+            *currentCoin = 5;  // Retour au dernier coin
     }
     
-    // Flèche droite
+    // Flèche droite (navigation circulaire)
     Rectangle rightArrow = {1600 - 100 - arrowSize, arrowY - arrowSize / 2, arrowSize, arrowSize};
-    Color rightColor = (*currentCoin < 5 && CheckCollisionPointRec(mp, rightArrow)) ? (Color){255, 80, 40, 255} : (Color){200, 50, 30, 255};
+    Color rightColor = CheckCollisionPointRec(mp, rightArrow) ? (Color){255, 80, 40, 255} : (Color){200, 50, 30, 255};
     
-    // Toujours afficher la flèche, mais grisée si on est à la fin
-    Color actualRightColor = (*currentCoin < 5) ? rightColor : (Color){80, 30, 20, 150};
     DrawTriangle(
         (Vector2){rightArrow.x, rightArrow.y},
         (Vector2){rightArrow.x, rightArrow.y + arrowSize},
         (Vector2){rightArrow.x + arrowSize, rightArrow.y + arrowSize / 2},
-        actualRightColor
+        rightColor
     );
     
-    if (*currentCoin < 5 && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, rightArrow))
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, rightArrow))
     {
-        (*currentCoin)++;
+        if (*currentCoin < 5)
+            (*currentCoin)++;
+        else
+            *currentCoin = 0;  // Retour au premier coin
     }
     
     // Boutons et prix
@@ -442,7 +444,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         // Afficher le prix au-dessus du bouton BUY
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      TextFormat("%d SOULS", coinPrices[*currentCoin]),
-                     centerX - 100, btnY - 80,
+                     centerX - 100, btnY + 20 ,
                      38, GOLD);
         
         // Bouton BUY
