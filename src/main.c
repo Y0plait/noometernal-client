@@ -118,7 +118,7 @@ int main(void)
                 {
                     float skipAlpha = sinf(GetTime() * 3) * 0.3f + 0.7f;
                     DrawDoomText(assets.doomFont, assets.fontLoaded,
-                                "Press SPACE or ENTER to skip...",
+                                "",
                                 1600 / 2 - 250, 720, 24, 
                                 (Color){255, 255, 255, (unsigned char)(200 * skipAlpha)});
                 }

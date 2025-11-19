@@ -31,11 +31,29 @@ LIBS = $(RAYLIB_LIB) $(RAYMEDIA_LIB)
 # ---------- FFmpeg from system (for final link) ----------
 FFMPEG_PKGS    = libavcodec libavformat libavutil libswresample libswscale
 FFMPEG_LIBS   := $(shell pkg-config --libs $(FFMPEG_PKGS) 2>/dev/null)
+FFMPEG_CFLAGS := $(shell pkg-config --cflags $(FFMPEG_PKGS) 2>/dev/null)
 
-# Optional fallback if pkg-config fails:
-# FFMPEG_LIBS += -lavcodec -lavformat -lavutil -lswresample -lswscale
+# Check if FFmpeg is available
+FFMPEG_CHECK := $(shell pkg-config --exists $(FFMPEG_PKGS) && echo 1 || echo 0)
 
-CFLAGS += -I$(RAYLIB_SRC_DIR) -I$(RAYMEDIA_DIR)/src -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33
+ifeq ($(FFMPEG_CHECK),0)
+    $(warning ================================================)
+    $(warning WARNING: FFmpeg libraries not found!)
+    $(warning Please install FFmpeg development packages:)
+    $(warning )
+    $(warning   Linux (Ubuntu/Debian):)
+    $(warning     sudo apt-get install libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev)
+    $(warning )
+    $(warning   Linux (Fedora/RHEL):)
+    $(warning     sudo dnf install ffmpeg-devel)
+    $(warning )
+    $(warning   macOS (Homebrew):)
+    $(warning     brew install ffmpeg)
+    $(warning )
+    $(warning ================================================)
+endif
+
+CFLAGS += -I$(RAYLIB_SRC_DIR) -I$(RAYMEDIA_DIR)/src -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33 $(FFMPEG_CFLAGS)
 
 UNAME_S := $(shell uname -s)
 
