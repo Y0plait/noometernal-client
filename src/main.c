@@ -26,7 +26,7 @@ int main(void)
     
     PlayerData player = {
         .name = "SLAYER",
-        .level = 100,
+        .level = 1,
         .xp = 350,
         .maxXP = 1000,
         .souls = 666,

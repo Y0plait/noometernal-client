@@ -587,15 +587,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     if (*loadingProgress > 1.0f)
         *loadingProgress = 1.0f;
 
-    int barWidth = 300;
-    int barHeight = 35;
-    int barX = (1600 - barWidth) / 2;
     int barY = centerY + 220;
-
-    DrawRectangle(barX, barY, barWidth, barHeight, (Color){40, 0, 0, 255});
-    DrawRectangle(barX, barY, (int)(barWidth * (*loadingProgress)), barHeight, ORANGE);
-    DrawRectangleLinesEx((Rectangle){barX, barY, barWidth, barHeight}, 3, ORANGE);
-
     DrawDoomText(
         assets->doomFont,
         assets->fontLoaded,
@@ -605,6 +597,14 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         32,
         ORANGE
     );
+
+    // Petit effet de particules (décoration) sous le coin
+    for (int i = 0; i < 3; i++)
+    {
+        int px = centerX - 30 + i * 30;
+        int py = centerY + 280 + (int)(sinf(GetTime() * 2 + i) * 5);
+        DrawCircle(px, py, 6, (Color){255, 69, 0, (unsigned char)(200 - i * 40)});
+    }
 
     if (*loadingProgress >= 1.0f)
     {
