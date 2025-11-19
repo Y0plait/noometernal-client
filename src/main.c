@@ -78,8 +78,8 @@ int main(void)
                 
                 if (assets.introLoaded)
                 {
-                    // Mettre à jour la vidéo
-                    UpdateMedia(&assets.introVideo);
+                    // Mettre à jour la vidéo avec deltaTime pour une meilleure synchronisation
+                    UpdateMediaEx(&assets.introVideo, GetFrameTime());
                     
                     // Récupérer les propriétés de la vidéo
                     MediaProperties props = GetMediaProperties(assets.introVideo);

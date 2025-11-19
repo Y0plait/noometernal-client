@@ -41,6 +41,12 @@ void LoadAssets(Assets *assets)
         assets->musicLoaded = true;
     }
     
+    // Configurer les buffers vidéo pour une meilleure fluidité
+    SetMediaFlag(MEDIA_VIDEO_QUEUE, 512);        // Augmenter la capacité de la queue vidéo
+    SetMediaFlag(MEDIA_AUDIO_QUEUE, 256);        // Augmenter la capacité de la queue audio
+    SetMediaFlag(MEDIA_VIDEO_MAX_DELAY, 100);    // Réduire le délai max vidéo
+    SetMediaFlag(MEDIA_AUDIO_DECODED_BUFFER, 192000); // Buffer audio plus large
+    
     // Charger la vidéo d'intro
     if (FileExists("assets/Intro.mp4"))
     {
