@@ -22,6 +22,9 @@ void LoadAssets(Assets *assets)
     assets->backgroundLoaded = false;
     assets->fontLoaded = false;
     assets->musicLoaded = false;
+    assets->introLoaded = false;
+    assets->introFrames = NULL;
+    assets->introFrameCount = 0;
 
     if (FileExists("assets/doom_eternal_tower.png"))
     {
@@ -38,6 +41,35 @@ void LoadAssets(Assets *assets)
     {
         assets->backgroundMusic = LoadMusicStream("assets/song.mp3");
         assets->musicLoaded = true;
+    }
+    
+    // Charger les frames de l'intro
+    assets->introFrameCount = 192; // 8 secondes à 24 fps
+    assets->introFrames = (Texture2D*)malloc(sizeof(Texture2D) * assets->introFrameCount);
+    
+    if (assets->introFrames)
+    {
+        int loadedFrames = 0;
+        for (int i = 0; i < assets->introFrameCount; i++)
+        {
+            char path[128];
+            snprintf(path, sizeof(path), "assets/intro_frames/frame_%04d.png", i + 1);
+            if (FileExists(path))
+            {
+                assets->introFrames[i] = LoadTexture(path);
+                loadedFrames++;
+            }
+            else
+            {
+                break;
+            }
+        }
+        
+        if (loadedFrames > 0)
+        {
+            assets->introFrameCount = loadedFrames;
+            assets->introLoaded = true;
+        }
     }
 
     if (FileExists("assets/SHOP.png"))
@@ -101,6 +133,17 @@ void UnloadAssets(Assets *assets)
         UnloadFont(assets->eternalFont);
     if (assets->musicLoaded)
         UnloadMusicStream(assets->backgroundMusic);
+    
+    // Décharger les frames de l'intro
+    if (assets->introLoaded && assets->introFrames)
+    {
+        for (int i = 0; i < assets->introFrameCount; i++)
+        {
+            UnloadTexture(assets->introFrames[i]);
+        }
+        free(assets->introFrames);
+        assets->introFrames = NULL;
+    }
 
     if (assets->btnShop.id > 0)
         UnloadTexture(assets->btnShop);

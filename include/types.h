@@ -5,6 +5,7 @@
 
 // ===== GAME SCREENS =====
 typedef enum {
+    SCREEN_INTRO,
     SCREEN_HOME,
     SCREEN_SHOP,
     SCREEN_LOADING,
@@ -57,6 +58,8 @@ typedef struct {
     Texture2D btnSettings;
     Texture2D slotTexture;
     Texture2D coinTextures[6];
+    Texture2D* introFrames;
+    int introFrameCount;
     Font doomFont;
     Font eternalFont;
     Music backgroundMusic;
@@ -64,6 +67,7 @@ typedef struct {
     bool fontLoaded;
     bool eternalFontLoaded;
     bool musicLoaded;
+    bool introLoaded;
 } Assets;
 
 #endif // TYPES_H

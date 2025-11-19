@@ -22,7 +22,7 @@ int main(void)
         printf("WARNING: Audio device not available. Music will be disabled.\n");
     }
 
-    GameScreen currentScreen = SCREEN_HOME;
+    GameScreen currentScreen = SCREEN_INTRO;
     
     PlayerData player = {
         .name = "SLAYER",
@@ -70,39 +70,120 @@ int main(void)
         
         BeginDrawing();
         
-            // Draw background
-            if (assets.backgroundLoaded) {
-                float scaleX = (float)SCREEN_WIDTH / assets.background.width;
-                float scaleY = (float)SCREEN_HEIGHT / assets.background.height;
-                float scale = (scaleX > scaleY) ? scaleX : scaleY;
-                
-                int drawWidth = (int)(assets.background.width * scale);
-                int drawHeight = (int)(assets.background.height * scale);
-                int drawX = (SCREEN_WIDTH - drawWidth) / 2;
-                int drawY = (SCREEN_HEIGHT - drawHeight) / 2;
-                
-                DrawTexturePro(assets.background,
-                    (Rectangle){0, 0, (float)assets.background.width, (float)assets.background.height},
-                    (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
-                    (Vector2){0, 0}, 0.0f, WHITE);
-                
-                DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, (Color){0, 0, 0, 150});
-            } else {
-                ClearBackground((Color){20, 20, 30, 255});
-            }
-
             // Draw current screen
-            switch (currentScreen)
+            if (currentScreen == SCREEN_INTRO)
+            {
+                // Écran d'intro - lecture de la vidéo frame par frame
+                ClearBackground(BLACK);
+                
+                static float introTimer = 0.0f;
+                introTimer += GetFrameTime();
+                
+                if (assets.introLoaded && assets.introFrames)
+                {
+                    // Calculer quelle frame afficher (24 fps)
+                    int currentFrame = (int)(introTimer * 24.0f);
+                    
+                    if (currentFrame < assets.introFrameCount)
+                    {
+                        // Afficher la frame actuelle en plein écran
+                        Texture2D frame = assets.introFrames[currentFrame];
+                        
+                        // Calculer le scaling pour remplir l'écran
+                        float scaleX = (float)SCREEN_WIDTH / frame.width;
+                        float scaleY = (float)SCREEN_HEIGHT / frame.height;
+                        float scale = (scaleX > scaleY) ? scaleX : scaleY;
+                        
+                        int drawWidth = (int)(frame.width * scale);
+                        int drawHeight = (int)(frame.height * scale);
+                        int drawX = (SCREEN_WIDTH - drawWidth) / 2;
+                        int drawY = (SCREEN_HEIGHT - drawHeight) / 2;
+                        
+                        DrawTexturePro(frame,
+                            (Rectangle){0, 0, (float)frame.width, (float)frame.height},
+                            (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
+                            (Vector2){0, 0}, 0.0f, WHITE);
+                    }
+                }
+                else
+                {
+                    // Fallback si la vidéo n'a pas été chargée
+                    DrawDoomText(assets.doomFont, assets.fontLoaded,
+                                "NOOMETERNAL",
+                                1600 / 2 - 300, 800 / 2 - 50, 96, ORANGE);
+                }
+                
+                // Texte pour passer l'intro
+                if (introTimer > 2.0f)
+                {
+                    float skipAlpha = sinf(GetTime() * 3) * 0.3f + 0.7f;
+                    DrawDoomText(assets.doomFont, assets.fontLoaded,
+                                "Press SPACE or ENTER to skip...",
+                                1600 / 2 - 250, 720, 24, 
+                                (Color){255, 255, 255, (unsigned char)(200 * skipAlpha)});
+                }
+                
+                // Passer l'intro à la fin de la vidéo ou avec une touche
+                float introDuration = assets.introLoaded ? ((float)assets.introFrameCount / 24.0f) : 8.0f;
+                if (introTimer > introDuration || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+                {
+                    currentScreen = SCREEN_HOME;
+                }
+            }
+            else switch (currentScreen)
             {
                 case SCREEN_HOME:
+                    // Draw background for home screen
+                    if (assets.backgroundLoaded) {
+                        float scaleX = (float)SCREEN_WIDTH / assets.background.width;
+                        float scaleY = (float)SCREEN_HEIGHT / assets.background.height;
+                        float scale = (scaleX > scaleY) ? scaleX : scaleY;
+                        
+                        int drawWidth = (int)(assets.background.width * scale);
+                        int drawHeight = (int)(assets.background.height * scale);
+                        int drawX = (SCREEN_WIDTH - drawWidth) / 2;
+                        int drawY = (SCREEN_HEIGHT - drawHeight) / 2;
+                        
+                        DrawTexturePro(assets.background,
+                            (Rectangle){0, 0, (float)assets.background.width, (float)assets.background.height},
+                            (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
+                            (Vector2){0, 0}, 0.0f, WHITE);
+                        
+                        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, (Color){0, 0, 0, 150});
+                    } else {
+                        ClearBackground((Color){20, 20, 30, 255});
+                    }
+                    
                     DrawHomeScreen(&assets, &player, &currentScreen, &loadingProgress);
                     break;
                 
                 case SCREEN_SHOP:
+                    // Draw background for shop screen
+                    if (assets.backgroundLoaded) {
+                        float scaleX = (float)SCREEN_WIDTH / assets.background.width;
+                        float scaleY = (float)SCREEN_HEIGHT / assets.background.height;
+                        float scale = (scaleX > scaleY) ? scaleX : scaleY;
+                        
+                        int drawWidth = (int)(assets.background.width * scale);
+                        int drawHeight = (int)(assets.background.height * scale);
+                        int drawX = (SCREEN_WIDTH - drawWidth) / 2;
+                        int drawY = (SCREEN_HEIGHT - drawHeight) / 2;
+                        
+                        DrawTexturePro(assets.background,
+                            (Rectangle){0, 0, (float)assets.background.width, (float)assets.background.height},
+                            (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
+                            (Vector2){0, 0}, 0.0f, WHITE);
+                        
+                        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, (Color){0, 0, 0, 150});
+                    } else {
+                        ClearBackground((Color){20, 20, 30, 255});
+                    }
+                    
                     DrawShopScreen(&assets, &player, &currentScreen, coinOwned, coinPrices, &currentShopCoin);
                     break;
                 
                 case SCREEN_LOADING:
+                    ClearBackground((Color){20, 20, 30, 255});
                     DrawLoadingScreen(&assets, &player, &currentScreen, &loadingProgress);
                     break;
                 
