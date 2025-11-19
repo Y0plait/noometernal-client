@@ -101,14 +101,23 @@ int main(void)
                         int drawX = (SCREEN_WIDTH - drawWidth) / 2;
                         int drawY = (SCREEN_HEIGHT - drawHeight) / 2;
                         
-                        // Calculer l'alpha pour le fade out (0.8 secondes avant la fin)
+                        // Calculer l'alpha pour fade in/out (2 secondes)
                         float videoAlpha = 1.0f;
-                        float fadeDuration = 0.8f;
-                        if (currentPos > props.durationSec - fadeDuration)
+                        float fadeDuration = 2.0f;
+                        
+                        // Fade in au début
+                        if (currentPos < fadeDuration)
+                        {
+                            videoAlpha = (float)(currentPos / fadeDuration);
+                        }
+                        // Fade out à la fin
+                        else if (currentPos > props.durationSec - fadeDuration)
                         {
                             videoAlpha = (float)((props.durationSec - currentPos) / fadeDuration);
-                            if (videoAlpha < 0.0f) videoAlpha = 0.0f;
                         }
+                        
+                        if (videoAlpha < 0.0f) videoAlpha = 0.0f;
+                        if (videoAlpha > 1.0f) videoAlpha = 1.0f;
                         
                         DrawTexturePro(videoTexture,
                             (Rectangle){0, 0, (float)videoTexture.width, (float)videoTexture.height},
@@ -121,7 +130,7 @@ int main(void)
                     if (currentPos >= props.durationSec - 0.1f)
                     {
                         currentScreen = SCREEN_HOME;
-                        transitionAlpha = 0.0f;  // Démarrer le fade in
+                        transitionAlpha = 0.0f;
                     }
                 }
                 else
@@ -136,16 +145,16 @@ int main(void)
                 if (IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
                 {
                     currentScreen = SCREEN_HOME;
-                    transitionAlpha = 0.0f;  // Démarrer le fade in
+                    transitionAlpha = 0.0f;
                 }
             }
             else switch (currentScreen)
             {
                 case SCREEN_HOME:
-                    // Gérer le fade in
+                    // Gérer le fade in (2 secondes)
                     if (transitionAlpha < 1.0f)
                     {
-                        transitionAlpha += GetFrameTime() * 1.25f;  // Fade in sur 0.8 secondes
+                        transitionAlpha += GetFrameTime() * 0.5f;  // Fade in sur 2 secondes
                         if (transitionAlpha > 1.0f) transitionAlpha = 1.0f;
                     }
                     
