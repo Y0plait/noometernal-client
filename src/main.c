@@ -23,6 +23,7 @@ int main(void)
     }
 
     GameScreen currentScreen = SCREEN_INTRO;
+    float transitionAlpha = 0.0f;  // Pour le fade in de la home page
     
     PlayerData player = {
         .name = "SLAYER",
@@ -83,6 +84,7 @@ int main(void)
                     
                     // Récupérer les propriétés de la vidéo
                     MediaProperties props = GetMediaProperties(assets.introVideo);
+                    double currentPos = GetMediaPosition(assets.introVideo);
                     
                     // Afficher la vidéo en plein écran
                     Texture2D videoTexture = assets.introVideo.videoTexture;
@@ -99,17 +101,27 @@ int main(void)
                         int drawX = (SCREEN_WIDTH - drawWidth) / 2;
                         int drawY = (SCREEN_HEIGHT - drawHeight) / 2;
                         
+                        // Calculer l'alpha pour le fade out (0.8 secondes avant la fin)
+                        float videoAlpha = 1.0f;
+                        float fadeDuration = 0.8f;
+                        if (currentPos > props.durationSec - fadeDuration)
+                        {
+                            videoAlpha = (float)((props.durationSec - currentPos) / fadeDuration);
+                            if (videoAlpha < 0.0f) videoAlpha = 0.0f;
+                        }
+                        
                         DrawTexturePro(videoTexture,
                             (Rectangle){0, 0, (float)videoTexture.width, (float)videoTexture.height},
                             (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
-                            (Vector2){0, 0}, 0.0f, WHITE);
+                            (Vector2){0, 0}, 0.0f, 
+                            (Color){255, 255, 255, (unsigned char)(255 * videoAlpha)});
                     }
                     
                     // Passer à l'écran d'accueil si la vidéo est terminée
-                    double currentPos = GetMediaPosition(assets.introVideo);
                     if (currentPos >= props.durationSec - 0.1f)
                     {
                         currentScreen = SCREEN_HOME;
+                        transitionAlpha = 0.0f;  // Démarrer le fade in
                     }
                 }
                 else
@@ -124,11 +136,19 @@ int main(void)
                 if (IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
                 {
                     currentScreen = SCREEN_HOME;
+                    transitionAlpha = 0.0f;  // Démarrer le fade in
                 }
             }
             else switch (currentScreen)
             {
                 case SCREEN_HOME:
+                    // Gérer le fade in
+                    if (transitionAlpha < 1.0f)
+                    {
+                        transitionAlpha += GetFrameTime() * 1.25f;  // Fade in sur 0.8 secondes
+                        if (transitionAlpha > 1.0f) transitionAlpha = 1.0f;
+                    }
+                    
                     // Draw background for home screen
                     if (assets.backgroundLoaded) {
                         float scaleX = (float)SCREEN_WIDTH / assets.background.width;
@@ -143,9 +163,11 @@ int main(void)
                         DrawTexturePro(assets.background,
                             (Rectangle){0, 0, (float)assets.background.width, (float)assets.background.height},
                             (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
-                            (Vector2){0, 0}, 0.0f, WHITE);
+                            (Vector2){0, 0}, 0.0f, 
+                            (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)});
                         
-                        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, (Color){0, 0, 0, 150});
+                        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 
+                            (Color){0, 0, 0, (unsigned char)(150 * transitionAlpha)});
                     } else {
                         ClearBackground((Color){20, 20, 30, 255});
                     }
