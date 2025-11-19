@@ -151,10 +151,10 @@ int main(void)
             else switch (currentScreen)
             {
                 case SCREEN_HOME:
-                    // Gérer le fade in (2 secondes)
+                    // Gérer le fade in (4 secondes pour une transition plus douce)
                     if (transitionAlpha < 1.0f)
                     {
-                        transitionAlpha += GetFrameTime() * 0.5f;  // Fade in sur 2 secondes
+                        transitionAlpha += GetFrameTime() * 0.25f;  // Fade in sur 4 secondes
                         if (transitionAlpha > 1.0f) transitionAlpha = 1.0f;
                     }
                     
