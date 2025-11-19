@@ -2,6 +2,7 @@
 #define TYPES_H
 
 #include "raylib.h"
+#include "../lib/raylib-media/src/raymedia.h"
 
 // ===== GAME SCREENS =====
 typedef enum {
@@ -58,8 +59,7 @@ typedef struct {
     Texture2D btnSettings;
     Texture2D slotTexture;
     Texture2D coinTextures[6];
-    Texture2D* introFrames;
-    int introFrameCount;
+    MediaStream introVideo;
     Font doomFont;
     Font eternalFont;
     Music backgroundMusic;

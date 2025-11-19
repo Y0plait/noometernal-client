@@ -73,36 +73,43 @@ int main(void)
             // Draw current screen
             if (currentScreen == SCREEN_INTRO)
             {
-                // Écran d'intro - lecture de la vidéo frame par frame
+                // Écran d'intro - lecture de la vidéo
                 ClearBackground(BLACK);
                 
-                static float introTimer = 0.0f;
-                introTimer += GetFrameTime();
-                
-                if (assets.introLoaded && assets.introFrames)
+                if (assets.introLoaded)
                 {
-                    // Calculer quelle frame afficher (24 fps)
-                    int currentFrame = (int)(introTimer * 24.0f);
+                    // Mettre à jour la vidéo
+                    UpdateMedia(&assets.introVideo);
                     
-                    if (currentFrame < assets.introFrameCount)
+                    // Récupérer les propriétés de la vidéo
+                    MediaProperties props = GetMediaProperties(assets.introVideo);
+                    
+                    // Afficher la vidéo en plein écran
+                    Texture2D videoTexture = assets.introVideo.videoTexture;
+                    
+                    if (videoTexture.id > 0)
                     {
-                        // Afficher la frame actuelle en plein écran
-                        Texture2D frame = assets.introFrames[currentFrame];
-                        
-                        // Calculer le scaling pour remplir l'écran
-                        float scaleX = (float)SCREEN_WIDTH / frame.width;
-                        float scaleY = (float)SCREEN_HEIGHT / frame.height;
+                        // Calculer le scaling pour remplir l'écran (cover mode)
+                        float scaleX = (float)SCREEN_WIDTH / videoTexture.width;
+                        float scaleY = (float)SCREEN_HEIGHT / videoTexture.height;
                         float scale = (scaleX > scaleY) ? scaleX : scaleY;
                         
-                        int drawWidth = (int)(frame.width * scale);
-                        int drawHeight = (int)(frame.height * scale);
+                        int drawWidth = (int)(videoTexture.width * scale);
+                        int drawHeight = (int)(videoTexture.height * scale);
                         int drawX = (SCREEN_WIDTH - drawWidth) / 2;
                         int drawY = (SCREEN_HEIGHT - drawHeight) / 2;
                         
-                        DrawTexturePro(frame,
-                            (Rectangle){0, 0, (float)frame.width, (float)frame.height},
+                        DrawTexturePro(videoTexture,
+                            (Rectangle){0, 0, (float)videoTexture.width, (float)videoTexture.height},
                             (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
                             (Vector2){0, 0}, 0.0f, WHITE);
+                    }
+                    
+                    // Passer à l'écran d'accueil si la vidéo est terminée
+                    double currentPos = GetMediaPosition(assets.introVideo);
+                    if (currentPos >= props.durationSec - 0.1f)
+                    {
+                        currentScreen = SCREEN_HOME;
                     }
                 }
                 else
@@ -113,19 +120,8 @@ int main(void)
                                 1600 / 2 - 300, 800 / 2 - 50, 96, ORANGE);
                 }
                 
-                // Texte pour passer l'intro
-                if (introTimer > 2.0f)
-                {
-                    float skipAlpha = sinf(GetTime() * 3) * 0.3f + 0.7f;
-                    DrawDoomText(assets.doomFont, assets.fontLoaded,
-                                "",
-                                1600 / 2 - 250, 720, 24, 
-                                (Color){255, 255, 255, (unsigned char)(200 * skipAlpha)});
-                }
-                
-                // Passer l'intro à la fin de la vidéo ou avec une touche
-                float introDuration = assets.introLoaded ? ((float)assets.introFrameCount / 24.0f) : 8.0f;
-                if (introTimer > introDuration || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+                // Permettre de passer l'intro
+                if (IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) || IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
                 {
                     currentScreen = SCREEN_HOME;
                 }
