@@ -181,7 +181,7 @@ int main(void)
                         ClearBackground((Color){20, 20, 30, 255});
                     }
                     
-                    DrawHomeScreen(&assets, &player, &currentScreen, &loadingProgress);
+                    DrawHomeScreen(&assets, &player, &currentScreen, &loadingProgress, transitionAlpha);
                     break;
                 
                 case SCREEN_SHOP:
@@ -253,7 +253,9 @@ int main(void)
             
             if (assets.btnSettings.id > 0)
             {
-                Color tint = CheckCollisionPointRec(mousePos, settingsBtn) ? (Color){255, 255, 255, 255} : (Color){255, 255, 255, 200};
+                Color tint = CheckCollisionPointRec(mousePos, settingsBtn) ? 
+                    (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)} : 
+                    (Color){255, 255, 255, (unsigned char)(200 * transitionAlpha)};
                 DrawTexturePro(
                     assets.btnSettings,
                     (Rectangle){0, 0, assets.btnSettings.width, assets.btnSettings.height},
@@ -265,8 +267,11 @@ int main(void)
             else
             {
                 // Fallback si l'image n'existe pas
-                Color settingsColor = CheckCollisionPointRec(mousePos, settingsBtn) ? ORANGE : (Color){255, 200, 0, 255};
-                DrawCircle(settingsBtn.x + 45, settingsBtn.y + 45, 40, (Color){20, 20, 30, 230});
+                Color settingsColor = CheckCollisionPointRec(mousePos, settingsBtn) ? 
+                    (Color){255, 165, 0, (unsigned char)(255 * transitionAlpha)} : 
+                    (Color){255, 200, 0, (unsigned char)(255 * transitionAlpha)};
+                DrawCircle(settingsBtn.x + 45, settingsBtn.y + 45, 40, 
+                    (Color){20, 20, 30, (unsigned char)(230 * transitionAlpha)});
                 DrawCircle(settingsBtn.x + 45, settingsBtn.y + 45, 30, settingsColor);
             }
             
