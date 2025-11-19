@@ -131,7 +131,6 @@ void UnloadAssets(Assets *assets)
         if (assets->coinTextures[i].id > 0)
             UnloadTexture(assets->coinTextures[i]);
 }
-
 /* ============================================================
    ====================== HOME SCREEN FIX ======================
    ============================================================ */
@@ -147,71 +146,81 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int cardX = 30;
     int cardY = 30;
 
-    // Background sombre avec effet dégradé
     DrawRectangle(cardX, cardY, cardW, cardH, (Color){15, 5, 5, 230});
-    DrawRectangleGradientV(cardX, cardY, cardW, cardH, (Color){40, 10, 0, 180}, (Color){10, 5, 5, 230});
+    DrawRectangleGradientV(cardX, cardY, cardW, cardH,
+                           (Color){40, 10, 0, 180}, (Color){10, 5, 5, 230});
 
-    // Bordure double style DOOM
     DrawRectangleLinesEx((Rectangle){cardX, cardY, cardW, cardH}, 4, (Color){255, 69, 0, 255});
     DrawRectangleLinesEx((Rectangle){cardX + 4, cardY + 4, cardW - 8, cardH - 8}, 2, (Color){180, 40, 0, 200});
 
-    // Nom du joueur avec effet ombre
-    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name, cardX + 18, cardY + 18, 48, (Color){60, 0, 0, 255});
-    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name, cardX + 15, cardY + 15, 48, (Color){255, 69, 0, 255});
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name,
+                 cardX + 18, cardY + 18, 48, (Color){60, 0, 0, 255});
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name,
+                 cardX + 15, cardY + 15, 48, (Color){255, 69, 0, 255});
 
-    // Niveau avec icône
+    // Niveau
     if (assets->eternalFontLoaded)
     {
-        DrawTextEx(assets->eternalFont, "LVL", (Vector2){cardX + 15, cardY + 75}, 24, 1.2f, (Color){150, 150, 150, 255});
-        DrawTextEx(assets->eternalFont, TextFormat("%d", player->level), (Vector2){cardX + 75, cardY + 70}, 32, 1.6f, (Color){255, 200, 0, 255});
+        DrawTextEx(assets->eternalFont, "LVL", (Vector2){cardX + 15, cardY + 75},
+                   24, 1.2f, (Color){150, 150, 150, 255});
+        DrawTextEx(assets->eternalFont, TextFormat("%d", player->level),
+                   (Vector2){cardX + 75, cardY + 70}, 32, 1.6f, (Color){255, 200, 0, 255});
     }
     else
     {
-        DrawDoomText(assets->doomFont, assets->fontLoaded, "LVL", cardX + 15, cardY + 75, 24, (Color){150, 150, 150, 255});
-        DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->level), cardX + 75, cardY + 70, 32, (Color){255, 200, 0, 255});
+        DrawDoomText(assets->doomFont, assets->fontLoaded, "LVL",
+                     cardX + 15, cardY + 75, 24, (Color){150, 150, 150, 255});
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     TextFormat("%d", player->level),
+                     cardX + 75, cardY + 70, 32, (Color){255, 200, 0, 255});
     }
 
-    // Barre XP avec effet 3D
+    // XP Bar
     int xpBarX = cardX + 15;
     int xpBarY = cardY + 120;
     int xpBarW = cardW - 30;
     int xpBarH = 35;
 
-    // Ombre de la barre
-    DrawRectangle(xpBarX + 2, xpBarY + 2, xpBarW, xpBarH, (Color){0, 0, 0, 100});
-
-    // Fond de la barre
+    DrawRectangle(xpBarX + 2, xpBarY + 2, xpBarW, xpBarH,
+                  (Color){0, 0, 0, 100});
     DrawRectangle(xpBarX, xpBarY, xpBarW, xpBarH, (Color){60, 10, 0, 255});
 
-    // Progression XP avec dégradé
     float xpPercent = (float)player->xp / player->maxXP;
     int xpFillWidth = (int)(xpBarW * xpPercent);
-    DrawRectangleGradientH(xpBarX, xpBarY, xpFillWidth, xpBarH, (Color){255, 140, 0, 255}, (Color){255, 69, 0, 255});
 
-    // Bordures de la barre XP
+    DrawRectangleGradientH(
+        xpBarX, xpBarY, xpFillWidth, xpBarH,
+        (Color){255, 140, 0, 255},
+        (Color){255, 69, 0, 255});
+
     DrawRectangleLinesEx((Rectangle){xpBarX, xpBarY, xpBarW, xpBarH}, 3, (Color){255, 69, 0, 255});
-    DrawRectangleLinesEx((Rectangle){xpBarX + 2, xpBarY + 2, xpBarW - 4, xpBarH - 4}, 1, (Color){100, 30, 0, 200});
+    DrawRectangleLinesEx((Rectangle){xpBarX + 2, xpBarY + 2, xpBarW - 4, xpBarH - 4},
+                         1, (Color){100, 30, 0, 200});
 
-    // Texte XP centré
-    DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d / %d XP", player->xp, player->maxXP),
+    DrawDoomText(assets->doomFont, assets->fontLoaded,
+                 TextFormat("%d / %d XP", player->xp, player->maxXP),
                  xpBarX + xpBarW / 2 - 70, xpBarY + 7, 22, WHITE);
 
-    // Séparateur
     DrawRectangle(cardX + 15, cardY + 170, cardW - 30, 2, (Color){255, 69, 0, 150});
 
-    // SOULS avec effet brillant
+    // SOULS
     if (assets->eternalFontLoaded)
     {
-        DrawTextEx(assets->eternalFont, "SOULS", (Vector2){cardX + 15, cardY + 185}, 26, 1.3f, (Color){150, 120, 0, 255});
-        DrawTextEx(assets->eternalFont, TextFormat("%d", player->souls), (Vector2){cardX + 140, cardY + 180}, 36, 1.8f, (Color){255, 215, 0, 255});
+        DrawTextEx(assets->eternalFont, "SOULS", (Vector2){cardX + 15, cardY + 185},
+                   26, 1.3f, (Color){150, 120, 0, 255});
+        DrawTextEx(assets->eternalFont, TextFormat("%d", player->souls),
+                   (Vector2){cardX + 140, cardY + 180},
+                   36, 1.8f, (Color){255, 215, 0, 255});
     }
     else
     {
-        DrawDoomText(assets->doomFont, assets->fontLoaded, "SOULS", cardX + 15, cardY + 185, 26, (Color){150, 120, 0, 255});
-        DrawDoomText(assets->doomFont, assets->fontLoaded, TextFormat("%d", player->souls), cardX + 140, cardY + 180, 36, (Color){255, 215, 0, 255});
+        DrawDoomText(assets->doomFont, assets->fontLoaded, "SOULS",
+                     cardX + 15, cardY + 185, 26, (Color){150, 120, 0, 255});
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     TextFormat("%d", player->souls),
+                     cardX + 140, cardY + 180, 36, (Color){255, 215, 0, 255});
     }
 
-    // Petit effet de particules (décoration)
     for (int i = 0; i < 3; i++)
     {
         int px = cardX + cardW - 30 - i * 15;
@@ -221,35 +230,26 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     Vector2 mp = GetMousePosition();
 
-    // === DISPLAY SELECTED COIN IN CENTER ===
+    // === SELECTED COIN DISPLAY ===
     int centerX = 1600 / 2;
     int centerY = 800 / 2;
     int coinDisplaySize = 500;
-    
+
     if (assets->coinTextures[player->selectedCoin].id > 0)
     {
-        // Display the selected coin (static)
-        Rectangle src = (Rectangle){
-            0, 0,
+        Rectangle src = {0, 0,
             assets->coinTextures[player->selectedCoin].width,
-            assets->coinTextures[player->selectedCoin].height
-        };
-        
-        Rectangle dest = (Rectangle){
+            assets->coinTextures[player->selectedCoin].height};
+
+        Rectangle dest = {
             centerX - coinDisplaySize / 2,
             centerY - coinDisplaySize / 2,
             coinDisplaySize,
-            coinDisplaySize
-        };
-        
+            coinDisplaySize};
+
         DrawTexturePro(
             assets->coinTextures[player->selectedCoin],
-            src,
-            dest,
-            (Vector2){0, 0},
-            0,
-            WHITE
-        );
+            src, dest, (Vector2){0, 0}, 0, WHITE);
     }
 
     /* === Uniform Buttons === */
@@ -326,6 +326,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         *currentScreen = SCREEN_SHOP;
     }
 }
+
 /* ============================================================
    ========================= SHOP SCREEN =======================
    ============================================================ */
