@@ -10,7 +10,7 @@
 
 int main(void)
 {
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "NoomEternal - Coin Strip Arena");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "NoomEternal");
     SetTargetFPS(60);
     
     // Try to initialize audio
