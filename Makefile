@@ -9,12 +9,33 @@ TARGET     = $(BUILD_DIR)/noometernal
 SOURCES    = $(wildcard $(SRC_DIR)/*.c)
 OBJECTS    = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 
-# ---------- raylib as submodule ----------
-RAYLIB_DIR     = lib/raylib
+# ---------- libraries in lib/ ----------
+LIB_DIR = lib
+
+# --- raylib as submodule ---
+RAYLIB_DIR     = $(LIB_DIR)/raylib
 RAYLIB_SRC_DIR = $(RAYLIB_DIR)/src
+RAYLIB_INCLUDE_DIR = $(RAYLIB_DIR)/include
 RAYLIB_LIB     = $(RAYLIB_SRC_DIR)/libraylib.a
 
-CFLAGS += -I$(RAYLIB_SRC_DIR) -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33
+# --- raylib-media built via its own CMake project ---
+RAYMEDIA_DIR       = $(LIB_DIR)/raylib-media
+RAYMEDIA_BUILD_DIR = $(RAYMEDIA_DIR)/build
+RAYMEDIA_BUILD_TYPE ?= Release
+# Adjust if CMake actually outputs it somewhere else:
+RAYMEDIA_LIB       = $(RAYMEDIA_BUILD_DIR)/libraymedia.a
+
+# all libs we build in lib/
+LIBS = $(RAYLIB_LIB) $(RAYMEDIA_LIB)
+
+# ---------- FFmpeg from system (for final link) ----------
+FFMPEG_PKGS    = libavcodec libavformat libavutil libswresample libswscale
+FFMPEG_LIBS   := $(shell pkg-config --libs $(FFMPEG_PKGS) 2>/dev/null)
+
+# Optional fallback if pkg-config fails:
+# FFMPEG_LIBS += -lavcodec -lavformat -lavutil -lswresample -lswscale
+
+CFLAGS += -I$(RAYLIB_SRC_DIR) -I$(RAYMEDIA_DIR)/src -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33
 
 UNAME_S := $(shell uname -s)
 
@@ -32,21 +53,38 @@ ifeq ($(UNAME_S),Darwin)
 		-framework CoreAudio
 endif
 
+RAYMEDIA_SYS_LIBS = $(FFMPEG_LIBS)
+
 # ---------- Default target ----------
 all: build-all
 
-# ---------- Build raylib ----------
-build-lib: $(RAYLIB_LIB)
+# ---------- Build all libs in lib/ ----------
+build-lib: $(LIBS)
 
+# raylib via its own Makefile
 $(RAYLIB_LIB):
 	$(MAKE) -C $(RAYLIB_SRC_DIR) PLATFORM=PLATFORM_DESKTOP
 
-# ---------- Build project ----------
-build-all: $(RAYLIB_LIB) $(TARGET)
+# raylib-media via its own CMakeLists.txt, using the *already built* raylib
+# raylib-media via its own CMakeLists.txt, using the *already built* raylib
+$(RAYMEDIA_LIB): $(RAYLIB_LIB)
+	@mkdir -p "$(RAYMEDIA_BUILD_DIR)"
+	cmake -S "$(RAYMEDIA_DIR)" -B "$(RAYMEDIA_BUILD_DIR)" \
+	      -DCMAKE_BUILD_TYPE="$(RAYMEDIA_BUILD_TYPE)" \
+	      -DRAYLIB_INCLUDE_DIR="$(abspath $(RAYLIB_SRC_DIR))" \
+	      -DRAYLIB_LIBRARY_DIR="$(abspath $(dir $(RAYLIB_LIB)))" \
+	      -DRAYLIB_LIBRARY_RELEASE="$(abspath $(RAYLIB_LIB))" \
+	      -DRAYLIB_LIBRARY_DEBUG="$(abspath $(RAYLIB_LIB))"
+	cmake --build "$(RAYMEDIA_BUILD_DIR)" --config "$(RAYMEDIA_BUILD_TYPE)"
 
-$(TARGET): $(OBJECTS) $(RAYLIB_LIB)
+
+
+# ---------- Build project ----------
+build-all: $(LIBS) $(TARGET)
+
+$(TARGET): $(OBJECTS) $(LIBS)
 	@mkdir -p $(BUILD_DIR)
-	$(CC) $(OBJECTS) $(RAYLIB_LIB) $(RAYLIB_SYS_LIBS) -o $(TARGET)
+	$(CC) $(OBJECTS) $(LIBS) $(RAYLIB_SYS_LIBS) $(RAYMEDIA_SYS_LIBS) -o $(TARGET)
 	@echo "Build complete: $(TARGET)"
 
 # ---------- Compile .c → .o in build/ ----------
@@ -60,9 +98,11 @@ clean:
 
 clean-lib:
 	$(MAKE) -C $(RAYLIB_SRC_DIR) clean || true
+	rm -rf $(RAYMEDIA_BUILD_DIR)
 
 clean-all: clean
 	$(MAKE) -C $(RAYLIB_SRC_DIR) clean || true
+	rm -rf $(RAYMEDIA_BUILD_DIR)
 
 # ---------- RUN ----------
 run: $(TARGET)
