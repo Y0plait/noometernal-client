@@ -185,12 +185,28 @@ int main(void)
                 DrawRectangleLinesEx((Rectangle){panelX, panelY, panelW, panelH}, 4, (Color){150, 0, 0, 255});
                 
                 // Title
-                DrawDoomText(assets.doomFont, assets.fontLoaded, "SETTINGS",
-                            panelX + panelW / 2 - 100, panelY + 20, 42, (Color){200, 50, 50, 255});
+                if (assets.eternalFontLoaded)
+                {
+                    DrawTextEx(assets.eternalFont, "SETTINGS",
+                              (Vector2){panelX + panelW / 2 - 100, panelY + 20}, 42, 2.1f, (Color){200, 50, 50, 255});
+                }
+                else
+                {
+                    DrawDoomText(assets.doomFont, assets.fontLoaded, "SETTINGS",
+                                panelX + panelW / 2 - 100, panelY + 20, 42, (Color){200, 50, 50, 255});
+                }
                 
                 // Music Volume
-                DrawDoomText(assets.doomFont, assets.fontLoaded, "MUSIC VOLUME",
-                            panelX + 30, panelY + 100, 28, (Color){200, 200, 200, 255});
+                if (assets.eternalFontLoaded)
+                {
+                    DrawTextEx(assets.eternalFont, "MUSIC VOLUME",
+                              (Vector2){panelX + 30, panelY + 100}, 28, 1.4f, (Color){200, 200, 200, 255});
+                }
+                else
+                {
+                    DrawDoomText(assets.doomFont, assets.fontLoaded, "MUSIC VOLUME",
+                                panelX + 30, panelY + 100, 28, (Color){200, 200, 200, 255});
+                }
                 
                 Rectangle musicSlider = {panelX + 30, panelY + 140, panelW - 60, 30};
                 DrawRectangle(musicSlider.x, musicSlider.y, musicSlider.width, musicSlider.height, (Color){40, 0, 0, 255});
@@ -218,12 +234,28 @@ int main(void)
                     if (settings.musicVolume > 1.0f) settings.musicVolume = 1.0f;
                 }
                 
-                DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("%.0f%%", settings.musicVolume * 100),
-                            panelX + panelW - 80, panelY + 142, 26, (Color){255, 100, 100, 255});
+                if (assets.eternalFontLoaded)
+                {
+                    DrawTextEx(assets.eternalFont, TextFormat("%.0f%%", settings.musicVolume * 100),
+                              (Vector2){panelX + panelW - 80, panelY + 142}, 26, 1.3f, (Color){255, 100, 100, 255});
+                }
+                else
+                {
+                    DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("%.0f%%", settings.musicVolume * 100),
+                                panelX + panelW - 80, panelY + 142, 26, (Color){255, 100, 100, 255});
+                }
                 
                 // SFX Volume
-                DrawDoomText(assets.doomFont, assets.fontLoaded, "SFX VOLUME",
-                            panelX + 30, panelY + 200, 28, (Color){200, 200, 200, 255});
+                if (assets.eternalFontLoaded)
+                {
+                    DrawTextEx(assets.eternalFont, "SFX VOLUME",
+                              (Vector2){panelX + 30, panelY + 200}, 28, 1.4f, (Color){200, 200, 200, 255});
+                }
+                else
+                {
+                    DrawDoomText(assets.doomFont, assets.fontLoaded, "SFX VOLUME",
+                                panelX + 30, panelY + 200, 28, (Color){200, 200, 200, 255});
+                }
                 
                 Rectangle sfxSlider = {panelX + 30, panelY + 240, panelW - 60, 30};
                 DrawRectangle(sfxSlider.x, sfxSlider.y, sfxSlider.width, sfxSlider.height, (Color){40, 0, 0, 255});
@@ -251,8 +283,16 @@ int main(void)
                     if (settings.sfxVolume > 1.0f) settings.sfxVolume = 1.0f;
                 }
                 
-                DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("%.0f%%", settings.sfxVolume * 100),
-                            panelX + panelW - 80, panelY + 242, 26, (Color){255, 100, 100, 255});
+                if (assets.eternalFontLoaded)
+                {
+                    DrawTextEx(assets.eternalFont, TextFormat("%.0f%%", settings.sfxVolume * 100),
+                              (Vector2){panelX + panelW - 80, panelY + 242}, 26, 1.3f, (Color){255, 100, 100, 255});
+                }
+                else
+                {
+                    DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("%.0f%%", settings.sfxVolume * 100),
+                                panelX + panelW - 80, panelY + 242, 26, (Color){255, 100, 100, 255});
+                }
                 
                 // Music Toggle
                 Rectangle musicToggle = {panelX + 30, panelY + 300, 50, 30};
@@ -272,9 +312,18 @@ int main(void)
                     }
                 }
                 
-                DrawDoomText(assets.doomFont, assets.fontLoaded,
-                            settings.musicEnabled ? "MUSIC: ON" : "MUSIC: OFF",
-                            panelX + 90, panelY + 303, 26, (Color){200, 200, 200, 255});
+                if (assets.eternalFontLoaded)
+                {
+                    DrawTextEx(assets.eternalFont,
+                              settings.musicEnabled ? "MUSIC: ON" : "MUSIC: OFF",
+                              (Vector2){panelX + 90, panelY + 303}, 26, 1.3f, (Color){200, 200, 200, 255});
+                }
+                else
+                {
+                    DrawDoomText(assets.doomFont, assets.fontLoaded,
+                                settings.musicEnabled ? "MUSIC: ON" : "MUSIC: OFF",
+                                panelX + 90, panelY + 303, 26, (Color){200, 200, 200, 255});
+                }
                 
                 // Show FPS Toggle
                 Rectangle fpsToggle = {panelX + 30, panelY + 350, 50, 30};
@@ -287,9 +336,18 @@ int main(void)
                     settings.showFPS = !settings.showFPS;
                 }
                 
-                DrawDoomText(assets.doomFont, assets.fontLoaded,
-                            settings.showFPS ? "SHOW FPS: ON" : "SHOW FPS: OFF",
-                            panelX + 90, panelY + 353, 26, (Color){200, 200, 200, 255});
+                if (assets.eternalFontLoaded)
+                {
+                    DrawTextEx(assets.eternalFont,
+                              settings.showFPS ? "SHOW FPS: ON" : "SHOW FPS: OFF",
+                              (Vector2){panelX + 90, panelY + 353}, 26, 1.3f, (Color){200, 200, 200, 255});
+                }
+                else
+                {
+                    DrawDoomText(assets.doomFont, assets.fontLoaded,
+                                settings.showFPS ? "SHOW FPS: ON" : "SHOW FPS: OFF",
+                                panelX + 90, panelY + 353, 26, (Color){200, 200, 200, 255});
+                }
             }
             
             // Show FPS if enabled
