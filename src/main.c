@@ -182,6 +182,11 @@ int main(void)
                     }
                     
                     DrawHomeScreen(&assets, &player, &currentScreen, &loadingProgress, transitionAlpha);
+                    
+                    // Overlay noir qui se dissipe pour un fade in plus doux
+                    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 
+                        (Color){0, 0, 0, (unsigned char)(255 * (1.0f - transitionAlpha))});
+                    
                     break;
                 
                 case SCREEN_SHOP:
