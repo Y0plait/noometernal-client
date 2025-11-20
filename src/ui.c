@@ -215,6 +215,21 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     DrawDoomText(assets->doomFont, assets->fontLoaded, player->name,
                  cardX + 15, cardY + 15, 48, (Color){255, 69, 0, (unsigned char)(255 * transitionAlpha)});
 
+    // Username et Server IP (sous le nom)
+    if (assets->eternalFontLoaded)
+    {
+        DrawTextEx(assets->eternalFont, TextFormat("%s @ %s", player->username, player->serverIP),
+                   (Vector2){cardX + 15, cardY + 50}, 18, 0.9f, 
+                   (Color){180, 180, 180, (unsigned char)(255 * transitionAlpha)});
+    }
+    else
+    {
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     TextFormat("%s @ %s", player->username, player->serverIP),
+                     cardX + 15, cardY + 50, 18, 
+                     (Color){180, 180, 180, (unsigned char)(255 * transitionAlpha)});
+    }
+
     // Niveau
     if (assets->eternalFontLoaded)
     {

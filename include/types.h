@@ -23,6 +23,8 @@ typedef struct {
     int maxXP;
     int souls;
     int selectedCoin;
+    char serverIP[64];
+    char username[32];
 } PlayerData;
 
 // ===== GAME STATE =====

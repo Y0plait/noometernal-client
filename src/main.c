@@ -41,6 +41,8 @@ int main(void)
         .selectedCoin = config.selectedCoin
     };
     strncpy(player.name, config.playerName, sizeof(player.name) - 1);
+    strncpy(player.serverIP, config.serverIP, sizeof(player.serverIP) - 1);
+    strncpy(player.username, config.username, sizeof(player.username) - 1);
     
     // Initialiser les settings depuis la config
     GameSettings settings = {
