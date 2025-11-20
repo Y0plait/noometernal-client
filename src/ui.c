@@ -35,10 +35,15 @@ void LoadAssets(Assets *assets)
         assets->gameBackground = LoadTexture("assets/b2.jpg");
     }
 
+    if (FileExists("assets/lobby.mp3"))
+    {
+        assets->lobbyMusic = LoadMusicStream("assets/lobby.mp3");
+        assets->musicLoaded = true;
+    }
+    
     if (FileExists("assets/song.mp3"))
     {
-        assets->backgroundMusic = LoadMusicStream("assets/song.mp3");
-        assets->musicLoaded = true;
+        assets->songMusic = LoadMusicStream("assets/song.mp3");
     }
     
     // Configurer les buffers vidéo pour une meilleure fluidité
@@ -117,7 +122,10 @@ void UnloadAssets(Assets *assets)
     if (assets->eternalFontLoaded)
         UnloadFont(assets->eternalFont);
     if (assets->musicLoaded)
-        UnloadMusicStream(assets->backgroundMusic);
+    {
+        UnloadMusicStream(assets->lobbyMusic);
+        UnloadMusicStream(assets->songMusic);
+    }
     
     // Décharger la vidéo d'intro
     if (assets->introLoaded)

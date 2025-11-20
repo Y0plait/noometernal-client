@@ -44,11 +44,7 @@ int main(void)
     Assets assets = {0};
     LoadAssets(&assets);
     
-    if (audioAvailable && assets.musicLoaded)
-    {
-        PlayMusicStream(assets.backgroundMusic);
-        SetMusicVolume(assets.backgroundMusic, settings.musicVolume);
-    }
+    // La musique ne démarre pas automatiquement, elle sera gérée par écran
     
     bool showSettings = false;
     
@@ -62,11 +58,52 @@ int main(void)
     
     while (!WindowShouldClose())
     {
-        // Update music
+        // Gestion de la musique selon l'écran
         if (audioAvailable && assets.musicLoaded && settings.musicEnabled)
         {
-            UpdateMusicStream(assets.backgroundMusic);
-            SetMusicVolume(assets.backgroundMusic, settings.musicVolume);
+            // Sur HOME et SHOP : jouer lobby.mp3
+            if (currentScreen == SCREEN_HOME || currentScreen == SCREEN_SHOP)
+            {
+                if (!IsMusicStreamPlaying(assets.lobbyMusic))
+                {
+                    StopMusicStream(assets.songMusic);
+                    PlayMusicStream(assets.lobbyMusic);
+                }
+                UpdateMusicStream(assets.lobbyMusic);
+                SetMusicVolume(assets.lobbyMusic, settings.musicVolume);
+            }
+            // Sur l'intro : arrêter toute musique
+            else if (currentScreen == SCREEN_INTRO)
+            {
+                StopMusicStream(assets.lobbyMusic);
+                StopMusicStream(assets.songMusic);
+            }
+            // Sur GAME, LOADING, VICTORY, GAMEOVER : jouer song.mp3
+            else if (currentScreen == SCREEN_GAME || currentScreen == SCREEN_LOADING || 
+                     currentScreen == SCREEN_VICTORY || currentScreen == SCREEN_GAMEOVER)
+            {
+                if (!IsMusicStreamPlaying(assets.songMusic))
+                {
+                    StopMusicStream(assets.lobbyMusic);
+                    PlayMusicStream(assets.songMusic);
+                }
+                UpdateMusicStream(assets.songMusic);
+                SetMusicVolume(assets.songMusic, settings.musicVolume);
+            }
+            // Fallback pour les autres écrans
+            else
+            {
+                if (IsMusicStreamPlaying(assets.lobbyMusic))
+                {
+                    UpdateMusicStream(assets.lobbyMusic);
+                    SetMusicVolume(assets.lobbyMusic, settings.musicVolume);
+                }
+                if (IsMusicStreamPlaying(assets.songMusic))
+                {
+                    UpdateMusicStream(assets.songMusic);
+                    SetMusicVolume(assets.songMusic, settings.musicVolume);
+                }
+            }
         }
         
         BeginDrawing();
@@ -424,9 +461,15 @@ int main(void)
                     if (audioAvailable && assets.musicLoaded)
                     {
                         if (settings.musicEnabled)
-                            ResumeMusicStream(assets.backgroundMusic);
+                        {
+                            ResumeMusicStream(assets.lobbyMusic);
+                            ResumeMusicStream(assets.songMusic);
+                        }
                         else
-                            PauseMusicStream(assets.backgroundMusic);
+                        {
+                            PauseMusicStream(assets.lobbyMusic);
+                            PauseMusicStream(assets.songMusic);
+                        }
                     }
                 }
                 

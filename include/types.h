@@ -62,7 +62,8 @@ typedef struct {
     MediaStream introVideo;
     Font doomFont;
     Font eternalFont;
-    Music backgroundMusic;
+    Music lobbyMusic;
+    Music songMusic;
     bool backgroundLoaded;
     bool fontLoaded;
     bool eternalFontLoaded;
