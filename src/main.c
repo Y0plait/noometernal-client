@@ -2,11 +2,14 @@
 #include "types.h"
 #include "ui.h"
 #include "game_logic.h"
+#include "config.h"
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 800
+#define CONFIG_FILE "config/client.ini"
 
 int main(void)
 {
@@ -22,23 +25,29 @@ int main(void)
         printf("WARNING: Audio device not available. Music will be disabled.\n");
     }
 
+    // Charger la configuration
+    ClientConfig config;
+    LoadConfig(&config, CONFIG_FILE);
+
     GameScreen currentScreen = SCREEN_INTRO;
-    float transitionAlpha = 0.0f;  // Pour le fade in de la home page
+    float transitionAlpha = 0.0f;
     
+    // Initialiser le player depuis la config
     PlayerData player = {
-        .name = "SLAYER",
-        .level = 1,
-        .xp = 350,
-        .maxXP = 1000,
-        .souls = 666,
-        .selectedCoin = 0
+        .level = config.playerLevel,
+        .xp = config.playerXP,
+        .maxXP = config.playerMaxXP,
+        .souls = config.playerSouls,
+        .selectedCoin = config.selectedCoin
     };
+    strncpy(player.name, config.playerName, sizeof(player.name) - 1);
     
+    // Initialiser les settings depuis la config
     GameSettings settings = {
-        .musicVolume = 0.5f,
-        .sfxVolume = 0.7f,
-        .showFPS = false,
-        .musicEnabled = true,
+        .musicVolume = config.musicVolume,
+        .sfxVolume = config.sfxVolume,
+        .showFPS = config.showFPS,
+        .musicEnabled = config.musicEnabled,
         .pageTransitionAlpha = 0.0f,
         .isTransitioning = false,
         .targetScreen = SCREEN_INTRO,
@@ -48,14 +57,14 @@ int main(void)
     Assets assets = {0};
     LoadAssets(&assets);
     
-    // La musique ne démarre pas automatiquement, elle sera gérée par écran
-    
     bool showSettings = false;
     
     float loadingProgress = 0.0f;
-    bool coinOwned[6] = {true, false, false, false, false, false};
+    bool coinOwned[6];
+    for (int i = 0; i < 6; i++)
+        coinOwned[i] = config.coinOwned[i];
     int coinPrices[6] = {0, 100, 150, 200, 250, 300};
-    int currentShopCoin = 0;  // Index du coin actuellement affiché dans le shop
+    int currentShopCoin = 0;
     
     GameState game;
     InitGameBoard(&game);
@@ -576,6 +585,24 @@ int main(void)
 
         EndDrawing();
     }
+
+    // Sauvegarder la configuration avant de quitter
+    config.musicVolume = settings.musicVolume;
+    config.sfxVolume = settings.sfxVolume;
+    config.showFPS = settings.showFPS;
+    config.musicEnabled = settings.musicEnabled;
+    
+    config.playerLevel = player.level;
+    config.playerXP = player.xp;
+    config.playerMaxXP = player.maxXP;
+    config.playerSouls = player.souls;
+    config.selectedCoin = player.selectedCoin;
+    strncpy(config.playerName, player.name, sizeof(config.playerName) - 1);
+    
+    for (int i = 0; i < 6; i++)
+        config.coinOwned[i] = coinOwned[i];
+    
+    SaveConfig(&config, CONFIG_FILE);
 
     UnloadAssets(&assets);
     if (audioAvailable)

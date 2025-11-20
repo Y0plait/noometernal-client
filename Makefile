@@ -4,6 +4,7 @@ CFLAGS = -Wall -Wextra -std=c99 -Iinclude
 SRC_DIR    = src
 BUILD_DIR  = build
 ASSETS_DIR = assets
+CONFIG_DIR = config
 TARGET     = $(BUILD_DIR)/noometernal
 
 SOURCES    = $(wildcard $(SRC_DIR)/*.c)
