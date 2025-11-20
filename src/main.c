@@ -95,11 +95,11 @@ int main(void)
                 }
                 UpdateMusicStream(assets.lobbyMusic);
                 
-                // Fade in progressif sur 3 secondes
-                if (settings.musicFadeTimer < 3.0f)
+                // Fade in progressif sur 9 secondes
+                if (settings.musicFadeTimer < 9.0f)
                 {
                     settings.musicFadeTimer += GetFrameTime();
-                    float fadeVolume = (settings.musicFadeTimer / 3.0f) * settings.musicVolume;
+                    float fadeVolume = (settings.musicFadeTimer / 9.0f) * settings.musicVolume;
                     SetMusicVolume(assets.lobbyMusic, fadeVolume);
                 }
                 else
@@ -125,11 +125,11 @@ int main(void)
                 }
                 UpdateMusicStream(assets.songMusic);
                 
-                // Fade in progressif sur 3 secondes
-                if (settings.musicFadeTimer < 3.0f)
+                // Fade in progressif sur 10 secondes
+                if (settings.musicFadeTimer < 10.0f)
                 {
                     settings.musicFadeTimer += GetFrameTime();
-                    float fadeVolume = (settings.musicFadeTimer / 3.0f) * settings.musicVolume;
+                    float fadeVolume = (settings.musicFadeTimer / 10.0f) * settings.musicVolume;
                     SetMusicVolume(assets.songMusic, fadeVolume);
                 }
                 else
@@ -143,13 +143,13 @@ int main(void)
                 if (IsMusicStreamPlaying(assets.lobbyMusic))
                 {
                     UpdateMusicStream(assets.lobbyMusic);
-                    if (settings.musicFadeTimer >= 3.0f)
+                    if (settings.musicFadeTimer >= 9.0f)
                         SetMusicVolume(assets.lobbyMusic, settings.musicVolume);
                 }
                 if (IsMusicStreamPlaying(assets.songMusic))
                 {
                     UpdateMusicStream(assets.songMusic);
-                    if (settings.musicFadeTimer >= 3.0f)
+                    if (settings.musicFadeTimer >= 10.0f)
                         SetMusicVolume(assets.songMusic, settings.musicVolume);
                 }
             }
