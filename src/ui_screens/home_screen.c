@@ -1,0 +1,232 @@
+#include "ui/home_screen.h"
+#include "ui/ui_utils.h"
+#include <raylib.h>
+#include <math.h>
+
+/* ============================================================
+   ====================== HOME SCREEN FIX ======================
+   ============================================================ */
+
+void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, float transitionAlpha, GameSettings *settings)
+{
+
+    DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, (unsigned char)(100 * transitionAlpha)});
+
+    // === PLAYER STATS CARD (thème DOOM) ===
+    int cardW = 420;
+    int cardH = 240;
+    int cardX = 30;
+    int cardY = 30;
+
+    DrawRectangle(cardX, cardY, cardW, cardH, (Color){15, 5, 5, (unsigned char)(230 * transitionAlpha)});
+    DrawRectangleGradientV(cardX, cardY, cardW, cardH,
+                           (Color){40, 10, 0, (unsigned char)(180 * transitionAlpha)}, 
+                           (Color){10, 5, 5, (unsigned char)(230 * transitionAlpha)});
+
+    DrawRectangleLinesEx((Rectangle){cardX, cardY, cardW, cardH}, 4, 
+                        (Color){255, 69, 0, (unsigned char)(255 * transitionAlpha)});
+    DrawRectangleLinesEx((Rectangle){cardX + 4, cardY + 4, cardW - 8, cardH - 8}, 2, 
+                        (Color){180, 40, 0, (unsigned char)(200 * transitionAlpha)});
+
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name,
+                 cardX + 18, cardY + 18, 48, (Color){60, 0, 0, (unsigned char)(255 * transitionAlpha)});
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name,
+                 cardX + 15, cardY + 15, 48, (Color){255, 69, 0, (unsigned char)(255 * transitionAlpha)});
+
+    // Username et Server IP (sous le nom)
+    if (assets->eternalFontLoaded)
+    {
+        DrawTextEx(assets->eternalFont, TextFormat("%s @ %s", player->username, player->serverIP),
+                   (Vector2){cardX + 15, cardY + 50}, 18, 0.9f, 
+                   (Color){180, 180, 180, (unsigned char)(255 * transitionAlpha)});
+    }
+    else
+    {
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     TextFormat("%s @ %s", player->username, player->serverIP),
+                     cardX + 15, cardY + 50, 18, 
+                     (Color){180, 180, 180, (unsigned char)(255 * transitionAlpha)});
+    }
+
+    // Niveau
+    if (assets->eternalFontLoaded)
+    {
+        DrawTextEx(assets->eternalFont, "LVL", (Vector2){cardX + 15, cardY + 75},
+                   24, 1.2f, (Color){150, 150, 150, (unsigned char)(255 * transitionAlpha)});
+        DrawTextEx(assets->eternalFont, TextFormat("%d", player->level),
+                   (Vector2){cardX + 75, cardY + 70}, 32, 1.6f, (Color){255, 200, 0, (unsigned char)(255 * transitionAlpha)});
+    }
+    else
+    {
+        DrawDoomText(assets->doomFont, assets->fontLoaded, "LVL",
+                     cardX + 15, cardY + 75, 24, (Color){150, 150, 150, (unsigned char)(255 * transitionAlpha)});
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     TextFormat("%d", player->level),
+                     cardX + 75, cardY + 70, 32, (Color){255, 200, 0, (unsigned char)(255 * transitionAlpha)});
+    }
+
+    // XP Bar
+    int xpBarX = cardX + 15;
+    int xpBarY = cardY + 120;
+    int xpBarW = cardW - 30;
+    int xpBarH = 35;
+
+    DrawRectangle(xpBarX + 2, xpBarY + 2, xpBarW, xpBarH,
+                  (Color){0, 0, 0, (unsigned char)(100 * transitionAlpha)});
+    DrawRectangle(xpBarX, xpBarY, xpBarW, xpBarH, (Color){60, 10, 0, (unsigned char)(255 * transitionAlpha)});
+
+    float xpPercent = (float)player->xp / player->maxXP;
+    int xpFillWidth = (int)(xpBarW * xpPercent);
+
+    DrawRectangleGradientH(
+        xpBarX, xpBarY, xpFillWidth, xpBarH,
+        (Color){255, 140, 0, (unsigned char)(255 * transitionAlpha)},
+        (Color){255, 69, 0, (unsigned char)(255 * transitionAlpha)});
+
+    DrawRectangleLinesEx((Rectangle){xpBarX, xpBarY, xpBarW, xpBarH}, 3, 
+                        (Color){255, 69, 0, (unsigned char)(255 * transitionAlpha)});
+    DrawRectangleLinesEx((Rectangle){xpBarX + 2, xpBarY + 2, xpBarW - 4, xpBarH - 4},
+                         1, (Color){100, 30, 0, (unsigned char)(200 * transitionAlpha)});
+
+    DrawDoomText(assets->doomFont, assets->fontLoaded,
+                 TextFormat("%d / %d XP", player->xp, player->maxXP),
+                 xpBarX + xpBarW / 2 - 70, xpBarY + 7, 22, 
+                 (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)});
+
+    DrawRectangle(cardX + 15, cardY + 170, cardW - 30, 2, 
+                 (Color){255, 69, 0, (unsigned char)(150 * transitionAlpha)});
+
+    // SOULS
+    if (assets->eternalFontLoaded)
+    {
+        DrawTextEx(assets->eternalFont, "SOULS", (Vector2){cardX + 15, cardY + 185},
+                   26, 1.3f, (Color){150, 120, 0, (unsigned char)(255 * transitionAlpha)});
+        DrawTextEx(assets->eternalFont, TextFormat("%d", player->souls),
+                   (Vector2){cardX + 140, cardY + 180},
+                   36, 1.8f, (Color){255, 215, 0, (unsigned char)(255 * transitionAlpha)});
+    }
+    else
+    {
+        DrawDoomText(assets->doomFont, assets->fontLoaded, "SOULS",
+                     cardX + 15, cardY + 185, 26, (Color){150, 120, 0, (unsigned char)(255 * transitionAlpha)});
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     TextFormat("%d", player->souls),
+                     cardX + 140, cardY + 180, 36, (Color){255, 215, 0, (unsigned char)(255 * transitionAlpha)});
+    }
+
+    for (int i = 0; i < 3; i++)
+    {
+        int px = cardX + cardW - 30 - i * 15;
+        int py = cardY + 195 + (int)(sinf(GetTime() * 2 + i) * 5);
+        DrawCircle(px, py, 3, (Color){255, 215, 0, (unsigned char)((150 - i * 30) * transitionAlpha)});
+    }
+
+    Vector2 mp = GetMousePosition();
+
+    // === SELECTED COIN DISPLAY ===
+    int centerX = 1600 / 2;
+    int centerY = 800 / 2;
+    int coinDisplaySize = 500;
+
+    if (assets->coinTextures[player->selectedCoin].id > 0)
+    {
+        Rectangle src = {0, 0,
+            assets->coinTextures[player->selectedCoin].width,
+            assets->coinTextures[player->selectedCoin].height};
+
+        Rectangle dest = {
+            centerX - coinDisplaySize / 2,
+            centerY - coinDisplaySize / 2,
+            coinDisplaySize,
+            coinDisplaySize};
+
+        DrawTexturePro(
+            assets->coinTextures[player->selectedCoin],
+            src, dest, (Vector2){0, 0}, 0, 
+            (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)});
+    }
+
+    /* === Uniform Buttons === */
+
+    int btnWidth = 500;
+    int btnHeight = 350;
+    int padding = 40;
+
+    // SHOP bottom-left
+    Rectangle shopBtn = {
+        padding,
+        800 - btnHeight - padding,
+        btnWidth,
+        btnHeight};
+
+    // PLAY bottom-right
+    Rectangle playBtn = {
+        1600 - btnWidth - padding,
+        800 - btnHeight - padding,
+        btnWidth,
+        btnHeight};
+
+    // Hitboxes centrées réduites (40% de la taille)
+    Rectangle shopHitbox = GetCenteredHitbox(shopBtn, 0.4f);
+    Rectangle playHitbox = GetCenteredHitbox(playBtn, 0.4f);
+
+    // DRAW SHOP
+    if (assets->btnShop.id)
+    {
+        Color shopTint = CheckCollisionPointRec(mp, shopHitbox) ? 
+            (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} : 
+            (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)};
+        DrawTexturePro(
+            assets->btnShop,
+            (Rectangle){0, 0, assets->btnShop.width, assets->btnShop.height},
+            shopBtn,
+            (Vector2){0, 0},
+            0,
+            shopTint);
+    }
+    else
+    {
+        DrawRectangleLinesEx(shopBtn, 3, (Color){255, 203, 0, (unsigned char)(255 * transitionAlpha)});
+        DrawDoomText(assets->doomFont, assets->fontLoaded, "SHOP",
+                     shopBtn.x + btnWidth / 2 - 60,
+                     shopBtn.y + btnHeight / 2 - 25,
+                     50, (Color){255, 203, 0, (unsigned char)(255 * transitionAlpha)});
+    }
+
+    // DRAW PLAY
+    if (assets->btnPlay.id)
+    {
+        Color playTint = CheckCollisionPointRec(mp, playHitbox) ? 
+            (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} : 
+            (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)};
+        DrawTexturePro(
+            assets->btnPlay,
+            (Rectangle){0, 0, assets->btnPlay.width, assets->btnPlay.height},
+            playBtn,
+            (Vector2){0, 0},
+            0,
+            playTint);
+    }
+    else
+    {
+        DrawRectangleLinesEx(playBtn, 4, (Color){255, 165, 0, (unsigned char)(255 * transitionAlpha)});
+        DrawDoomText(assets->doomFont, assets->fontLoaded, "PLAY",
+                     playBtn.x + btnWidth / 2 - 70,
+                     playBtn.y + btnHeight / 2 - 30,
+                     60, (Color){255, 165, 0, (unsigned char)(255 * transitionAlpha)});
+    }
+
+    // INTERACTIONS avec hitboxes réduites
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playHitbox))
+    {
+        settings->targetScreen = SCREEN_LOADING;
+        settings->isTransitioning = true;
+        *loadingProgress = 0.0f;
+    }
+
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopHitbox))
+    {
+        settings->targetScreen = SCREEN_SHOP;
+        settings->isTransitioning = true;
+    }
+}

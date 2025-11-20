@@ -1,0 +1,272 @@
+#include "ui/game_screen.h"
+#include "ui/ui_utils.h"
+#include "game_logic.h"
+#include <raylib.h>
+#include <stdlib.h>
+
+/* ============================================================
+   ========================= GAME SCREEN =======================
+   ============================================================ */
+
+void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, GameState *game, GameSettings *settings)
+{
+    // Vérification de sécurité
+    if (!game) return;
+
+    // Background b2.jpg avec scaling comme home screen
+    if (assets->gameBackground.id > 0)
+    {
+        float scaleX = (float)1600 / assets->gameBackground.width;
+        float scaleY = (float)800 / assets->gameBackground.height;
+        float scale = (scaleX > scaleY) ? scaleX : scaleY;
+        
+        int drawWidth = (int)(assets->gameBackground.width * scale);
+        int drawHeight = (int)(assets->gameBackground.height * scale);
+        int drawX = (1600 - drawWidth) / 2;
+        int drawY = (800 - drawHeight) / 2;
+        
+        DrawTexturePro(
+            assets->gameBackground,
+            (Rectangle){0, 0, (float)assets->gameBackground.width, (float)assets->gameBackground.height},
+            (Rectangle){(float)drawX, (float)drawY, (float)drawWidth, (float)drawHeight},
+            (Vector2){0, 0},
+            0.0f,
+            WHITE);
+        
+        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 150});
+    }
+    else
+    {
+        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 50});
+    }
+    
+    // === TITLE CENTRÉ AVEC STYLE DOOM ===
+    int titleY = 30;
+    const char *title = "";
+    int titleWidth = 1050;
+    DrawDoomText(assets->doomFont, assets->fontLoaded,
+                 title,
+                 (1600 - titleWidth) / 2 + 3, titleY + 3, 60, (Color){60, 0, 0, 255});
+    DrawDoomText(assets->doomFont, assets->fontLoaded,
+                 title,
+                 (1600 - titleWidth) / 2, titleY, 60, ORANGE);
+
+    // === BOARD SANS PANEL ROUGE ===
+    int boardY = 150;
+    float slotRatio = 1.40f;
+    int slotSize = (int)(130 * slotRatio);
+    int slotSpacing = -50;  // Négatif pour superposer et compenser les bords de la texture
+    int totalWidth = 12 * slotSize + 11 * slotSpacing;
+    int startX = (1600 - totalWidth) / 2;
+
+    Vector2 mp = GetMousePosition();
+
+    for (int i = 0; i < 12; i++)
+    {
+
+        int x = startX + i * (slotSize + slotSpacing);
+
+        // Utiliser la texture carres.png pour les slots
+        if (assets->slotTexture.id > 0)
+        {
+            Color slotTint = WHITE;
+            if (game && game->selectedSlot == i)
+            {
+                slotTint = (Color){255, 150, 100, 255};
+            }
+            
+            DrawTexturePro(
+                assets->slotTexture,
+                (Rectangle){0, 0, assets->slotTexture.width, assets->slotTexture.height},
+                (Rectangle){x, boardY, slotSize, slotSize},
+                (Vector2){0, 0},
+                0.0f,
+                slotTint);
+        }
+        else
+        {
+            // Fallback si l'image n'existe pas
+            Color slotColor = (Color){20, 20, 30, 255};
+            if (game && game->selectedSlot == i)
+            {
+                slotColor = (Color){100, 50, 0, 255};
+            }
+
+            // Slot avec effet 3D et dégradé
+            DrawRectangle(x + 3, boardY + 3, slotSize, slotSize, (Color){0, 0, 0, 150});
+            DrawRectangleGradientV(x, boardY, slotSize, slotSize, 
+                                  slotColor, (Color){slotColor.r / 2, slotColor.g / 2, slotColor.b / 2, 255});
+            
+            // Bordure interne dorée
+            DrawRectangleLinesEx((Rectangle){x + 2, boardY + 2, slotSize - 4, slotSize - 4}, 
+                                2, (Color){100, 80, 40, 200});
+            // Bordure externe orange
+            DrawRectangleLinesEx((Rectangle){x, boardY, slotSize, slotSize}, 3, (Color){180, 80, 20, 255});
+        }
+
+        Rectangle slotRect = {x, boardY, slotSize, slotSize};
+        bool isHovered = CheckCollisionPointRec(mp, slotRect);
+
+        if (game && isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
+            !game->gameOver && game->currentPlayer == 1)
+        {
+            if (game->selectedSlot == -1)
+            {
+                if (game->board[i] != 0)
+                    game->selectedSlot = i;
+            }
+            else
+            {
+                if (MakeMove(game, game->selectedSlot, i))
+                {
+                    game->selectedSlot = -1;
+                    CheckGameOver(game);
+                }
+                else if (game->board[i] != 0)
+                    game->selectedSlot = i;
+                else
+                    game->selectedSlot = -1;
+            }
+        }
+
+        if (game && game->board[i] != 0)
+        {
+
+            int coinIndex = abs(game->board[i]) - 1;
+
+            if (coinIndex >= 0 && coinIndex < 6 &&
+                assets->coinTextures[player->selectedCoin].id > 0)
+            {
+                float coinSize = 90 * slotRatio;
+                
+                // Surbrillance sur le coin au survol
+                Color coinTint = WHITE;
+                if (isHovered && !game->gameOver)
+                {
+                    coinTint = (Color){255, 255, 200, 255}; // Teinte jaune/dorée claire
+                }
+                
+                DrawTexturePro(
+                    assets->coinTextures[player->selectedCoin],
+                    (Rectangle){0, 0,
+                                assets->coinTextures[player->selectedCoin].width,
+                                assets->coinTextures[player->selectedCoin].height},
+                    (Rectangle){x + slotSize / 2 - coinSize / 2,
+                                boardY + slotSize / 2 - coinSize / 2,
+                                coinSize, coinSize},
+                    (Vector2){0, 0},
+                    0.0f,
+                    coinTint);
+            }
+        }
+    }
+
+    // === STATUS MESSAGE AVEC CARD STYLE DOOM ===
+    int msgCardY = 340;
+    int msgCardW = 1200;
+    int msgCardH = 100;
+    int msgCardX = (1600 - msgCardW) / 2;
+    
+    if (!game->gameOver)
+    {
+        // Background card
+        DrawRectangle(msgCardX, msgCardY, msgCardW, msgCardH, (Color){15, 5, 5, 230});
+        DrawRectangleGradientV(msgCardX, msgCardY, msgCardW, msgCardH,
+                              (Color){40, 10, 0, 180}, (Color){10, 5, 5, 230});
+        DrawRectangleLinesEx((Rectangle){msgCardX, msgCardY, msgCardW, msgCardH},
+                            4, (Color){255, 69, 0, 255});
+        
+        if (game->currentPlayer == 1)
+        {
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "YOUR TURN",
+                         msgCardX + 40, msgCardY + 15, 36, (Color){255, 200, 0, 255});
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "Click a coin, then click an empty slot to the left",
+                         msgCardX + 40, msgCardY + 55, 24, (Color){200, 200, 200, 255});
+        }
+        else
+        {
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "AI THINKING...",
+                         msgCardX + msgCardW / 2 - 180, msgCardY + 30, 42, ORANGE);
+        }
+    }
+    else
+    {
+        // Game Over message with larger card
+        DrawRectangle(msgCardX, msgCardY, msgCardW, msgCardH, (Color){15, 5, 5, 230});
+        DrawRectangleGradientV(msgCardX, msgCardY, msgCardW, msgCardH,
+                              (Color){40, 10, 0, 180}, (Color){10, 5, 5, 230});
+        DrawRectangleLinesEx((Rectangle){msgCardX, msgCardY, msgCardW, msgCardH},
+                            5, (game->winner == 1) ? GREEN : RED);
+
+        if (game->winner == 1)
+        {
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "VICTORY!",
+                         msgCardX + msgCardW / 2 - 130 + 3, msgCardY + 23, 56, (Color){0, 60, 0, 255});
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "VICTORY!",
+                         msgCardX + msgCardW / 2 - 130, msgCardY + 20, 56, GREEN);
+        }
+        else
+        {
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "DEFEAT!",
+                         msgCardX + msgCardW / 2 - 110 + 3, msgCardY + 23, 56, (Color){60, 0, 0, 255});
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                         "DEFEAT!",
+                         msgCardX + msgCardW / 2 - 110, msgCardY + 20, 56, RED);
+        }
+    }
+
+    Vector2 mousePos = GetMousePosition();
+
+    float ratio = 0.7f;
+    int btnWidth = (int)(375 * ratio);
+    int btnHeight = (int)(350 * ratio);
+    int padding = 40;
+
+    Rectangle restartBtnRect = {1600 / 2 - btnWidth / 2, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle restartHitbox = GetCenteredHitbox(restartBtnRect, 0.4f);
+
+    if (assets->btnRestart.id > 0)
+    {
+        Color restartTint = CheckCollisionPointRec(mousePos, restartHitbox) ? (Color){255, 200, 100, 255} : WHITE;
+        DrawTexturePro(
+            assets->btnRestart,
+            (Rectangle){0, 0, assets->btnRestart.width, assets->btnRestart.height},
+            restartBtnRect,
+            (Vector2){0, 0},
+            0.0f,
+            restartTint);
+
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
+            CheckCollisionPointRec(mousePos, restartHitbox))
+        {
+            ResetGame(game);
+        }
+    }
+
+    Rectangle menuBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle menuHitbox = GetCenteredHitbox(menuBtnRect, 0.4f);
+
+    if (assets->btnMenu.id > 0)
+    {
+        Color menuTint = CheckCollisionPointRec(mousePos, menuHitbox) ? (Color){255, 200, 100, 255} : WHITE;
+        DrawTexturePro(
+            assets->btnMenu,
+            (Rectangle){0, 0, assets->btnMenu.width, assets->btnMenu.height},
+            menuBtnRect,
+            (Vector2){0, 0},
+            0.0f,
+            menuTint);
+
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
+            CheckCollisionPointRec(mousePos, menuHitbox))
+        {
+            *currentScreen = SCREEN_HOME;
+        }
+    }
+}

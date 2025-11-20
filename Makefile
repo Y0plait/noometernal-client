@@ -2,13 +2,17 @@ CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -Iinclude
 
 SRC_DIR    = src
+UI_SCREENS_DIR = $(SRC_DIR)/ui_screens
 BUILD_DIR  = build
 ASSETS_DIR = assets
 CONFIG_DIR = config
 TARGET     = $(BUILD_DIR)/noometernal
 
-SOURCES    = $(wildcard $(SRC_DIR)/*.c)
-OBJECTS    = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
+# Use vpath to search for source files
+vpath %.c $(SRC_DIR):$(UI_SCREENS_DIR)
+
+SOURCES    = $(notdir $(wildcard $(SRC_DIR)/*.c)) $(notdir $(wildcard $(UI_SCREENS_DIR)/*.c))
+OBJECTS    = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SOURCES))
 
 # ---------- libraries in lib/ ----------
 LIB_DIR = lib
@@ -107,7 +111,7 @@ $(TARGET): $(OBJECTS) $(LIBS)
 	@echo "Build complete: $(TARGET)"
 
 # ---------- Compile .c → .o in build/ ----------
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+$(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
