@@ -166,7 +166,7 @@ void UnloadAssets(Assets *assets)
    ====================== HOME SCREEN FIX ======================
    ============================================================ */
 
-void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, float transitionAlpha)
+void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, float transitionAlpha, GameSettings *settings)
 {
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, (unsigned char)(100 * transitionAlpha)});
@@ -359,13 +359,15 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // INTERACTIONS
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playBtn))
     {
-        *currentScreen = SCREEN_LOADING;
+        settings->targetScreen = SCREEN_LOADING;
+        settings->isTransitioning = true;
         *loadingProgress = 0.0f;
     }
 
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopBtn))
     {
-        *currentScreen = SCREEN_SHOP;
+        settings->targetScreen = SCREEN_SHOP;
+        settings->isTransitioning = true;
     }
 }
 
@@ -374,7 +376,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
    ============================================================ */
 
 void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen,
-                    bool coinOwned[6], int coinPrices[6], int *currentCoin)
+                    bool coinOwned[6], int coinPrices[6], int *currentCoin, GameSettings *settings)
 {
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 140});
 
@@ -567,7 +569,8 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
         CheckCollisionPointRec(mp, backB))
     {
-        *currentScreen = SCREEN_HOME;
+        settings->targetScreen = SCREEN_HOME;
+        settings->isTransitioning = true;
     }
 }
 
@@ -575,7 +578,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
    ======================== LOADING SCREEN =====================
    ============================================================ */
 
-void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress)
+void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings)
 {
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 180});
@@ -651,7 +654,8 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
 
     if (*loadingProgress >= 1.0f)
     {
-        *currentScreen = SCREEN_GAME;
+        settings->targetScreen = SCREEN_GAME;
+        settings->isTransitioning = true;
     }
 
     // --- CANCEL BUTTON ---
@@ -673,7 +677,8 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, cancelBtnRect))
         {
-            *currentScreen = SCREEN_HOME;
+            settings->targetScreen = SCREEN_HOME;
+            settings->isTransitioning = true;
         }
     }
 }
@@ -682,7 +687,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
    ========================= GAME SCREEN =======================
    ============================================================ */
 
-void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, GameState *game)
+void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, GameState *game, GameSettings *settings)
 {
     // Vérification de sécurité
     if (!game) return;
@@ -947,7 +952,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
    ======================== VICTORY SCREEN =====================
    ============================================================ */
 
-void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress)
+void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings)
 {
     // Background b2.jpg avec scaling comme game screen
     if (assets->gameBackground.id > 0)
@@ -1026,7 +1031,8 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, continueBtnRect))
         {
-            *currentScreen = SCREEN_HOME;
+            settings->targetScreen = SCREEN_HOME;
+            settings->isTransitioning = true;
         }
     }
 
@@ -1046,7 +1052,8 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, retryBtnRect))
         {
-            *currentScreen = SCREEN_LOADING;
+            settings->targetScreen = SCREEN_LOADING;
+            settings->isTransitioning = true;
             *loadingProgress = 0.0f;
         }
     }
@@ -1056,7 +1063,7 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
    ======================== GAME OVER SCREEN ===================
    ============================================================ */
 
-void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress)
+void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings)
 {
     // Background b2.jpg avec scaling comme game screen
     if (assets->gameBackground.id > 0)
@@ -1135,7 +1142,8 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, retryBtnRect))
         {
-            *currentScreen = SCREEN_LOADING;
+            settings->targetScreen = SCREEN_LOADING;
+            settings->isTransitioning = true;
             *loadingProgress = 0.0f;
         }
     }
@@ -1156,7 +1164,8 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, menuBtnRect))
         {
-            *currentScreen = SCREEN_HOME;
+            settings->targetScreen = SCREEN_HOME;
+            settings->isTransitioning = true;
         }
     }
 }

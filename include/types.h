@@ -40,6 +40,10 @@ typedef struct {
     float sfxVolume;
     bool showFPS;
     bool musicEnabled;
+    float pageTransitionAlpha;
+    bool isTransitioning;
+    GameScreen targetScreen;
+    float musicFadeTimer;
 } GameSettings;
 
 // ===== ASSETS =====

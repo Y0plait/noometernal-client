@@ -38,7 +38,11 @@ int main(void)
         .musicVolume = 0.5f,
         .sfxVolume = 0.7f,
         .showFPS = false,
-        .musicEnabled = true
+        .musicEnabled = true,
+        .pageTransitionAlpha = 0.0f,
+        .isTransitioning = false,
+        .targetScreen = SCREEN_INTRO,
+        .musicFadeTimer = 0.0f
     };
     
     Assets assets = {0};
@@ -58,7 +62,26 @@ int main(void)
     
     while (!WindowShouldClose())
     {
-        // Gestion de la musique selon l'écran
+        // Gestion des transitions de page
+        if (settings.isTransitioning)
+        {
+            settings.pageTransitionAlpha += GetFrameTime() * 5.0f; // Fade out rapide
+            if (settings.pageTransitionAlpha >= 1.0f)
+            {
+                settings.pageTransitionAlpha = 1.0f;
+                currentScreen = settings.targetScreen;
+                settings.isTransitioning = false;
+                settings.musicFadeTimer = 0.0f; // Reset le timer de fade in musique
+            }
+        }
+        else if (settings.pageTransitionAlpha > 0.0f)
+        {
+            settings.pageTransitionAlpha -= GetFrameTime() * 5.0f; // Fade in rapide
+            if (settings.pageTransitionAlpha < 0.0f)
+                settings.pageTransitionAlpha = 0.0f;
+        }
+        
+        // Gestion de la musique selon l'écran avec fade in
         if (audioAvailable && assets.musicLoaded && settings.musicEnabled)
         {
             // Sur HOME et SHOP : jouer lobby.mp3
@@ -68,9 +91,21 @@ int main(void)
                 {
                     StopMusicStream(assets.songMusic);
                     PlayMusicStream(assets.lobbyMusic);
+                    settings.musicFadeTimer = 0.0f;
                 }
                 UpdateMusicStream(assets.lobbyMusic);
-                SetMusicVolume(assets.lobbyMusic, settings.musicVolume);
+                
+                // Fade in progressif sur 3 secondes
+                if (settings.musicFadeTimer < 3.0f)
+                {
+                    settings.musicFadeTimer += GetFrameTime();
+                    float fadeVolume = (settings.musicFadeTimer / 3.0f) * settings.musicVolume;
+                    SetMusicVolume(assets.lobbyMusic, fadeVolume);
+                }
+                else
+                {
+                    SetMusicVolume(assets.lobbyMusic, settings.musicVolume);
+                }
             }
             // Sur l'intro : arrêter toute musique
             else if (currentScreen == SCREEN_INTRO)
@@ -86,9 +121,21 @@ int main(void)
                 {
                     StopMusicStream(assets.lobbyMusic);
                     PlayMusicStream(assets.songMusic);
+                    settings.musicFadeTimer = 0.0f;
                 }
                 UpdateMusicStream(assets.songMusic);
-                SetMusicVolume(assets.songMusic, settings.musicVolume);
+                
+                // Fade in progressif sur 3 secondes
+                if (settings.musicFadeTimer < 3.0f)
+                {
+                    settings.musicFadeTimer += GetFrameTime();
+                    float fadeVolume = (settings.musicFadeTimer / 3.0f) * settings.musicVolume;
+                    SetMusicVolume(assets.songMusic, fadeVolume);
+                }
+                else
+                {
+                    SetMusicVolume(assets.songMusic, settings.musicVolume);
+                }
             }
             // Fallback pour les autres écrans
             else
@@ -96,12 +143,14 @@ int main(void)
                 if (IsMusicStreamPlaying(assets.lobbyMusic))
                 {
                     UpdateMusicStream(assets.lobbyMusic);
-                    SetMusicVolume(assets.lobbyMusic, settings.musicVolume);
+                    if (settings.musicFadeTimer >= 3.0f)
+                        SetMusicVolume(assets.lobbyMusic, settings.musicVolume);
                 }
                 if (IsMusicStreamPlaying(assets.songMusic))
                 {
                     UpdateMusicStream(assets.songMusic);
-                    SetMusicVolume(assets.songMusic, settings.musicVolume);
+                    if (settings.musicFadeTimer >= 3.0f)
+                        SetMusicVolume(assets.songMusic, settings.musicVolume);
                 }
             }
         }
@@ -218,7 +267,7 @@ int main(void)
                         ClearBackground((Color){20, 20, 30, 255});
                     }
                     
-                    DrawHomeScreen(&assets, &player, &currentScreen, &loadingProgress, transitionAlpha);
+                    DrawHomeScreen(&assets, &player, &currentScreen, &loadingProgress, transitionAlpha, &settings);
                     
                     // Overlay noir qui se dissipe pour un fade in plus doux
                     DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 
@@ -248,16 +297,16 @@ int main(void)
                         ClearBackground((Color){20, 20, 30, 255});
                     }
                     
-                    DrawShopScreen(&assets, &player, &currentScreen, coinOwned, coinPrices, &currentShopCoin);
+                    DrawShopScreen(&assets, &player, &currentScreen, coinOwned, coinPrices, &currentShopCoin, &settings);
                     break;
                 
                 case SCREEN_LOADING:
                     ClearBackground((Color){20, 20, 30, 255});
-                    DrawLoadingScreen(&assets, &player, &currentScreen, &loadingProgress);
+                    DrawLoadingScreen(&assets, &player, &currentScreen, &loadingProgress, &settings);
                     break;
                 
                 case SCREEN_GAME:
-                    DrawGameScreen(&assets, &player, &currentScreen, &game);
+                    DrawGameScreen(&assets, &player, &currentScreen, &game, &settings);
                     
                     // AI plays its turn
                     if (!game.gameOver && game.currentPlayer == -1) {
@@ -281,11 +330,11 @@ int main(void)
                     break;
                 
                 case SCREEN_VICTORY:
-                    DrawVictoryScreen(&assets, &player, &currentScreen, &loadingProgress);
+                    DrawVictoryScreen(&assets, &player, &currentScreen, &loadingProgress, &settings);
                     break;
                 
                 case SCREEN_GAMEOVER:
-                    DrawGameOverScreen(&assets, &player, &currentScreen, &loadingProgress);
+                    DrawGameOverScreen(&assets, &player, &currentScreen, &loadingProgress, &settings);
                     break;
             }
             
@@ -516,6 +565,13 @@ int main(void)
             {
                 DrawDoomText(assets.doomFont, assets.fontLoaded, TextFormat("FPS: %d", GetFPS()),
                             10, 10, 24, GREEN);
+            }
+            
+            // Overlay de transition entre les pages
+            if (settings.pageTransitionAlpha > 0.0f)
+            {
+                DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 
+                    (Color){0, 0, 0, (unsigned char)(255 * settings.pageTransitionAlpha)});
             }
 
         EndDrawing();
