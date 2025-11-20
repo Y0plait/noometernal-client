@@ -5,6 +5,29 @@
 #include <stdlib.h>
 #include <math.h>
 
+// Fonction utilitaire pour créer une zone cliquable centrée réduite
+// ratio: 0.0 à 1.0, où 0.5 = 50% de la taille originale
+Rectangle GetCenteredHitbox(Rectangle btn, float ratio)
+{
+    float newWidth = btn.width * ratio;
+    float newHeight = btn.height * ratio;
+    float offsetX = (btn.width - newWidth) / 2.0f;
+    float offsetY = (btn.height - newHeight) / 2.0f;
+    
+    return (Rectangle){
+        btn.x + offsetX,
+        btn.y + offsetY,
+        newWidth,
+        newHeight
+    };
+}
+
+// Pas de réduction - utilise le bouton entier
+Rectangle GetFullHitbox(Rectangle btn)
+{
+    return btn;
+}
+
 void DrawDoomText(Font font, bool fontLoaded, const char *text, int x, int y, int fontSize, Color color)
 {
     if (fontLoaded)
@@ -310,10 +333,14 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         btnWidth,
         btnHeight};
 
+    // Hitboxes centrées réduites (40% de la taille)
+    Rectangle shopHitbox = GetCenteredHitbox(shopBtn, 0.4f);
+    Rectangle playHitbox = GetCenteredHitbox(playBtn, 0.4f);
+
     // DRAW SHOP
     if (assets->btnShop.id)
     {
-        Color shopTint = CheckCollisionPointRec(mp, shopBtn) ? 
+        Color shopTint = CheckCollisionPointRec(mp, shopHitbox) ? 
             (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} : 
             (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)};
         DrawTexturePro(
@@ -336,7 +363,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // DRAW PLAY
     if (assets->btnPlay.id)
     {
-        Color playTint = CheckCollisionPointRec(mp, playBtn) ? 
+        Color playTint = CheckCollisionPointRec(mp, playHitbox) ? 
             (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} : 
             (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)};
         DrawTexturePro(
@@ -356,15 +383,15 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                      60, (Color){255, 165, 0, (unsigned char)(255 * transitionAlpha)});
     }
 
-    // INTERACTIONS
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playBtn))
+    // INTERACTIONS avec hitboxes réduites
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playHitbox))
     {
         settings->targetScreen = SCREEN_LOADING;
         settings->isTransitioning = true;
         *loadingProgress = 0.0f;
     }
 
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopBtn))
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopHitbox))
     {
         settings->targetScreen = SCREEN_SHOP;
         settings->isTransitioning = true;
@@ -383,14 +410,15 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // BACK BUTTON en haut à gauche
     Vector2 mp = GetMousePosition();
     Rectangle backB = {30, 30, 280, 300};
-    Color backTint = CheckCollisionPointRec(mp, backB) ? (Color){255, 200, 100, 255} : WHITE;
+    Rectangle backHitbox = GetCenteredHitbox(backB, 0.4f);
+    Color backTint = CheckCollisionPointRec(mp, backHitbox) ? (Color){255, 200, 100, 255} : WHITE;
     DrawTexturePro(
         assets->btnBack,
         (Rectangle){0, 0, assets->btnBack.width, assets->btnBack.height},
         backB, (Vector2){0, 0}, 0, backTint);
 
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-        CheckCollisionPointRec(mp, backB))
+        CheckCollisionPointRec(mp, backHitbox))
     {
         settings->targetScreen = SCREEN_HOME;
         settings->isTransitioning = true;
@@ -518,7 +546,8 @@ if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, rightA
         {
             // Bouton EQUIP
             Rectangle equipBtn = {centerX - btnWidth / 2, btnY, btnWidth, btnHeight};
-            Color equipTint = CheckCollisionPointRec(mp, equipBtn) ? (Color){255, 200, 100, 255} : WHITE;
+            Rectangle equipHitbox = GetCenteredHitbox(equipBtn, 0.4f);
+            Color equipTint = CheckCollisionPointRec(mp, equipHitbox) ? (Color){255, 200, 100, 255} : WHITE;
             
             if (assets->btnSkin.id > 0)
             {
@@ -539,7 +568,7 @@ if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, rightA
                              48, WHITE);
             }
             
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, equipBtn))
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, equipHitbox))
             {
                 player->selectedCoin = *currentCoin;
             }
@@ -555,12 +584,13 @@ if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, rightA
         
         // Bouton BUY
         Rectangle buyBtn = {centerX - btnWidth / 2, btnY, btnWidth, btnHeight};
+        Rectangle buyHitbox = GetCenteredHitbox(buyBtn, 0.4f);
         bool canAfford = player->souls >= coinPrices[*currentCoin];
         Color buyTint = (Color){120, 120, 120, 255};
         
         if (canAfford)
         {
-            buyTint = CheckCollisionPointRec(mp, buyBtn) ? (Color){255, 200, 100, 255} : WHITE;
+            buyTint = CheckCollisionPointRec(mp, buyHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         }
         
         if (assets->btnBuy.id > 0)
@@ -582,7 +612,7 @@ if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, rightA
                          48, canAfford ? WHITE : (Color){100, 100, 100, 255});
         }
         
-        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, buyBtn) && canAfford)
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, buyHitbox) && canAfford)
         {
             player->souls -= coinPrices[*currentCoin];
             coinOwned[*currentCoin] = true;
@@ -680,10 +710,11 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     // --- CANCEL BUTTON ---
     Vector2 mousePos = GetMousePosition();
     Rectangle cancelBtnRect = (Rectangle){40, 800 - 245 - 40, 350, 245};
+    Rectangle cancelHitbox = GetCenteredHitbox(cancelBtnRect, 0.4f);
 
     if (assets->btnCancel.id > 0)
     {
-        Color cancelTint = CheckCollisionPointRec(mousePos, cancelBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
+        Color cancelTint = CheckCollisionPointRec(mousePos, cancelHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnCancel,
             (Rectangle){0, 0, assets->btnCancel.width, assets->btnCancel.height},
@@ -694,7 +725,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         );
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, cancelBtnRect))
+            CheckCollisionPointRec(mousePos, cancelHitbox))
         {
             settings->targetScreen = SCREEN_HOME;
             settings->isTransitioning = true;
@@ -927,10 +958,11 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int padding = 40;
 
     Rectangle restartBtnRect = {1600 / 2 - btnWidth / 2, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle restartHitbox = GetCenteredHitbox(restartBtnRect, 0.4f);
 
     if (assets->btnRestart.id > 0)
     {
-        Color restartTint = CheckCollisionPointRec(mousePos, restartBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
+        Color restartTint = CheckCollisionPointRec(mousePos, restartHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnRestart,
             (Rectangle){0, 0, assets->btnRestart.width, assets->btnRestart.height},
@@ -940,17 +972,18 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             restartTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, restartBtnRect))
+            CheckCollisionPointRec(mousePos, restartHitbox))
         {
             ResetGame(game);
         }
     }
 
     Rectangle menuBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle menuHitbox = GetCenteredHitbox(menuBtnRect, 0.4f);
 
     if (assets->btnMenu.id > 0)
     {
-        Color menuTint = CheckCollisionPointRec(mousePos, menuBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
+        Color menuTint = CheckCollisionPointRec(mousePos, menuHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnMenu,
             (Rectangle){0, 0, assets->btnMenu.width, assets->btnMenu.height},
@@ -960,7 +993,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             menuTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, menuBtnRect))
+            CheckCollisionPointRec(mousePos, menuHitbox))
         {
             *currentScreen = SCREEN_HOME;
         }
@@ -1035,10 +1068,11 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     int padding = 40;
 
     Rectangle continueBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle continueHitbox = GetCenteredHitbox(continueBtnRect, 0.4f);
 
     if (assets->btnContinue.id > 0)
     {
-        Color continueTint = CheckCollisionPointRec(mousePos, continueBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
+        Color continueTint = CheckCollisionPointRec(mousePos, continueHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnContinue,
             (Rectangle){0, 0, assets->btnContinue.width, assets->btnContinue.height},
@@ -1048,7 +1082,7 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
             continueTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, continueBtnRect))
+            CheckCollisionPointRec(mousePos, continueHitbox))
         {
             settings->targetScreen = SCREEN_HOME;
             settings->isTransitioning = true;
@@ -1056,10 +1090,11 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     }
 
     Rectangle retryBtnRect = {padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle retryHitbox = GetCenteredHitbox(retryBtnRect, 0.4f);
 
     if (assets->btnRetry.id > 0)
     {
-        Color retryTint = CheckCollisionPointRec(mousePos, retryBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
+        Color retryTint = CheckCollisionPointRec(mousePos, retryHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnRetry,
             (Rectangle){0, 0, assets->btnRetry.width, assets->btnRetry.height},
@@ -1069,7 +1104,7 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
             retryTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, retryBtnRect))
+            CheckCollisionPointRec(mousePos, retryHitbox))
         {
             settings->targetScreen = SCREEN_LOADING;
             settings->isTransitioning = true;
@@ -1146,10 +1181,11 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
     int padding = 40;
 
     Rectangle retryBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle retryHitbox2 = GetCenteredHitbox(retryBtnRect, 0.4f);
 
     if (assets->btnRetry.id > 0)
     {
-        Color retryTint = CheckCollisionPointRec(mousePos, retryBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
+        Color retryTint = CheckCollisionPointRec(mousePos, retryHitbox2) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnRetry,
             (Rectangle){0, 0, assets->btnRetry.width, assets->btnRetry.height},
@@ -1159,7 +1195,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
             retryTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, retryBtnRect))
+            CheckCollisionPointRec(mousePos, retryHitbox2))
         {
             settings->targetScreen = SCREEN_LOADING;
             settings->isTransitioning = true;
@@ -1168,10 +1204,11 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
     }
 
     Rectangle menuBtnRect = {padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle menuHitbox2 = GetCenteredHitbox(menuBtnRect, 0.4f);
 
     if (assets->btnMenu.id > 0)
     {
-        Color menuTint = CheckCollisionPointRec(mousePos, menuBtnRect) ? (Color){255, 200, 100, 255} : WHITE;
+        Color menuTint = CheckCollisionPointRec(mousePos, menuHitbox2) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnMenu,
             (Rectangle){0, 0, assets->btnMenu.width, assets->btnMenu.height},
@@ -1181,7 +1218,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
             menuTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, menuBtnRect))
+            CheckCollisionPointRec(mousePos, menuHitbox2))
         {
             settings->targetScreen = SCREEN_HOME;
             settings->isTransitioning = true;
