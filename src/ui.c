@@ -382,7 +382,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     // BACK BUTTON en haut à gauche
     Vector2 mp = GetMousePosition();
-    Rectangle backB = {30, 30, 300, 280};
+    Rectangle backB = {30, 30, 280, 300};
     Color backTint = CheckCollisionPointRec(mp, backB) ? (Color){255, 200, 100, 255} : WHITE;
     DrawTexturePro(
         assets->btnBack,
