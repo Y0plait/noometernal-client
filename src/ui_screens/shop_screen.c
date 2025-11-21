@@ -13,7 +13,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     // BACK BUTTON en haut à gauche
     Vector2 mp = GetMousePosition();
-    Rectangle backB = {30, 30, 280, 300};
+    Rectangle backB = {30, 30, 300, 280};
     Rectangle backHitbox = GetCenteredHitbox(backB, 0.4f);
     Color backTint = CheckCollisionPointRec(mp, backHitbox) ? (Color){255, 200, 100, 255} : WHITE;
     DrawTexturePro(
@@ -29,27 +29,106 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
 
     DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 TextFormat("SOULS: %d", player->souls), 1600 - 260, 50, 36, GOLD);
+                 TextFormat("SOULS: %d", player->souls), 1600 - 350, 40, 52, GOLD);
     
     int centerX = 1600 / 2;
-    int centerY = 400;
+    int centerY = 450;
     
-    // Indicateurs de position (points rouges)
-    int dotSpacing = 30;
-    int dotY = 150;
-    int dotsStartX = centerX - (6 * dotSpacing) / 2;
+    // === GALERIE DE MINIATURES CLIQUABLES ===
+    int thumbnailSize = 120;
+    int thumbnailSpacing = 20;
+    int galleryY = 80;
+    int totalGalleryWidth = 6 * thumbnailSize + 5 * thumbnailSpacing;
+    int galleryStartX = (1600 - totalGalleryWidth) / 2;
+    
     for (int i = 0; i < 6; i++)
     {
-        Color dotColor = (i == *currentCoin) ? (Color){255, 50, 0, 255} : (Color){100, 30, 20, 255};
-        int dotSize = (i == *currentCoin) ? 12 : 8;
-        DrawCircle(dotsStartX + i * dotSpacing, dotY, dotSize, dotColor);
+        int thumbX = galleryStartX + i * (thumbnailSize + thumbnailSpacing);
+        Rectangle thumbRect = {thumbX, galleryY, thumbnailSize, thumbnailSize};
+        Rectangle thumbHitbox = GetCenteredHitbox(thumbRect, 0.85f);
+        
+        bool isSelected = (i == *currentCoin);
+        bool isHovered = CheckCollisionPointRec(mp, thumbHitbox);
+        bool isOwned = coinOwned[i];
+        
+        // Cadre de la miniature avec effet de sélection
+        Color borderColor;
+        int borderThickness;
+        if (isSelected)
+        {
+            borderColor = (Color){255, 69, 0, 255}; // Orange DOOM
+            borderThickness = 5;
+            // Effet de glow pour la sélection
+            DrawRectangle(thumbX - 3, galleryY - 3, thumbnailSize + 6, thumbnailSize + 6, 
+                         (Color){255, 100, 0, 100});
+        }
+        else if (isHovered)
+        {
+            borderColor = (Color){255, 150, 50, 255};
+            borderThickness = 4;
+        }
+        else
+        {
+            borderColor = isOwned ? (Color){180, 140, 0, 200} : (Color){100, 80, 60, 200};
+            borderThickness = 3;
+        }
+        
+        // Background de la miniature
+        DrawRectangle(thumbX, galleryY, thumbnailSize, thumbnailSize, (Color){20, 15, 10, 230});
+        DrawRectangleGradientV(thumbX, galleryY, thumbnailSize, thumbnailSize,
+                              (Color){30, 20, 10, 200}, (Color){15, 10, 5, 230});
+        
+        // Afficher la pièce en miniature
+        if (assets->coinTextures[i].id > 0)
+        {
+            Color coinTint = isOwned ? WHITE : (Color){80, 80, 80, 200};
+            int coinPadding = 10;
+            DrawTexturePro(
+                assets->coinTextures[i],
+                (Rectangle){0, 0, assets->coinTextures[i].width, assets->coinTextures[i].height},
+                (Rectangle){thumbX + coinPadding, galleryY + coinPadding, 
+                           thumbnailSize - 2*coinPadding, thumbnailSize - 2*coinPadding},
+                (Vector2){0, 0},
+                0,
+                coinTint);
+        }
+        
+        // Indicateur "LOCKED" pour les pièces non possédées
+        if (!isOwned)
+        {
+            DrawRectangle(thumbX, galleryY, thumbnailSize, thumbnailSize, (Color){0, 0, 0, 180});
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                        "LOCKED",
+                        thumbX + 5 + (i * 2), galleryY + thumbnailSize/2 - 15,
+                        28, (Color){200, 50, 50, 255});
+        }
+        
+        // Indicateur "EQUIPPED" pour la pièce équipée
+        if (player->selectedCoin == i)
+        {
+            DrawRectangle(thumbX, galleryY + thumbnailSize - 25, thumbnailSize, 25, 
+                         (Color){0, 150, 0, 200});
+            DrawDoomText(assets->doomFont, assets->fontLoaded,
+                        "EQUIPPED",
+                        thumbX + 10, galleryY + thumbnailSize - 22,
+                        14, WHITE);
+        }
+        
+        // Bordure
+        DrawRectangleLinesEx(thumbRect, borderThickness, borderColor);
+        
+        // Interaction : clic pour sélectionner
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, thumbHitbox))
+        {
+            *currentCoin = i;
+        }
     }
     
     // Grande pièce au centre (500x500)
     int coinSize = 500;
     Rectangle coinRect = {
         centerX - coinSize / 2,
-        centerY - coinSize / 2 - 50,
+        centerY - coinSize / 2,
         coinSize,
         coinSize
     };
@@ -69,82 +148,17 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int btnWidth = 400;
     int btnHeight = 300;
     int btnY = 800 - btnHeight;
-    
-    // Flèches de navigation gauche/droite en bas à côté du bouton principal
-// === FLÈCHES DE NAVIGATION AUTOUR DE LA PIÈCE ==================
-int arrowSize   = 60;
-int arrowMargin = 40;
-
-// Centre de la pièce
-float coinCenterX = coinRect.x + coinRect.width  / 2.0f;
-float coinCenterY = coinRect.y + coinRect.height / 2.0f;
-
-// ---- FLÈCHE GAUCHE (coin précédent) ----
-Rectangle leftArrow = {
-    coinRect.x - arrowMargin - arrowSize,      // à gauche de la pièce
-    coinCenterY - arrowSize / 2.0f,
-    arrowSize,
-    arrowSize
-};
-
-Color leftColor = CheckCollisionPointRec(mp, leftArrow)
-                    ? (Color){255, 80, 40, 255}
-                    : (Color){200, 50, 30, 255};
-
-// Triangle pointant vers la gauche
-DrawTriangle(
-    (Vector2){leftArrow.x + leftArrow.width, leftArrow.y},                     // haut droite
-    (Vector2){leftArrow.x + leftArrow.width, leftArrow.y + leftArrow.height},  // bas droite
-    (Vector2){leftArrow.x, leftArrow.y + leftArrow.height/2.0f},               // milieu gauche
-    leftColor
-);
-
-if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, leftArrow))
-{
-    if (*currentCoin > 0)
-        (*currentCoin)--;
-    else
-        *currentCoin = 5;   // boucle sur le dernier
-}
-
-// ---- FLÈCHE DROITE (coin suivant) ----
-Rectangle rightArrow = {
-    coinRect.x + coinRect.width + arrowMargin,  // à droite de la pièce
-    coinCenterY - arrowSize / 2.0f,
-    arrowSize,
-    arrowSize
-};
-
-Color rightColor = CheckCollisionPointRec(mp, rightArrow)
-                    ? (Color){255, 80, 40, 255}
-                    : (Color){200, 50, 30, 255};
-
-// Triangle pointant vers la droite
-DrawTriangle(
-    (Vector2){rightArrow.x, rightArrow.y},                          // haut gauche
-    (Vector2){rightArrow.x, rightArrow.y + rightArrow.height},      // bas gauche
-    (Vector2){rightArrow.x + rightArrow.width, rightArrow.y + rightArrow.height/2.0f},
-    rightColor
-);
-
-if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, rightArrow))
-{
-    if (*currentCoin < 5)
-        (*currentCoin)++;
-    else
-        *currentCoin = 0;   // boucle sur le premier
-}
 
     
     if (coinOwned[*currentCoin])
     {
         if (player->selectedCoin == *currentCoin)
         {
-            // Bouton EQUIPPED
+            // Bouton EQUIPPED - plus gros et plus bas
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          "EQUIPPED",
-                         centerX - 120, btnY + 70,
-                         48, GREEN);
+                         centerX -60 , btnY + 150,
+                         64, GREEN);
         }
         else
         {
