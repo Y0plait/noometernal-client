@@ -99,8 +99,8 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             DrawRectangle(thumbX, galleryY, thumbnailSize, thumbnailSize, (Color){0, 0, 0, 180});
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                         "LOCKED",
-                        thumbX + 5 + (i * 2), galleryY + thumbnailSize/2 - 15,
-                        28, (Color){200, 50, 50, 255});
+                        thumbX + 17 + (i * 2), galleryY + thumbnailSize/2 - 15,
+                        30, (Color){200, 50, 50, 255});
         }
         
         // Indicateur "EQUIPPED" pour la pièce équipée
@@ -110,8 +110,8 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                          (Color){0, 150, 0, 200});
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                         "EQUIPPED",
-                        thumbX + 10, galleryY + thumbnailSize - 22,
-                        14, WHITE);
+                        thumbX + 15, galleryY + thumbnailSize - 22,
+                        25, WHITE);
         }
         
         // Bordure
@@ -157,7 +157,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             // Bouton EQUIPPED - plus gros et plus bas
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          "EQUIPPED",
-                         centerX -60 , btnY + 150,
+                         centerX - 70 , btnY + 150,
                          64, GREEN);
         }
         else
@@ -197,8 +197,8 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         // Afficher le prix au-dessus du bouton BUY
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      TextFormat("%d SOULS", coinPrices[*currentCoin]),
-                     centerX - 100, btnY + 20 ,
-                     38, GOLD);
+                     centerX - 70, btnY - 250 ,
+                     52, GOLD);
         
         // Bouton BUY
         Rectangle buyBtn = {centerX - btnWidth / 2, btnY, btnWidth, btnHeight};
