@@ -11,18 +11,7 @@ build-job:
   image: xarnia/alpine-doxygen
   before_script:
     - apk update
-    - apk add \
-        build-base \
-        git \
-        cmake \
-        mesa-dev \
-        libx11-dev \
-        libxrandr-dev \
-        libxinerama-dev \
-        libxcursor-dev \
-        libxi-dev \
-        wayland-dev \
-        xorgproto
+    - apk add build-base git cmake mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev wayland-dev xorgproto
   script:
     - make
   artifacts:
