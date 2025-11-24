@@ -25,6 +25,7 @@ docs-job:
   before_script:
     - apk update
     - apk add doxygen graphviz
+    - if [ ! -f Doxyfile ]; then doxygen -g Doxyfile; fi
   script:
     - make doc
   artifacts:
