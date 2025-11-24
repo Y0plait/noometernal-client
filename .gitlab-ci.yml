@@ -26,6 +26,9 @@ docs-job:
     - apk update
     - apk add doxygen graphviz
     - if [ ! -f Doxyfile ]; then doxygen -g Doxyfile; fi
+    - sed -i 's|^OUTPUT_DIRECTORY.*|OUTPUT_DIRECTORY = docs|' Doxyfile
+    - sed -i 's|^GENERATE_HTML .*|GENERATE_HTML = YES|' Doxyfile
+    - sed -i 's|^HTML_OUTPUT .*|HTML_OUTPUT = html|' Doxyfile
   script:
     - make doc
   artifacts:
