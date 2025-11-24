@@ -132,3 +132,9 @@ run: $(TARGET)
 	./$(TARGET)
 
 .PHONY: all build-all build-lib clean clean-lib clean-all run
+
+doc:
+	doxygen Doxyfile
+	@echo "Documentation generated in docs/html/index.html"
+
+.PHONY: build build-dir clean doc test
