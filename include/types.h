@@ -49,6 +49,35 @@ typedef struct {
 } GameSettings;
 
 // ===== ASSETS =====
+/**
+ * @brief Aggregates all globally shared game assets, such as textures, fonts, music, and loading state flags.
+ * @struct Assets
+ * @var Assets::background Texture used for the main application backdrop.
+ * @var Assets::gameBackground Texture covering the gameplay scene.
+ * @var Assets::btnShop Texture for the shop button.
+ * @var Assets::btnPlay Texture for the play button.
+ * @var Assets::btnBack Texture for the back navigation button.
+ * @var Assets::btnBuy Texture for purchase confirmations.
+ * @var Assets::btnSkin Texture for skin selection controls.
+ * @var Assets::btnCancel Texture for cancel actions.
+ * @var Assets::btnContinue Texture for continuing progress.
+ * @var Assets::btnRetry Texture for replaying a level.
+ * @var Assets::btnMenu Texture for menu access.
+ * @var Assets::btnRestart Texture for restarting sessions.
+ * @var Assets::btnSettings Texture for configuration toggles.
+ * @var Assets::slotTexture Texture applied to inventory or selection slots.
+ * @var Assets::coinTextures Array of coin textures, typically representing different denominations.
+ * @var Assets::introVideo Media stream for the initial animated introduction.
+ * @var Assets::doomFont Font used for primary UI styling.
+ * @var Assets::eternalFont Secondary font for themed text.
+ * @var Assets::lobbyMusic Looping music for the lobby area.
+ * @var Assets::songMusic Background track used during gameplay.
+ * @var Assets::backgroundLoaded Flag indicating whether background assets are ready.
+ * @var Assets::fontLoaded Flag indicating whether the primary font has been loaded.
+ * @var Assets::eternalFontLoaded Flag for the themed font readiness.
+ * @var Assets::musicLoaded Flag confirming that music assets are available.
+ * @var Assets::introLoaded Flag that tracks whether the intro video has been loaded.
+ */
 typedef struct {
     Texture2D background;
     Texture2D gameBackground;

@@ -1,3 +1,20 @@
+/**
+ * @brief Draws the shop screen overlay and handles all interactions.
+ *
+ * This function renders the semi-transparent background, navigation controls,
+ * and UI elements for selecting, purchasing, and equipping coin skins.
+ * It updates visual states (hovering, selection, ownership) for each coin,
+ * displays the central preview, and handles mouse input for navigation,
+ * selection, purchasing, and equipping logic.
+ *
+ * @param assets Pointer to the loaded asset pack containing textures and fonts.
+ * @param player Pointer to the current player's data (souls count, selected coin).
+ * @param currentScreen Pointer to the current game screen (used for transitions).
+ * @param coinOwned Boolean array indicating ownership state for each coin skin.
+ * @param coinPrices Integer array specifying the price for each coin skin.
+ * @param currentCoin Pointer to the index of the currently highlighted coin in the gallery.
+ * @param settings Pointer to game settings, used to trigger screen transitions.
+ */
 #include "ui/shop_screen.h"
 #include "ui/ui_utils.h"
 #include <raylib.h>

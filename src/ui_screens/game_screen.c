@@ -1,3 +1,16 @@
+/**
+ * @brief Draws the entire game screen, including background, board slots, pieces, status messages, and control buttons.
+ *
+ * This function renders the game UI based on the current game state and assets. It handles background drawing with
+ * scaling, the stylized title, slot rendering (with hover and selection feedback), coin drawing, game status cards, and
+ * interactive buttons for restarting or returning to the menu.
+ *
+ * @param assets Pointer to the loaded assets (textures, fonts, etc.) required for rendering.
+ * @param player Pointer to the current player data, used for coin selection state.
+ * @param currentScreen Pointer to the currently active screen, modified when switching back to the home screen.
+ * @param game Pointer to the current game state, containing board data, selected slots, and game status.
+ * @param settings Pointer to the game settings (unused in the current implementation but kept for future extensions).
+ */
 #include "ui/game_screen.h"
 #include "ui/ui_utils.h"
 #include "game_logic.h"

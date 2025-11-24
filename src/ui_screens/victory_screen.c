@@ -1,3 +1,16 @@
+/**
+ * @brief Renders the victory screen UI with background, graphics, and interactive buttons.
+ *
+ * This function handles drawing the victory screen including the scaled background, overlay,
+ * victory title text, selected coin display, rewards text, and continue/retry buttons.
+ * Button states change when hovered and actions trigger screen transitions and loading resets.
+ *
+ * @param assets Pointer to the Assets structure containing textures and fonts used for rendering.
+ * @param player Pointer to the PlayerData structure holding the currently selected coin information.
+ * @param currentScreen Pointer to the current GameScreen, used for context if needed (unused here).
+ * @param loadingProgress Pointer to the loading progress float that is reset when retrying.
+ * @param settings Pointer to the GameSettings structure updated to initiate screen transitions.
+ */
 #include "ui/victory_screen.h"
 #include "ui/ui_utils.h"
 #include <raylib.h>

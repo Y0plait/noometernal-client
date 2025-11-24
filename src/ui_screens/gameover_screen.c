@@ -1,3 +1,18 @@
+/**
+ * @brief Renders the Game Over screen, including the background, selected coin display, statistics, and interactive buttons.
+ *
+ * This function draws a tinted background—either the scaled game background or a placeholder color—and overlays the
+ * prominent "GAME OVER" title. It displays the currently selected coin at the center, followed by static placeholders
+ * for survival time and final score. Two large buttons ("Retry" and "Menu") with hover highlighting and click handling
+ * are rendered at the bottom corners. Button interactions update the provided @p settings to trigger screen transitions
+ * and reset the loading progress when retrying.
+ *
+ * @param assets Pointer to the loaded asset set containing textures and fonts used for rendering.
+ * @param player Pointer to the player data structure, used here to determine which coin texture to display.
+ * @param currentScreen Unused in the current implementation but maintained for interface consistency with other screens.
+ * @param loadingProgress Pointer to the loading progress meter, reset when the retry button is clicked.
+ * @param settings Pointer to the shared game settings used to initiate screen transitions.
+ */
 #include "ui/gameover_screen.h"
 #include "ui/ui_utils.h"
 #include <raylib.h>

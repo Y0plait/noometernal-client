@@ -10,6 +10,14 @@ void InitGameBoard(GameState* game);
 void ResetGame(GameState* game);
 
 // Vérifier si un mouvement est valide
+/**
+ * @brief Determines whether a move from one slot to another is valid.
+ *
+ * @param game Pointer to the current game state.
+ * @param fromSlot Index of the slot from which the move originates.
+ * @param toSlot Index of the slot to which the move is targeted.
+ * @return true if the move is valid according to the game rules; otherwise, false.
+ */
 bool IsValidMove(GameState* game, int fromSlot, int toSlot);
 
 // Effectuer un mouvement

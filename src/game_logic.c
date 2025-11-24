@@ -1,3 +1,43 @@
+/**
+ * @file game_logic.c
+ * @brief Provides the core game logic for initializing the board, validating moves, executing turns, and determining game-over conditions for the NooMeternal client.
+ */
+
+/**
+ * @brief Initializes the game board with a fixed number of coins placed randomly and sets initial player state.
+ * @param game Pointer to the current GameState instance to initialize.
+ */
+
+/**
+ * @brief Resets the game to its initial state by reinitializing the board and player state.
+ * @param game Pointer to the GameState instance to reset.
+ */
+
+/**
+ * @brief Determines whether moving a coin from one slot to another is valid according to the game rules.
+ * @param game Pointer to the current GameState instance.
+ * @param fromSlot Index of the source slot containing the coin to move.
+ * @param toSlot Index of the destination slot to move the coin into.
+ * @return true if the move is valid, false otherwise.
+ */
+
+/**
+ * @brief Attempts to perform a validated move, updating the board and switching the active player.
+ * @param game Pointer to the current GameState instance.
+ * @param fromSlot Source slot index from which to move the coin.
+ * @param toSlot Destination slot index for the coin move.
+ * @return true if the move was executed, false if it was invalid.
+ */
+
+/**
+ * @brief Checks whether the current player has any valid moves remaining, updating the game-over state and winner accordingly.
+ * @param game Pointer to the current GameState instance.
+ */
+
+/**
+ * @brief Executes a simple AI turn by selecting and performing a random valid move from the current state.
+ * @param game Pointer to the current GameState instance.
+ */
 #include "game_logic.h"
 #include <stdlib.h>
 #include <time.h>

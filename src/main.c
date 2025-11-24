@@ -1,3 +1,14 @@
+/**
+ * @brief Entry point for the NoomEternal client.
+ *
+ * Initializes the window, audio, configuration, assets, and game state.
+ * Handles the main loop, including screen transitions, audio playback,
+ * UI rendering, settings updates, and game logic updates, while respecting
+ * the user's configuration preferences. On exit, saves configuration,
+ * unloads assets, shuts down audio (if available), and closes the window.
+ *
+ * @return Exit status code (0 if successful).
+ */
 #include "raylib.h"
 #include "types.h"
 #include "ui.h"

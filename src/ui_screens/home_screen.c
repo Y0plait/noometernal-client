@@ -1,3 +1,13 @@
+/**
+ * @brief Draws the home screen UI elements including player stats, selected coin, and interaction buttons.
+ *
+ * @param assets Pointer to the loaded assets required for drawing fonts, textures, and buttons.
+ * @param player Pointer to the player data containing stats, selected coin index, and display information.
+ * @param currentScreen Pointer to the current game screen (unused but kept for potential future use).
+ * @param loadingProgress Pointer to the loading progress float, reset when transitioning to another screen.
+ * @param transitionAlpha Float interpolation value controlling fade transitions.
+ * @param settings Pointer to game settings struct used to initiate screen transitions.
+ */
 #include "ui/home_screen.h"
 #include "ui/ui_utils.h"
 #include <raylib.h>

@@ -5,6 +5,11 @@
 
 // Asset management
 void LoadAssets(Assets* assets);
+/**
+ * @brief Releases all resources held by the given assets container.
+ *
+ * @param assets Pointer to the assets structure whose resources are to be unloaded.
+ */
 void UnloadAssets(Assets* assets);
 
 // Include all screen headers

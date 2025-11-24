@@ -1,3 +1,16 @@
+/**
+ * @brief Renders the loading screen with a rotating coin, progress tracking, particle decorations, and a cancel button.
+ *
+ * This function displays an overlay covering the entire viewport, draws the selected coin texture centered on the screen with a smooth rotation,
+ * increments and clamps the loading progress, renders decorative particle circles beneath the coin, and updates transition targets when loading completes.
+ * It also draws a cancel button that transitions back to the home screen when clicked.
+ *
+ * @param assets Pointer to the loaded asset bundle containing textures, fonts, and button graphics.
+ * @param player Pointer to the player data, including the selected coin index for display.
+ * @param currentScreen Pointer to the current GameScreen (unused in this implementation but kept for API consistency).
+ * @param loadingProgress Pointer to the current loading progress ratio [0.0, 1.0]; this function increments it over time.
+ * @param settings Pointer to the runtime settings structure used to trigger screen transitions.
+ */
 #include "ui/loading_screen.h"
 #include "ui/ui_utils.h"
 #include <raylib.h>

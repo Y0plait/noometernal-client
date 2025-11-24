@@ -1,3 +1,38 @@
+/**
+ * @brief Initialize the client configuration with default values.
+ *
+ * This function sets reasonable defaults for the audio, player, network, and game
+ * settings stored within the provided ClientConfig structure. It is typically
+ * called when no configuration file could be loaded or when resetting settings
+ * to a known state.
+ *
+ * @param config Pointer to the ClientConfig structure to initialize.
+ */
+
+/**
+ * @brief Load the client configuration from an INI file.
+ *
+ * The function attempts to read the configuration from the specified file. If the
+ * file does not exist or cannot be opened, it falls back to loading default values
+ * via InitDefaultConfig and returns false. Otherwise, it parses sections and keys
+ * to populate the ClientConfig structure and returns true on success.
+ *
+ * @param config Pointer to the ClientConfig structure to populate.
+ * @param filename Path to the INI file to load.
+ * @return true if the configuration was successfully loaded, false if defaults were used.
+ */
+
+/**
+ * @brief Save the client configuration to an INI file.
+ *
+ * This function writes the current configuration held within the ClientConfig structure
+ * to the provided filename using an INI-style format grouped by logical sections. It
+ * reports success via the return value and logs an error message if the file could not be opened.
+ *
+ * @param config Pointer to the ClientConfig structure to persist.
+ * @param filename Path to the INI file to write.
+ * @return true if the configuration was successfully saved, false otherwise.
+ */
 #include "config.h"
 #include <stdio.h>
 #include <stdlib.h>
