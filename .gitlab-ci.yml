@@ -1,23 +1,31 @@
----
-
 stages:
   - build
   - docs
   - deploy
 
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+
 build-job:
   stage: build
   image: xarnia/alpine-doxygen
+  before_script:
+    - apk update
+    - apk add build-base git cmake mesa-dev libx11-dev libxcursor-dev \
+        libxinerama-dev libxrandr-dev libxi-dev wayland-dev xorgproto
   script:
     - make
   artifacts:
     paths:
       - output/
     expire_in: 1 week
-  
+
 docs-job:
   stage: docs
   image: xarnia/alpine-doxygen
+  before_script:
+    - apk update
+    - apk add doxygen graphviz
   script:
     - make documentation
   artifacts:
@@ -35,7 +43,3 @@ pages:
       - public
   only:
     - main
-variables:
-  GIT_SUBMODULE_STRATEGY: recursive
-
-
