@@ -26,7 +26,7 @@ docs-job:
     - apk update
     - apk add doxygen graphviz
   script:
-    - make documentation
+    - make doc
   artifacts:
     paths:
       - docs/html
