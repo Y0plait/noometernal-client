@@ -10,3 +10,9 @@
 [submodule "lib/raylib-media"]
 	path = lib/raylib-media
 	url = https://github.com/cloudofoz/raylib-media.git
+[submodule "emap"]
+	path = emap
+	url = https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/emap.git
+[submodule "lib/emap-lib"]
+	path = lib/emap-lib
+	url = https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/emap.git
