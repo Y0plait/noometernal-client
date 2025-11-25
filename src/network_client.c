@@ -18,8 +18,8 @@
  *    of an acknowledgement.
  *  - NetworkClient_ProcessMessages: Non-blockingly processes incoming EMAP
  *    packets during gameplay, updating state and responding with ACKs.
- *  - NetworkClient_Disconnect: Gracefully tears down the connection, optionally
- *    sending final player info.
+ *  - NetworkClient_Disconnect: Gracefully tears down the connection and resets
+ *    the runtime state.
  *  - NetworkClient_IsOurTurn / NetworkClient_GetState / NetworkClient_GetError:
  *    Utility getters for turn status, client state, and last error string.
  *
@@ -143,11 +143,13 @@ static int set_nonblocking(int fd) {
 }
 
 // Helper to receive with timeout (non-blocking)
-static int recv_message_nonblocking(int sock, EMAP_Message *msg_out) {
+static int recv_message_nonblocking(int sock, EMAP_Message *msg_out,
+                                    uint8_t *raw_payload, uint16_t *raw_len,
+                                    size_t raw_capacity) {
     uint8_t msg_type;
     void *payload = NULL;
     uint16_t payload_len = 0;
-    
+
     int result = emap_recv_packet(sock, &msg_type, &payload, &payload_len);
     if (result < 0) {
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
@@ -155,10 +157,29 @@ static int recv_message_nonblocking(int sock, EMAP_Message *msg_out) {
         }
         return -1; // Error
     }
-    
+
+    if (raw_payload && raw_len && raw_capacity > 0 && payload && payload_len > 0) {
+        size_t copy_len = payload_len;
+        if (copy_len > raw_capacity) {
+            copy_len = raw_capacity;
+        }
+        memcpy(raw_payload, payload, copy_len);
+        *raw_len = (uint16_t)copy_len;
+    } else if (raw_len) {
+        *raw_len = payload_len;
+    }
+
     result = emap_decode_msg(msg_type, payload, payload_len, msg_out);
-    if (payload) free(payload);
-    
+    if (result < 0 && msg_type == EMAP_MSG_GAME_STATE) {
+        // The base decoder expects a zero-length payload, but we forward the raw snapshot.
+        msg_out->type = EMAP_MSG_GAME_STATE;
+        result = 0;
+    }
+
+    if (payload) {
+        free(payload);
+    }
+
     return result;
 }
 
@@ -236,7 +257,7 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
     
     // Expect GENERAL_ACK
     EMAP_Message msg;
-    if (recv_message_nonblocking(client->socket_fd, &msg) < 0 ||
+    if (recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0) < 0 ||
         msg.type != EMAP_MSG_GENERAL_ACK ||
         msg.data.general_ack.ack_type != EMAP_MESSAGE_ACK_OK) {
         snprintf(client->error_message, sizeof(client->error_message),
@@ -248,7 +269,7 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
     }
     
     // Expect PLAYER_INFO from server
-    if (recv_message_nonblocking(client->socket_fd, &msg) < 0 ||
+    if (recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0) < 0 ||
         msg.type != EMAP_MSG_PLAYER_INFO) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Failed to receive player info");
@@ -299,7 +320,7 @@ bool NetworkClient_JoinGame(NetworkClient *client) {
     fcntl(client->socket_fd, F_SETFL, fcntl(client->socket_fd, F_GETFL, 0) & ~O_NONBLOCK);
     
     EMAP_Message msg;
-    if (recv_message_nonblocking(client->socket_fd, &msg) < 0 ||
+    if (recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0) < 0 ||
         msg.type != EMAP_MSG_GENERAL_ACK ||
         msg.data.general_ack.ack_type != EMAP_MESSAGE_ACK_OK) {
         snprintf(client->error_message, sizeof(client->error_message),
@@ -318,42 +339,43 @@ bool NetworkClient_WaitForGame(NetworkClient *client, GameState *game) {
     if (client->state != NET_IN_LOBBY) {
         return false;
     }
-    
+
     EMAP_Message msg;
-    int result = recv_message_nonblocking(client->socket_fd, &msg);
-    
+    int result = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+
     if (result == -2) {
-        // No data available, still waiting
-        return true;
+        return true; // Still waiting
     }
-    
+
     if (result < 0) {
         snprintf(client->error_message, sizeof(client->error_message),
-                "Error while waiting for game");
+                 "Error while waiting for game");
         client->state = NET_ERROR;
         return false;
     }
-    
-    if (msg.type == EMAP_MSG_GAME_WAIT) {
-        // Still waiting, send ACK
-        emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
-        return true;
+
+    switch (msg.type) {
+        case EMAP_MSG_GAME_WAIT:
+            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+            return true;
+
+        case EMAP_MSG_GAME_START:
+            client->is_our_turn = (msg.data.game_start.is_starting == EMAP_PLAY_YOUR_TURN);
+            client->state = NET_IN_GAME;
+            client->waiting_for_ack = false;
+
+            memset(game->board, 0, sizeof(game->board));
+            game->currentPlayer = client->is_our_turn ? 1 : -1;
+            game->gameOver = false;
+            game->winner = 0;
+            game->selectedSlot = -1;
+
+            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+            return false;
+
+        default:
+            return true;
     }
-    
-    if (msg.type == EMAP_MSG_GAME_START) {
-        // Game is starting!
-        client->is_our_turn = (msg.data.game_start.is_starting == EMAP_PLAY_YOUR_TURN);
-        client->state = NET_IN_GAME;
-        
-        // Initialize game state
-        game->currentPlayer = client->is_our_turn ? 1 : -1;
-        game->gameOver = false;
-        game->winner = 0;
-        
-        return false; // Game started, stop waiting
-    }
-    
-    return true;
 }
 
 bool NetworkClient_SendMove(NetworkClient *client, uint8_t coin_index, uint8_t target_pos) {
@@ -369,6 +391,12 @@ bool NetworkClient_SendMove(NetworkClient *client, uint8_t coin_index, uint8_t t
         return false;
     }
     
+    if (client->waiting_for_ack) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                 "Awaiting previous move result");
+        return false;
+    }
+
     // Validation: coin_index must be > target_pos
     if (coin_index <= target_pos) {
         snprintf(client->error_message, sizeof(client->error_message),
@@ -392,107 +420,98 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
     if (client->state != NET_IN_GAME && client->state != NET_GAME_ENDED) {
         return true;
     }
-    
+
     EMAP_Message msg;
-    int result = recv_message_nonblocking(client->socket_fd, &msg);
-    
-    if (result == -2) {
-        // No data available
-        return true;
-    }
-    
-    if (result < 0) {
-        snprintf(client->error_message, sizeof(client->error_message),
-                "Error receiving message");
-        client->state = NET_ERROR;
-        return false;
-    }
-    
-    // Process message based on type
-    switch (msg.type) {
-        case EMAP_MSG_GENERAL_ACK:
-            if (client->waiting_for_ack) {
-                if (msg.data.general_ack.ack_type == EMAP_MESSAGE_ACK_OK) {
-                    client->waiting_for_ack = false;
-                } else {
-                    snprintf(client->error_message, sizeof(client->error_message),
-                            "Move rejected by server");
-                }
-            }
-            break;
-            
-        case EMAP_MSG_ILLEGAL_PLAY:
+    uint8_t raw_payload[64];
+    uint16_t raw_len = 0;
+
+    while (true) {
+        raw_len = 0;
+        int result = recv_message_nonblocking(client->socket_fd, &msg, raw_payload, &raw_len, sizeof(raw_payload));
+
+        if (result == -2) {
+            break; // No more data available right now
+        }
+
+        if (result < 0) {
             snprintf(client->error_message, sizeof(client->error_message),
-                    "Illegal move - try again");
-            client->waiting_for_ack = false;
-            // Send ACK
-            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
-            break;
-            
-        case EMAP_MSG_GAME_STATE:
-            // Update game state (server sends board state)
-            // For now, just acknowledge
-            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
-            break;
-            
-        case EMAP_MSG_PLAY:
-            // It's now our turn (or opponent's)
-            client->is_our_turn = (msg.data.play.play_type == EMAP_PLAY_YOUR_TURN);
-            game->currentPlayer = client->is_our_turn ? 1 : -1;
-            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
-            break;
-            
-        case EMAP_MSG_GAME_END:
-            // Game has ended
-            game->gameOver = true;
-            game->winner = (msg.data.game_end.has_won == EMAP_END_GAME_WIN) ? 1 : -1;
-            client->state = NET_GAME_ENDED;
-            
-            // Send ACK
-            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
-            
-            // Send updated player info
-            uint8_t skins[6] = {1, 0, 0, 0, 0, 0}; // Placeholder
-            emap_helper_send_player_info(client->socket_fd,
-                                        player->level,
-                                        player->xp,
-                                        player->souls,
-                                        skins, 6);
-            
-            // Expect final ACK
-            EMAP_Message ack_msg;
-            recv_message_nonblocking(client->socket_fd, &ack_msg);
-            break;
-            
-        default:
-            // Unknown message type
-            break;
+                     "Error receiving message");
+            client->state = NET_ERROR;
+            return false;
+        }
+
+        switch (msg.type) {
+            case EMAP_MSG_GENERAL_ACK:
+                if (client->waiting_for_ack) {
+                    if (msg.data.general_ack.ack_type == EMAP_MESSAGE_ACK_OK) {
+                        client->waiting_for_ack = false;
+                    } else {
+                        snprintf(client->error_message, sizeof(client->error_message),
+                                 "Move rejected by server");
+                        client->waiting_for_ack = false;
+                    }
+                }
+                break;
+
+            case EMAP_MSG_ILLEGAL_PLAY:
+                snprintf(client->error_message, sizeof(client->error_message),
+                         "Illegal move - try again");
+                client->waiting_for_ack = false;
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                break;
+
+            case EMAP_MSG_GAME_STATE:
+                if (raw_len >= 12) {
+                    for (int i = 0; i < 12 && i < raw_len; ++i) {
+                        game->board[i] = raw_payload[i] ? 1 : 0;
+                    }
+                    game->selectedSlot = -1;
+                }
+                break;
+
+            case EMAP_MSG_PLAY:
+                client->is_our_turn = (msg.data.play.play_type == EMAP_PLAY_YOUR_TURN);
+                game->currentPlayer = client->is_our_turn ? 1 : -1;
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                break;
+
+            case EMAP_MSG_GAME_END:
+                game->gameOver = true;
+                game->winner = (msg.data.game_end.has_won == EMAP_END_GAME_WIN) ? 1 : -1;
+                client->state = NET_GAME_ENDED;
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                break;
+
+            case EMAP_MSG_PLAYER_INFO:
+                player->level = msg.data.player_info.level;
+                player->xp = msg.data.player_info.progression;
+                player->souls = msg.data.player_info.money;
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                break;
+
+            default:
+                // Ignore unsupported message types for now
+                break;
+        }
     }
-    
+
     return true;
 }
 
-void NetworkClient_Disconnect(NetworkClient *client, PlayerData *player) {
+void NetworkClient_Disconnect(NetworkClient *client) {
+    if (!client) {
+        return;
+    }
+
     if (client->socket_fd >= 0) {
-        // Send final player info if in game ended state
-        if (client->state == NET_GAME_ENDED) {
-            uint8_t skins[6] = {1, 0, 0, 0, 0, 0}; // Placeholder
-            emap_helper_send_player_info(client->socket_fd,
-                                        player->level,
-                                        player->xp,
-                                        player->souls,
-                                        skins, 6);
-            
-            // Wait for ACK
-            EMAP_Message msg;
-            recv_message_nonblocking(client->socket_fd, &msg);
-        }
-        
         close(client->socket_fd);
         client->socket_fd = -1;
     }
-    
+
     client->state = NET_DISCONNECTED;
+    client->is_our_turn = false;
+    client->waiting_for_ack = false;
+    client->error_message[0] = '\0';
 }
 
 bool NetworkClient_IsOurTurn(NetworkClient *client) {

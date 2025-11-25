@@ -14,6 +14,7 @@
 #include "ui.h"
 #include "game_logic.h"
 #include "config.h"
+#include "network_client.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -54,6 +55,7 @@ int main(void)
     strncpy(player.name, config.playerName, sizeof(player.name) - 1);
     strncpy(player.serverIP, config.serverIP, sizeof(player.serverIP) - 1);
     strncpy(player.username, config.username, sizeof(player.username) - 1);
+    player.serverPort = config.serverPort;
     
     // Initialiser les settings depuis la config
     GameSettings settings = {
@@ -64,11 +66,24 @@ int main(void)
         .pageTransitionAlpha = 0.0f,
         .isTransitioning = false,
         .targetScreen = SCREEN_INTRO,
-        .musicFadeTimer = 0.0f
+        .musicFadeTimer = 0.0f,
+        .netClient = NULL,
+        .onlineState = ONLINE_STATE_IDLE,
+        .onlineMatchRequested = false,
+        .onlineMatchActive = false,
+        .onlineMatchReady = false,
+        .onlineMatchCancelRequested = false,
+        .onlineStatus = {0},
+        .onlineError = {0},
+        .onlineLastMatch = false
     };
     
     Assets assets = {0};
     LoadAssets(&assets);
+
+    NetworkClient netClient;
+    NetworkClient_Init(&netClient);
+    settings.netClient = &netClient;
     
     bool showSettings = false;
     
@@ -84,6 +99,118 @@ int main(void)
     
     while (!WindowShouldClose())
     {
+        NetworkClient *activeClient = settings.netClient;
+
+        if (settings.onlineMatchCancelRequested)
+        {
+            settings.onlineMatchCancelRequested = false;
+            settings.onlineMatchRequested = false;
+            settings.onlineMatchActive = false;
+            settings.onlineMatchReady = false;
+            settings.onlineState = ONLINE_STATE_IDLE;
+            settings.onlineStatus[0] = '\0';
+            settings.onlineLastMatch = false;
+            if (activeClient)
+            {
+                NetworkClient_Disconnect(activeClient);
+                NetworkClient_Init(activeClient);
+            }
+        }
+
+        if (settings.onlineMatchRequested)
+        {
+            settings.onlineMatchRequested = false;
+            settings.onlineError[0] = '\0';
+
+            if (activeClient)
+            {
+                NetworkClient_Disconnect(activeClient);
+                NetworkClient_Init(activeClient);
+            }
+
+            memset(game.board, 0, sizeof(game.board));
+            game.selectedSlot = -1;
+            game.gameOver = false;
+            game.winner = 0;
+            game.currentPlayer = -1;
+
+            if (!activeClient ||
+                !NetworkClient_Connect(activeClient, player.serverIP, player.serverPort,
+                                       player.username, &player))
+            {
+                settings.onlineState = ONLINE_STATE_ERROR;
+                snprintf(settings.onlineError, sizeof(settings.onlineError),
+                         "Connexion impossible: %s",
+                         activeClient ? NetworkClient_GetError(activeClient) : "client absent");
+                settings.onlineLastMatch = false;
+                settings.targetScreen = SCREEN_HOME;
+                settings.isTransitioning = true;
+            }
+            else if (!NetworkClient_JoinGame(activeClient))
+            {
+                settings.onlineState = ONLINE_STATE_ERROR;
+                snprintf(settings.onlineError, sizeof(settings.onlineError),
+                         "Matchmaking refuse: %s", NetworkClient_GetError(activeClient));
+                settings.onlineLastMatch = false;
+                settings.targetScreen = SCREEN_HOME;
+                settings.isTransitioning = true;
+            }
+            else
+            {
+                settings.onlineState = ONLINE_STATE_WAITING;
+                snprintf(settings.onlineStatus, sizeof(settings.onlineStatus),
+                         "File d'attente sur %s:%d...", player.serverIP, player.serverPort);
+            }
+        }
+
+        if (settings.onlineState == ONLINE_STATE_WAITING && activeClient)
+        {
+            bool stillWaiting = NetworkClient_WaitForGame(activeClient, &game);
+            if (!stillWaiting)
+            {
+                NetworkState st = NetworkClient_GetState(activeClient);
+                if (st == NET_IN_GAME)
+                {
+                    settings.onlineState = ONLINE_STATE_IN_GAME;
+                    snprintf(settings.onlineStatus, sizeof(settings.onlineStatus),
+                             "Adversaire trouvé !");
+                    settings.onlineMatchReady = true;
+                }
+                else if (st == NET_ERROR)
+                {
+                    settings.onlineState = ONLINE_STATE_ERROR;
+                    snprintf(settings.onlineError, sizeof(settings.onlineError),
+                             "Erreur lobby: %s", NetworkClient_GetError(activeClient));
+                    settings.onlineLastMatch = false;
+                    settings.targetScreen = SCREEN_HOME;
+                    settings.isTransitioning = true;
+                }
+            }
+        }
+
+        if ((settings.onlineState == ONLINE_STATE_IN_GAME || settings.onlineMatchActive) && activeClient)
+        {
+            if (!NetworkClient_ProcessMessages(activeClient, &game, &player))
+            {
+                settings.onlineState = ONLINE_STATE_ERROR;
+                snprintf(settings.onlineError, sizeof(settings.onlineError),
+                         "Rupture réseau: %s", NetworkClient_GetError(activeClient));
+                settings.onlineMatchActive = false;
+                settings.onlineLastMatch = false;
+                settings.targetScreen = SCREEN_HOME;
+                settings.isTransitioning = true;
+            }
+        }
+
+        if (activeClient && NetworkClient_GetState(activeClient) == NET_GAME_ENDED && settings.onlineMatchActive)
+        {
+            settings.onlineMatchActive = false;
+            settings.onlineState = ONLINE_STATE_IDLE;
+            snprintf(settings.onlineStatus, sizeof(settings.onlineStatus),
+                     "Partie terminée");
+            NetworkClient_Disconnect(activeClient);
+        }
+        
         // Gestion des transitions de page
         if (settings.isTransitioning)
         {
@@ -328,10 +455,12 @@ int main(void)
                     break;
                 
                 case SCREEN_GAME:
+                {
                     DrawGameScreen(&assets, &player, &currentScreen, &game, &settings);
-                    
-                    // AI plays its turn
-                    if (!game.gameOver && game.currentPlayer == -1) {
+
+                    bool onlineSession = settings.onlineLastMatch;
+
+                    if (!onlineSession && !game.gameOver && game.currentPlayer == -1) {
                         static float aiThinkTime = 0;
                         aiThinkTime += GetFrameTime();
                         if (aiThinkTime > 0.5f) {
@@ -340,15 +469,20 @@ int main(void)
                             aiThinkTime = 0;
                         }
                     }
-                    
-                    // Check victory
-                    if (game.gameOver && game.winner == 1) {
-                        player.souls += 150;
-                        player.xp += 200;
-                        currentScreen = SCREEN_VICTORY;
-                    } else if (game.gameOver && game.winner == -1) {
-                        currentScreen = SCREEN_GAMEOVER;
+
+                    if (game.gameOver) {
+                        if (onlineSession) {
+                            currentScreen = (game.winner == 1) ? SCREEN_VICTORY : SCREEN_GAMEOVER;
+                            settings.onlineLastMatch = false;
+                        } else if (game.winner == 1) {
+                            player.souls += 150;
+                            player.xp += 200;
+                            currentScreen = SCREEN_VICTORY;
+                        } else if (game.winner == -1) {
+                            currentScreen = SCREEN_GAMEOVER;
+                        }
                     }
+                }
                     break;
                 
                 case SCREEN_VICTORY:
@@ -599,6 +733,11 @@ int main(void)
         EndDrawing();
     }
 
+    if (settings.netClient)
+    {
+        NetworkClient_Disconnect(settings.netClient);
+    }
+
     // Sauvegarder la configuration avant de quitter
     config.musicVolume = settings.musicVolume;
     config.sfxVolume = settings.sfxVolume;
@@ -611,6 +750,9 @@ int main(void)
     config.playerSouls = player.souls;
     config.selectedCoin = player.selectedCoin;
     strncpy(config.playerName, player.name, sizeof(config.playerName) - 1);
+    strncpy(config.serverIP, player.serverIP, sizeof(config.serverIP) - 1);
+    config.serverPort = player.serverPort;
+    strncpy(config.username, player.username, sizeof(config.username) - 1);
     
     for (int i = 0; i < 6; i++)
         config.coinOwned[i] = coinOwned[i];

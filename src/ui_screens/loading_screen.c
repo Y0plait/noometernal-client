@@ -15,6 +15,7 @@
 #include "ui/ui_utils.h"
 #include <raylib.h>
 #include <math.h>
+#include <stdio.h>
 
 /* ============================================================
    ======================== LOADING SCREEN =====================
@@ -70,10 +71,10 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         );
     }
 
-    // --- LOADING PROGRESS ---
-    *loadingProgress += 0.008f;
+    // --- LOADING PROGRESS (visual only) ---
+    *loadingProgress += 0.35f * GetFrameTime();
     if (*loadingProgress > 1.0f)
-        *loadingProgress = 1.0f;
+        *loadingProgress -= 1.0f;
 
     int barY = centerY + 220;
     DrawDoomText(
@@ -94,10 +95,23 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         DrawCircle(px, py, 6, (Color){255, 69, 0, (unsigned char)(200 - i * 40)});
     }
 
-    if (*loadingProgress >= 1.0f)
+    if (settings->onlineMatchReady)
     {
+        settings->onlineMatchReady = false;
+        settings->onlineMatchActive = true;
         settings->targetScreen = SCREEN_GAME;
         settings->isTransitioning = true;
+    }
+
+    const char *statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
+    if (statusText[0] != '\0')
+    {
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     statusText,
+                     (1600 / 2) - 350,
+                     centerY + 300,
+                     28,
+                     settings->onlineError[0] ? RED : ORANGE);
     }
 
     // --- CANCEL BUTTON ---
@@ -120,6 +134,10 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, cancelHitbox))
         {
+            settings->onlineMatchCancelRequested = true;
+            settings->onlineStatus[0] = '\0';
+            snprintf(settings->onlineError, sizeof(settings->onlineError),
+                     "Connexion annulée par l'utilisateur");
             settings->targetScreen = SCREEN_HOME;
             settings->isTransitioning = true;
         }

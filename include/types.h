@@ -4,6 +4,19 @@
 #include "raylib.h"
 #include "../lib/raylib-media/src/raymedia.h"
 
+struct NetworkClient;  /**< Forward declaration of the network client context. */
+
+/**
+ * @brief Runtime state for online matchmaking/connection.
+ */
+typedef enum {
+    ONLINE_STATE_IDLE = 0,       /**< No online activity in progress. */
+    ONLINE_STATE_CONNECTING,     /**< Establishing the EMAP connection. */
+    ONLINE_STATE_WAITING,        /**< Connected and waiting for an opponent. */
+    ONLINE_STATE_IN_GAME,        /**< Match in progress. */
+    ONLINE_STATE_ERROR           /**< A network error occurred. */
+} OnlineState;
+
 // ===== GAME SCREENS =====
 typedef enum {
     SCREEN_INTRO,
@@ -25,6 +38,7 @@ typedef struct {
     int selectedCoin;
     char serverIP[64];
     char username[32];
+    int serverPort;
 } PlayerData;
 
 // ===== GAME STATE =====
@@ -46,6 +60,15 @@ typedef struct {
     bool isTransitioning;
     GameScreen targetScreen;
     float musicFadeTimer;
+    struct NetworkClient *netClient;  /**< Active EMAP client (NULL if offline). */
+    OnlineState onlineState;          /**< High-level matchmaking state. */
+    bool onlineMatchRequested;        /**< Flag raised when a new online match is requested. */
+    bool onlineMatchActive;           /**< True while a network match is active/in progress. */
+    bool onlineMatchReady;            /**< Signals that the match is ready and the game screen can start. */
+    bool onlineMatchCancelRequested;  /**< User-requested cancellation while connecting/waiting. */
+    char onlineStatus[128];           /**< Human-readable status shown on loading/game screens. */
+    char onlineError[256];            /**< Last fatal network error description (if any). */
+    bool onlineLastMatch;             /**< True when the current/last session was online (used for post-match routing). */
 } GameSettings;
 
 // ===== ASSETS =====

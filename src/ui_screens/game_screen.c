@@ -14,8 +14,11 @@
 #include "ui/game_screen.h"
 #include "ui/ui_utils.h"
 #include "game_logic.h"
+#include "network_client.h"
 #include <raylib.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
 
 /* ============================================================
    ========================= GAME SCREEN =======================
@@ -73,6 +76,10 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int startX = (1600 - totalWidth) / 2;
 
     Vector2 mp = GetMousePosition();
+    bool onlineMatch = settings && settings->onlineMatchActive;
+    NetworkClient *client = onlineMatch ? settings->netClient : NULL;
+    bool ourTurnOnline = onlineMatch && client && NetworkClient_IsOurTurn(client);
+    bool canInteract = !game->gameOver && ((onlineMatch && ourTurnOnline) || (!onlineMatch && game->currentPlayer == 1));
 
     for (int i = 0; i < 12; i++)
     {
@@ -120,8 +127,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         Rectangle slotRect = {x, boardY, slotSize, slotSize};
         bool isHovered = CheckCollisionPointRec(mp, slotRect);
 
-        if (game && isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            !game->gameOver && game->currentPlayer == 1)
+        if (game && isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && canInteract)
         {
             if (game->selectedSlot == -1)
             {
@@ -130,15 +136,43 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             }
             else
             {
-                if (MakeMove(game, game->selectedSlot, i))
+                if (onlineMatch)
+                {
+                    if (client && game->board[i] == 0)
+                    {
+                        if (!NetworkClient_SendMove(client, (uint8_t)game->selectedSlot, (uint8_t)i))
+                        {
+                            snprintf(settings->onlineStatus, sizeof(settings->onlineStatus),
+                                     "%s", NetworkClient_GetError(client));
+                        }
+                        else
+                        {
+                            settings->onlineStatus[0] = '\0';
+                        }
+                        game->selectedSlot = -1;
+                    }
+                    else if (game->board[i] != 0)
+                    {
+                        game->selectedSlot = i;
+                    }
+                    else
+                    {
+                        game->selectedSlot = -1;
+                    }
+                }
+                else if (MakeMove(game, game->selectedSlot, i))
                 {
                     game->selectedSlot = -1;
                     CheckGameOver(game);
                 }
                 else if (game->board[i] != 0)
+                {
                     game->selectedSlot = i;
+                }
                 else
+                {
                     game->selectedSlot = -1;
+                }
             }
         }
 
@@ -182,28 +216,41 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     
     if (!game->gameOver)
     {
-        // Background card
         DrawRectangle(msgCardX, msgCardY, msgCardW, msgCardH, (Color){15, 5, 5, 230});
         DrawRectangleGradientV(msgCardX, msgCardY, msgCardW, msgCardH,
                               (Color){40, 10, 0, 180}, (Color){10, 5, 5, 230});
         DrawRectangleLinesEx((Rectangle){msgCardX, msgCardY, msgCardW, msgCardH},
                             4, (Color){255, 69, 0, 255});
-        
-        if (game->currentPlayer == 1)
+
+        const char *statusText = NULL;
+        Color statusColor = ORANGE;
+
+        if (settings && settings->onlineError[0])
         {
-            DrawDoomText(assets->doomFont, assets->fontLoaded,
-                         "YOUR TURN",
-                         msgCardX + 40, msgCardY + 15, 36, (Color){255, 200, 0, 255});
-            DrawDoomText(assets->doomFont, assets->fontLoaded,
-                         "Click a coin, then click an empty slot to the left",
-                         msgCardX + 40, msgCardY + 55, 24, (Color){200, 200, 200, 255});
+            statusText = settings->onlineError;
+            statusColor = RED;
+        }
+        else if (settings && settings->onlineStatus[0])
+        {
+            statusText = settings->onlineStatus;
+        }
+        else if (onlineMatch)
+        {
+            statusText = ourTurnOnline ? "YOUR TURN" : "En attente de l'adversaire...";
+        }
+        else if (game->currentPlayer == 1)
+        {
+            statusText = "YOUR TURN";
+            statusColor = (Color){255, 200, 0, 255};
         }
         else
         {
-            DrawDoomText(assets->doomFont, assets->fontLoaded,
-                         "AI THINKING...",
-                         msgCardX + msgCardW / 2 - 180, msgCardY + 30, 42, ORANGE);
+            statusText = "AI THINKING...";
         }
+
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     statusText ? statusText : "",
+                     msgCardX + 40, msgCardY + 30, 32, statusColor);
     }
     else
     {
@@ -244,7 +291,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     Rectangle restartBtnRect = {1600 / 2 - btnWidth / 2, 800 - btnHeight - padding, btnWidth, btnHeight};
     Rectangle restartHitbox = GetCenteredHitbox(restartBtnRect, 0.4f);
 
-    if (assets->btnRestart.id > 0)
+    if (!onlineMatch && assets->btnRestart.id > 0)
     {
         Color restartTint = CheckCollisionPointRec(mousePos, restartHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
@@ -279,6 +326,12 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
             CheckCollisionPointRec(mousePos, menuHitbox))
         {
+            if (onlineMatch)
+            {
+                settings->onlineMatchCancelRequested = true;
+                snprintf(settings->onlineStatus, sizeof(settings->onlineStatus),
+                         "Retour au menu...");
+            }
             *currentScreen = SCREEN_HOME;
         }
     }

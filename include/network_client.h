@@ -21,13 +21,13 @@ typedef enum {
 /**
  * @brief Client network context
  */
-typedef struct {
+typedef struct NetworkClient {
     int socket_fd;              // Socket file descriptor
     NetworkState state;         // Current connection state
-    bool is_our_turn;          // Is it our turn to play?
-    bool waiting_for_ack;      // Waiting for acknowledgment
-    char error_message[256];   // Last error message
-    uint8_t player_id;         // Our player ID (if assigned)
+    bool is_our_turn;           // Is it our turn to play?
+    bool waiting_for_ack;       // Waiting for acknowledgment after a move
+    char error_message[256];    // Last error message
+    uint8_t player_id;          // Our player ID (if assigned)
 } NetworkClient;
 
 /**
@@ -88,12 +88,11 @@ bool NetworkClient_SendMove(NetworkClient *client, uint8_t coin_index, uint8_t t
 bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, PlayerData *player);
 
 /**
- * @brief Send final player info and disconnect
- * 
+ * @brief Close the socket and reset the client state.
+ *
  * @param client Pointer to NetworkClient structure
- * @param player Player data to send
  */
-void NetworkClient_Disconnect(NetworkClient *client, PlayerData *player);
+void NetworkClient_Disconnect(NetworkClient *client);
 
 /**
  * @brief Check if it's our turn to play

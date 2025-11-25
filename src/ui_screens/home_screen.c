@@ -12,6 +12,8 @@
 #include "ui/ui_utils.h"
 #include <raylib.h>
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 
 /* ============================================================
    ====================== HOME SCREEN FIX ======================
@@ -204,11 +206,14 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
 
     // DRAW PLAY
+    bool canLaunchOnline = settings && settings->onlineState == ONLINE_STATE_IDLE;
+
     if (assets->btnPlay.id)
     {
-        Color playTint = CheckCollisionPointRec(mp, playHitbox) ? 
-            (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} : 
-            (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)};
+        bool hovered = CheckCollisionPointRec(mp, playHitbox);
+        Color playTint = hovered && canLaunchOnline ?
+            (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} :
+            (Color){180, 180, 180, (unsigned char)(220 * transitionAlpha)};
         DrawTexturePro(
             assets->btnPlay,
             (Rectangle){0, 0, assets->btnPlay.width, assets->btnPlay.height},
@@ -219,19 +224,41 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
     else
     {
-        DrawRectangleLinesEx(playBtn, 4, (Color){255, 165, 0, (unsigned char)(255 * transitionAlpha)});
-        DrawDoomText(assets->doomFont, assets->fontLoaded, "PLAY",
-                     playBtn.x + btnWidth / 2 - 70,
+        Color border = canLaunchOnline ? (Color){255, 165, 0, (unsigned char)(255 * transitionAlpha)}
+                                       : (Color){120, 120, 120, (unsigned char)(255 * transitionAlpha)};
+        DrawRectangleLinesEx(playBtn, 4, border);
+        DrawDoomText(assets->doomFont, assets->fontLoaded, canLaunchOnline ? "PLAY" : "MATCHMAKING",
+                     playBtn.x + btnWidth / 2 - 110,
                      playBtn.y + btnHeight / 2 - 30,
-                     60, (Color){255, 165, 0, (unsigned char)(255 * transitionAlpha)});
+                     60, border);
     }
 
     // INTERACTIONS avec hitboxes réduites
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playHitbox))
+    if (canLaunchOnline && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playHitbox))
     {
         settings->targetScreen = SCREEN_LOADING;
         settings->isTransitioning = true;
         *loadingProgress = 0.0f;
+        settings->onlineMatchRequested = true;
+        settings->onlineState = ONLINE_STATE_CONNECTING;
+        settings->onlineMatchActive = false;
+        settings->onlineMatchReady = false;
+        settings->onlineMatchCancelRequested = false;
+        settings->onlineError[0] = '\0';
+        settings->onlineLastMatch = true;
+        snprintf(settings->onlineStatus, sizeof(settings->onlineStatus),
+                 "Connexion au serveur %s:%d...", player->serverIP, player->serverPort);
+    }
+
+    const char *statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
+    if (statusText[0] != '\0')
+    {
+        DrawDoomText(assets->doomFont, assets->fontLoaded,
+                     statusText,
+                     1600 / 2 - 350,
+                     800 - 60,
+                     28,
+                     settings->onlineError[0] ? RED : ORANGE);
     }
 
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopHitbox))
