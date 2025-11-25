@@ -1,51 +1,49 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -Iinclude
 
-SRC_DIR    = src
+SRC_DIR        = src
 UI_SCREENS_DIR = $(SRC_DIR)/ui_screens
-BUILD_DIR  = build
-ASSETS_DIR = assets
-CONFIG_DIR = config
-TARGET     = $(BUILD_DIR)/noometernal
+BUILD_DIR      = build
+ASSETS_DIR     = assets
+CONFIG_DIR     = config
+TARGET         = $(BUILD_DIR)/noometernal-client
 
 # Use vpath to search for source files
 vpath %.c $(SRC_DIR):$(UI_SCREENS_DIR)
 
-SOURCES    = $(notdir $(wildcard $(SRC_DIR)/*.c)) $(notdir $(wildcard $(UI_SCREENS_DIR)/*.c))
-OBJECTS    = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SOURCES)) $(EMAP_OBJECTS)
+SOURCES  = $(notdir $(wildcard $(SRC_DIR)/*.c)) \
+           $(notdir $(wildcard $(UI_SCREENS_DIR)/*.c))
+OBJECTS  = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SOURCES))
 
-# ---------- libraries in lib/ ----------
+# ---------- libraries in ../lib/ ----------
 LIB_DIR = lib
 
 # --- raylib as submodule ---
-RAYLIB_DIR     = $(LIB_DIR)/raylib
-RAYLIB_SRC_DIR = $(RAYLIB_DIR)/src
-RAYLIB_INCLUDE_DIR = $(RAYLIB_DIR)/include
-RAYLIB_LIB     = $(RAYLIB_SRC_DIR)/libraylib.a
+RAYLIB_DIR        = $(LIB_DIR)/raylib
+RAYLIB_SRC_DIR    = $(RAYLIB_DIR)/src
+RAYLIB_INCLUDE_DIR= $(RAYLIB_DIR)/include
+RAYLIB_LIB        = $(RAYLIB_SRC_DIR)/libraylib.a
 
 # --- raylib-media built via its own CMake project ---
-RAYMEDIA_DIR       = $(LIB_DIR)/raylib-media
-RAYMEDIA_BUILD_DIR = $(RAYMEDIA_DIR)/build
+RAYMEDIA_DIR        = $(LIB_DIR)/raylib-media
+RAYMEDIA_BUILD_DIR  = $(RAYMEDIA_DIR)/build
 RAYMEDIA_BUILD_TYPE ?= Release
-# Adjust if CMake actually outputs it somewhere else:
-RAYMEDIA_LIB       = $(RAYMEDIA_BUILD_DIR)/libraymedia.a
+RAYMEDIA_LIB        = $(RAYMEDIA_BUILD_DIR)/libraymedia.a
 
-# --- emap library - compile sources directly ---
-EMAP_DIR       = $(LIB_DIR)/emap-lib
-EMAP_SRC_DIR   = $(EMAP_DIR)/src
+# --- EMAP library ---
+EMAP_DIR = $(LIB_DIR)/emap-lib
+EMAP_BUILD_DIR = $(EMAP_DIR)/build
 EMAP_INCLUDE_DIR = $(EMAP_DIR)/include
-EMAP_SOURCES   = $(wildcard $(EMAP_SRC_DIR)/*.c)
-EMAP_OBJECTS   = $(patsubst $(EMAP_SRC_DIR)/%.c,$(BUILD_DIR)/emap_%.o,$(EMAP_SOURCES))
+EMAP_LIB = $(EMAP_BUILD_DIR)/libemap.a
 
-# all libs we build in lib/
-LIBS = $(RAYLIB_LIB) $(RAYMEDIA_LIB)
+# all libs we build in ../lib/
+LIBS = $(RAYLIB_LIB) $(RAYMEDIA_LIB) $(EMAP_LIB)
 
 # ---------- FFmpeg from system (for final link) ----------
 FFMPEG_PKGS    = libavcodec libavformat libavutil libswresample libswscale
 FFMPEG_LIBS   := $(shell pkg-config --libs $(FFMPEG_PKGS) 2>/dev/null)
 FFMPEG_CFLAGS := $(shell pkg-config --cflags $(FFMPEG_PKGS) 2>/dev/null)
 
-# Check if FFmpeg is available
 FFMPEG_CHECK := $(shell pkg-config --exists $(FFMPEG_PKGS) && echo 1 || echo 0)
 
 ifeq ($(FFMPEG_CHECK),0)
@@ -65,7 +63,9 @@ ifeq ($(FFMPEG_CHECK),0)
     $(warning ================================================)
 endif
 
-CFLAGS += -I$(RAYLIB_SRC_DIR) -I$(RAYMEDIA_DIR)/src -I$(EMAP_DIR)/include -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33 $(FFMPEG_CFLAGS)
+CFLAGS += -I$(RAYLIB_SRC_DIR) -I$(RAYMEDIA_DIR)/src -I$(EMAP_INCLUDE_DIR) \
+          -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33 $(FFMPEG_CFLAGS) \
+          -L$(EMAP_BUILD_DIR)
 
 UNAME_S := $(shell uname -s)
 
@@ -86,16 +86,15 @@ endif
 RAYMEDIA_SYS_LIBS = $(FFMPEG_LIBS)
 
 # ---------- Default target ----------
-all: build-all
+all: $(TARGET)
 
-# ---------- Build all libs in lib/ ----------
+# ---------- Build all libs in ../lib/ ----------
 build-lib: $(LIBS)
 
 # raylib via its own Makefile
 $(RAYLIB_LIB):
 	$(MAKE) -C $(RAYLIB_SRC_DIR) PLATFORM=PLATFORM_DESKTOP
 
-# raylib-media via its own CMakeLists.txt, using the *already built* raylib
 # raylib-media via its own CMakeLists.txt, using the *already built* raylib
 $(RAYMEDIA_LIB): $(RAYLIB_LIB)
 	@mkdir -p "$(RAYMEDIA_BUILD_DIR)"
@@ -107,19 +106,14 @@ $(RAYMEDIA_LIB): $(RAYLIB_LIB)
 	      -DRAYLIB_LIBRARY_DEBUG="$(abspath $(RAYLIB_LIB))"
 	cmake --build "$(RAYMEDIA_BUILD_DIR)" --config "$(RAYMEDIA_BUILD_TYPE)"
 
-# emap sources compiled directly
-$(BUILD_DIR)/emap_%.o: $(EMAP_SRC_DIR)/%.c
-	@mkdir -p $(BUILD_DIR)
-	$(CC) $(CFLAGS) -I$(EMAP_INCLUDE_DIR) -c $< -o $@
-
-
+# emap library built via its own Makefile
+$(EMAP_LIB):
+	$(MAKE) -C $(EMAP_DIR)
 
 # ---------- Build project ----------
-build-all: $(LIBS) $(TARGET)
-
-$(TARGET): $(OBJECTS) $(LIBS)
+$(TARGET): build-lib $(OBJECTS)
 	@mkdir -p $(BUILD_DIR)
-	$(CC) $(OBJECTS) $(LIBS) $(RAYLIB_SYS_LIBS) $(RAYMEDIA_SYS_LIBS) -o $(TARGET)
+	$(CC) $(OBJECTS) $(LIBS) -lemap -L$(EMAP_BUILD_DIR) $(RAYLIB_SYS_LIBS) $(RAYMEDIA_SYS_LIBS) -o $(TARGET)
 	@echo "Build complete: $(TARGET)"
 
 # ---------- Compile .c → .o in build/ ----------
@@ -134,19 +128,16 @@ clean:
 clean-lib:
 	$(MAKE) -C $(RAYLIB_SRC_DIR) clean || true
 	rm -rf $(RAYMEDIA_BUILD_DIR)
+	$(MAKE) -C $(EMAP_DIR) clean || true
 
-clean-all: clean
-	$(MAKE) -C $(RAYLIB_SRC_DIR) clean || true
-	rm -rf $(RAYMEDIA_BUILD_DIR)
+clean-all: clean clean-lib
 
 # ---------- RUN ----------
 run: $(TARGET)
 	./$(TARGET)
 
-.PHONY: all build-all build-lib clean clean-lib clean-all run
-
 doc:
 	doxygen Doxyfile
 	@echo "Documentation generated in docs/html/index.html"
 
-.PHONY: build build-dir clean doc test
+.PHONY: all build-all build-lib clean clean-lib clean-all run doc
