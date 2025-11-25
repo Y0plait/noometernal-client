@@ -1,3 +1,124 @@
+/**
+ * @file network_client.c
+ * @brief Implements the network client behavior for the No More Eternal game.
+ *
+ * This module provides a lightweight EMAP-based networking layer that handles
+ * connection establishment, game joining, move transmission, message processing,
+ * and clean disconnects. It maintains the client's state machine (disconnected,
+ * connecting, in lobby, in game, game ended), handles non-blocking socket I/O,
+ * and tracks turn ownership, pending acknowledgments, and player metadata.
+ *
+ * Functions:
+ *  - NetworkClient_Init: Initializes structures and default state before use.
+ *  - NetworkClient_Connect: Establishes a non-blocking connection, performs the
+ *    handshake, and retrieves player info from the server.
+ *  - NetworkClient_JoinGame: Sends a game join request and awaits acknowledgement.
+ *  - NetworkClient_WaitForGame: Polls the lobby for a game start signal.
+ *  - NetworkClient_SendMove: Validates and transmits a move, marking expectation
+ *    of an acknowledgement.
+ *  - NetworkClient_ProcessMessages: Non-blockingly processes incoming EMAP
+ *    packets during gameplay, updating state and responding with ACKs.
+ *  - NetworkClient_Disconnect: Gracefully tears down the connection, optionally
+ *    sending final player info.
+ *  - NetworkClient_IsOurTurn / NetworkClient_GetState / NetworkClient_GetError:
+ *    Utility getters for turn status, client state, and last error string.
+ *
+ * Sockets are set to non-blocking mode, and helper wrappers (emap_helper_*)
+ * abstract protocol-specific formatting. Error strings capture the most recent
+ * failure to aid diagnostics.
+ */
+/**
+ * @brief Set a socket file descriptor to non-blocking mode.
+ *
+ * @param fd The socket file descriptor to modify.
+ * @return 0 on success, -1 on failure.
+ */
+
+/**
+ * @brief Receive a single EMAP message from the socket in non-blocking mode.
+ *
+ * @param sock The connected socket file descriptor.
+ * @param msg_out Pointer to storage for the decoded EMAP message.
+ * @return >=0 on success with the decoded message, -2 when no data is available, -1 on error.
+ */
+
+/**
+ * @brief Initialize the NetworkClient structure to a known default state.
+ *
+ * @param client Pointer to the client to initialize.
+ */
+
+/**
+ * @brief Establish a connection to the game server and perform the initial handshake.
+ *
+ * @param client Pointer to the NetworkClient to configure.
+ * @param server_ip The IP address of the server to connect to.
+ * @param port The port number to use for the connection.
+ * @param username The username to present to the server.
+ * @param player Pointer to the PlayerData structure to populate from the server response.
+ * @return true on successful connection and handshake, false on failure (error_message is set).
+ */
+
+/**
+ * @brief Send a request to join a game session on the server.
+ *
+ * @param client Pointer to the connected NetworkClient.
+ * @return true when the game join request is acknowledged, false otherwise.
+ */
+
+/**
+ * @brief Poll the server while waiting for the game to start from the lobby.
+ *
+ * @param client Pointer to the client in the lobby state.
+ * @param game Pointer to the GameState to initialize when the game starts.
+ * @return true while still waiting or on recoverable notifications, false when the game is ready (or on fatal error).
+ */
+
+/**
+ * @brief Send a move to the server when it is the client’s turn.
+ *
+ * @param client Pointer to the active NetworkClient in a game.
+ * @param coin_index Index of the coin being moved.
+ * @param target_pos Position to move the coin to.
+ * @return true when the move request was successfully sent, false on validation or send errors.
+ */
+
+/**
+ * @brief Process incoming EMAP messages from the server during a game session.
+ *
+ * @param client Pointer to the client whose state will be updated.
+ * @param game Pointer to the game state to keep in sync with the server.
+ * @param player Pointer to the player data used when sending final updates.
+ * @return true on success, false if a fatal network error occurs.
+ */
+
+/**
+ * @brief Cleanly disconnect from the server, sending any final player updates if necessary.
+ *
+ * @param client Pointer to the NetworkClient to disconnect.
+ * @param player Pointer to the player data to send before closing the connection (when applicable).
+ */
+
+/**
+ * @brief Query whether it is currently the client’s turn to play.
+ *
+ * @param client Pointer to the active NetworkClient.
+ * @return true if it is the client’s turn and the client is in a game, false otherwise.
+ */
+
+/**
+ * @brief Retrieve the current network state of the client.
+ *
+ * @param client Pointer to the NetworkClient whose state is requested.
+ * @return The current NetworkState enumeration value.
+ */
+
+/**
+ * @brief Obtain the most recent network error message.
+ *
+ * @param client Pointer to the NetworkClient containing the error message.
+ * @return A string describing the last network error, or an empty string if none.
+ */
 #include "network_client.h"
 #include <stdio.h>
 #include <stdlib.h>
