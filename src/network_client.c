@@ -129,9 +129,7 @@
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <errno.h>
-
-// Include EMAP library
-#include "../lib/emap-lib/include/libemap.h"
+#include <libemap.h>
 
 #define RECV_TIMEOUT_MS 100
 
