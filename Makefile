@@ -12,7 +12,7 @@ TARGET     = $(BUILD_DIR)/noometernal
 vpath %.c $(SRC_DIR):$(UI_SCREENS_DIR)
 
 SOURCES    = $(notdir $(wildcard $(SRC_DIR)/*.c)) $(notdir $(wildcard $(UI_SCREENS_DIR)/*.c))
-OBJECTS    = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SOURCES))
+OBJECTS    = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SOURCES)) $(EMAP_OBJECTS)
 
 # ---------- libraries in lib/ ----------
 LIB_DIR = lib
@@ -29,6 +29,13 @@ RAYMEDIA_BUILD_DIR = $(RAYMEDIA_DIR)/build
 RAYMEDIA_BUILD_TYPE ?= Release
 # Adjust if CMake actually outputs it somewhere else:
 RAYMEDIA_LIB       = $(RAYMEDIA_BUILD_DIR)/libraymedia.a
+
+# --- emap library - compile sources directly ---
+EMAP_DIR       = $(LIB_DIR)/emap-lib
+EMAP_SRC_DIR   = $(EMAP_DIR)/src
+EMAP_INCLUDE_DIR = $(EMAP_DIR)/include
+EMAP_SOURCES   = $(wildcard $(EMAP_SRC_DIR)/*.c)
+EMAP_OBJECTS   = $(patsubst $(EMAP_SRC_DIR)/%.c,$(BUILD_DIR)/emap_%.o,$(EMAP_SOURCES))
 
 # all libs we build in lib/
 LIBS = $(RAYLIB_LIB) $(RAYMEDIA_LIB)
@@ -58,7 +65,7 @@ ifeq ($(FFMPEG_CHECK),0)
     $(warning ================================================)
 endif
 
-CFLAGS += -I$(RAYLIB_SRC_DIR) -I$(RAYMEDIA_DIR)/src -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33 $(FFMPEG_CFLAGS)
+CFLAGS += -I$(RAYLIB_SRC_DIR) -I$(RAYMEDIA_DIR)/src -I$(EMAP_DIR)/include -DPLATFORM_DESKTOP -DGRAPHICS_API_OPENGL_33 $(FFMPEG_CFLAGS)
 
 UNAME_S := $(shell uname -s)
 
@@ -99,6 +106,11 @@ $(RAYMEDIA_LIB): $(RAYLIB_LIB)
 	      -DRAYLIB_LIBRARY_RELEASE="$(abspath $(RAYLIB_LIB))" \
 	      -DRAYLIB_LIBRARY_DEBUG="$(abspath $(RAYLIB_LIB))"
 	cmake --build "$(RAYMEDIA_BUILD_DIR)" --config "$(RAYMEDIA_BUILD_TYPE)"
+
+# emap sources compiled directly
+$(BUILD_DIR)/emap_%.o: $(EMAP_SRC_DIR)/%.c
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(CFLAGS) -I$(EMAP_INCLUDE_DIR) -c $< -o $@
 
 
 
