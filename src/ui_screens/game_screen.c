@@ -179,10 +179,21 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         if (game && game->board[i] != 0)
         {
 
-            int coinIndex = abs(game->board[i]) - 1;
+            // Server uses simple 1/0 logic, so we map any non-zero value to a default coin index (e.g., 0)
+            // unless we have specific coin IDs. For now, use the player's selected coin style.
+            int coinIndex = 0; // Default to first coin style if board just has '1'
+            
+            // If board has specific values (e.g. 1-6), use them.
+            if (abs(game->board[i]) > 0) {
+                 // If the server sends 1 for all coins, we just render coin 0.
+                 // If the server sent 1..6, we could use abs(game->board[i]) - 1.
+                 // But current server logic sends 1.
+                 // Let's just use the player's selected coin preference for rendering.
+                 coinIndex = player->selectedCoin; 
+            }
 
             if (coinIndex >= 0 && coinIndex < 6 &&
-                assets->coinTextures[player->selectedCoin].id > 0)
+                assets->coinTextures[coinIndex].id > 0)
             {
                 float coinSize = 90 * slotRatio;
                 
@@ -194,10 +205,10 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                 }
                 
                 DrawTexturePro(
-                    assets->coinTextures[player->selectedCoin],
+                    assets->coinTextures[coinIndex],
                     (Rectangle){0, 0,
-                                assets->coinTextures[player->selectedCoin].width,
-                                assets->coinTextures[player->selectedCoin].height},
+                                assets->coinTextures[coinIndex].width,
+                                assets->coinTextures[coinIndex].height},
                     (Rectangle){x + slotSize / 2 - coinSize / 2,
                                 boardY + slotSize / 2 - coinSize / 2,
                                 coinSize, coinSize},

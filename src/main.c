@@ -57,12 +57,11 @@ int main(void)
     strncpy(player.username, config.username, sizeof(player.username) - 1);
     player.serverPort = config.serverPort;
 
-    // Append random suffix to username to ensure uniqueness during testing
-    srand(time(NULL) + getpid()); // Seed with time and pid
-    int suffix = rand() % 10000;
-    char unique_name[64];
-    snprintf(unique_name, sizeof(unique_name), "%s_%d", player.username, suffix);
-    strncpy(player.username, unique_name, sizeof(player.username) - 1);
+    // Force a unique username based on PID, ignoring config to prevent issues
+    srand(time(NULL) + getpid());
+    snprintf(player.username, sizeof(player.username), "Player_%d", getpid());
+    // Ensure null termination and no overflow
+    player.username[sizeof(player.username) - 1] = '\0';
     
     // Initialiser les settings depuis la config
     GameSettings settings = {

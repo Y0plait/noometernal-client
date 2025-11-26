@@ -144,30 +144,79 @@ static int set_nonblocking(int fd) {
 static int recv_message_nonblocking(int sock, EMAP_Message *msg_out,
                                     uint8_t *raw_payload, uint16_t *raw_len,
                                     size_t raw_capacity) {
-    uint8_t msg_type;
-    void *payload = NULL;
-    uint16_t payload_len = 0;
+    // 1. Peek header to check if we have at least a full header (6 bytes)
+    uint8_t header_buf[6];
+    ssize_t peek_len = recv(sock, header_buf, sizeof(header_buf), MSG_PEEK);
 
-    int result = emap_recv_packet(sock, &msg_type, &payload, &payload_len);
-    if (result < 0) {
+    if (peek_len < 0) {
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
             return -2; // No data available
         }
         return -1; // Error
     }
+    
+    if (peek_len < (ssize_t)sizeof(header_buf)) {
+        return -2; // Partial header, wait for more
+    }
 
-    if (raw_payload && raw_len && raw_capacity > 0 && payload && payload_len > 0) {
-        size_t copy_len = payload_len;
+    // 2. Decode payload length from header
+    // Header layout: magic[2], version, code, size(uint16_t)
+    // size is at offset 4
+    uint16_t payload_len_net;
+    memcpy(&payload_len_net, &header_buf[4], sizeof(uint16_t));
+    uint16_t payload_len = ntohs(payload_len_net);
+
+    // 3. Check if full packet (header + payload) is available
+    size_t total_len = sizeof(header_buf) + payload_len;
+    
+    // We need to verify that 'total_len' bytes are available.
+    // We can use MSG_PEEK with a larger buffer. 
+    // Max payload is 1024, so 2048 is plenty safe.
+    uint8_t peek_full[2048]; 
+    if (total_len > sizeof(peek_full)) {
+        // Should not happen given EMAP_MAX_PAYLOAD_SIZE, but handle safety
+        return -1; 
+    }
+
+    ssize_t full_peek = recv(sock, peek_full, total_len, MSG_PEEK);
+    
+    if (full_peek < 0) {
+        if (errno == EAGAIN || errno == EWOULDBLOCK) return -2;
+        return -1;
+    }
+    
+    if ((size_t)full_peek < total_len) {
+        return -2; // Full packet not yet arrived
+    }
+
+    // 4. Full packet is available, safe to call emap_recv_packet
+    // emap_recv_packet calls emap_recv_all which loops until it gets everything.
+    // Since we verified it's in the kernel buffer, it should succeed without blocking/EAGAIN.
+    
+    uint8_t msg_type;
+    void *payload = NULL;
+    uint16_t decoded_len = 0;
+
+    int result = emap_recv_packet(sock, &msg_type, &payload, &decoded_len);
+    if (result < 0) {
+        // This might happen if emap_recv_packet fails validation (magic bytes, etc)
+        // In that case, it might have consumed bytes or not. 
+        // If it returns -1, we assume fatal error or protocol mismatch.
+        return -1; 
+    }
+
+    if (raw_payload && raw_len && raw_capacity > 0 && payload && decoded_len > 0) {
+        size_t copy_len = decoded_len;
         if (copy_len > raw_capacity) {
             copy_len = raw_capacity;
         }
         memcpy(raw_payload, payload, copy_len);
         *raw_len = (uint16_t)copy_len;
     } else if (raw_len) {
-        *raw_len = payload_len;
+        *raw_len = decoded_len;
     }
 
-    result = emap_decode_msg(msg_type, payload, payload_len, msg_out);
+    result = emap_decode_msg(msg_type, payload, decoded_len, msg_out);
     if (result < 0 && msg_type == EMAP_MSG_GAME_STATE) {
         // The base decoder expects a zero-length payload, but we forward the raw snapshot.
         msg_out->type = EMAP_MSG_GAME_STATE;
@@ -255,7 +304,14 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
     
     // Expect GENERAL_ACK
     EMAP_Message msg;
-    if (recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0) < 0 ||
+    int res;
+    
+    // Loop until we get a full message or error
+    do {
+        res = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+    } while (res == -2);
+
+    if (res < 0 ||
         msg.type != EMAP_MSG_GENERAL_ACK ||
         msg.data.general_ack.ack_type != EMAP_MESSAGE_ACK_OK) {
         snprintf(client->error_message, sizeof(client->error_message),
@@ -267,7 +323,11 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
     }
     
     // Expect PLAYER_INFO from server
-    if (recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0) < 0 ||
+    do {
+        res = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+    } while (res == -2);
+
+    if (res < 0 ||
         msg.type != EMAP_MSG_PLAYER_INFO) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Failed to receive player info");
@@ -318,7 +378,12 @@ bool NetworkClient_JoinGame(NetworkClient *client) {
     fcntl(client->socket_fd, F_SETFL, fcntl(client->socket_fd, F_GETFL, 0) & ~O_NONBLOCK);
     
     EMAP_Message msg;
-    if (recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0) < 0 ||
+    int res;
+    do {
+        res = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+    } while (res == -2);
+
+    if (res < 0 ||
         msg.type != EMAP_MSG_GENERAL_ACK ||
         msg.data.general_ack.ack_type != EMAP_MESSAGE_ACK_OK) {
         snprintf(client->error_message, sizeof(client->error_message),
