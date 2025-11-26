@@ -56,6 +56,13 @@ int main(void)
     strncpy(player.serverIP, config.serverIP, sizeof(player.serverIP) - 1);
     strncpy(player.username, config.username, sizeof(player.username) - 1);
     player.serverPort = config.serverPort;
+
+    // Append random suffix to username to ensure uniqueness during testing
+    srand(time(NULL) + getpid()); // Seed with time and pid
+    int suffix = rand() % 10000;
+    char unique_name[64];
+    snprintf(unique_name, sizeof(unique_name), "%s_%d", player.username, suffix);
+    strncpy(player.username, unique_name, sizeof(player.username) - 1);
     
     // Initialiser les settings depuis la config
     GameSettings settings = {
@@ -752,7 +759,8 @@ int main(void)
     strncpy(config.playerName, player.name, sizeof(config.playerName) - 1);
     strncpy(config.serverIP, player.serverIP, sizeof(config.serverIP) - 1);
     config.serverPort = player.serverPort;
-    strncpy(config.username, player.username, sizeof(config.username) - 1);
+    // Do not save the randomized username back to config
+    // strncpy(config.username, player.username, sizeof(config.username) - 1);
     
     for (int i = 0; i < 6; i++)
         config.coinOwned[i] = coinOwned[i];

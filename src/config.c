@@ -56,7 +56,7 @@ void InitDefaultConfig(ClientConfig *config)
     
     // Network
     strncpy(config->serverIP, "127.0.0.1", sizeof(config->serverIP) - 1);
-    config->serverPort = 8080;
+    config->serverPort = 5001;
     strncpy(config->username, "Player", sizeof(config->username) - 1);
     
     // Game

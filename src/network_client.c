@@ -367,6 +367,8 @@ bool NetworkClient_WaitForGame(NetworkClient *client, GameState *game) {
             game->gameOver = false;
             game->winner = 0;
             game->selectedSlot = -1;
+            
+            printf("[CLIENT] Received GAME_START. Starting: %s\n", client->is_our_turn ? "YES" : "NO");
 
             emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
             return false;
@@ -410,6 +412,8 @@ bool NetworkClient_SendMove(NetworkClient *client, uint8_t coin_index, uint8_t t
         return false;
     }
     
+    printf("[CLIENT] Sent MOVE: Coin %d -> Pos %d\n", coin_index, target_pos);
+    
     client->waiting_for_ack = true;
     return true;
 }
@@ -443,10 +447,12 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                 if (client->waiting_for_ack) {
                     if (msg.data.general_ack.ack_type == EMAP_MESSAGE_ACK_OK) {
                         client->waiting_for_ack = false;
+                        printf("[CLIENT] Move ACKed OK\n");
                     } else {
                         snprintf(client->error_message, sizeof(client->error_message),
                                  "Move rejected by server");
                         client->waiting_for_ack = false;
+                        printf("[CLIENT] Move REJECTED\n");
                     }
                 }
                 break;
@@ -456,13 +462,17 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                          "Illegal move - try again");
                 client->waiting_for_ack = false;
                 emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                printf("[CLIENT] Received ILLEGAL_PLAY\n");
                 break;
 
             case EMAP_MSG_GAME_STATE:
                 if (raw_len >= 12) {
+                    printf("[CLIENT] Received GAME_STATE: ");
                     for (int i = 0; i < 12 && i < raw_len; ++i) {
                         game->board[i] = raw_payload[i] ? 1 : 0;
+                        printf("%d ", game->board[i]);
                     }
+                    printf("\n");
                     game->selectedSlot = -1;
                 }
                 break;
@@ -471,6 +481,7 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                 client->is_our_turn = (msg.data.play.play_type == EMAP_PLAY_YOUR_TURN);
                 game->currentPlayer = client->is_our_turn ? 1 : -1;
                 emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                printf("[CLIENT] Received PLAY. My turn: %s\n", client->is_our_turn ? "YES" : "NO");
                 break;
 
             case EMAP_MSG_GAME_END:
