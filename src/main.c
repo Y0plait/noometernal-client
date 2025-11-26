@@ -213,7 +213,7 @@ int main(void)
             settings.onlineMatchActive = false;
             settings.onlineState = ONLINE_STATE_IDLE;
             snprintf(settings.onlineStatus, sizeof(settings.onlineStatus),
-                     "Partie terminée");
+                     "Partie terminee");
             NetworkClient_Disconnect(activeClient);
         }
         
