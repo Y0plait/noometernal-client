@@ -14,6 +14,7 @@
 #include "ui/game_screen.h"
 #include "ui/ui_utils.h"
 #include "game_logic.h"
+
 #include "network_client.h"
 #include <raylib.h>
 #include <stdlib.h>
@@ -256,10 +257,10 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         }
         else
         {
-            statusText = "AI THINKING...";
+            statusText = "YOUR TURN...";
         }
 
-        DrawDoomText(assets->doomFont, assets->fontLoaded,
+        DrawDoomText(assets->eternalFont, assets->eternalFontLoaded,
                      statusText ? statusText : "",
                      msgCardX + 40, msgCardY + 30, 32, statusColor);
     }

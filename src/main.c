@@ -179,7 +179,7 @@ int main(void)
                 {
                     settings.onlineState = ONLINE_STATE_IN_GAME;
                     snprintf(settings.onlineStatus, sizeof(settings.onlineStatus),
-                             "Adversaire trouvé !");
+                             "Adversaire trouve !");
                     settings.onlineMatchReady = true;
                 }
                 else if (st == NET_ERROR)
