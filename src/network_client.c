@@ -279,8 +279,6 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
         return false;
     }
     printf("[NETWORK] SO_REUSEPORT set\n");
-#else
-    printf("[NETWORK] SO_REUSEPORT not available on this platform, continuing...\n");
 #endif
     
     // Set non-blocking
