@@ -125,6 +125,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/socket.h>
+#include <sys/select.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -241,24 +242,54 @@ void NetworkClient_Init(NetworkClient *client) {
 
 bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int port,
                           const char *username, PlayerData *player) {
+    printf("[NETWORK] Starting connection to %s:%d as '%s'\n", server_ip, port, username);
+    
     // Create socket
     client->socket_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (client->socket_fd < 0) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Failed to create socket: %s", strerror(errno));
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
         client->state = NET_ERROR;
         return false;
     }
+    printf("[NETWORK] Socket created (fd: %d)\n", client->socket_fd);
     
-    // Set non-blocking
-    if (set_nonblocking(client->socket_fd) < 0) {
+    // macOS/BSD specific: Set SO_REUSEADDR and SO_REUSEPORT
+    int yes = 1;
+    if (setsockopt(client->socket_fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) == -1) {
         snprintf(client->error_message, sizeof(client->error_message),
-                "Failed to set non-blocking: %s", strerror(errno));
+                "Failed to set SO_REUSEADDR: %s", strerror(errno));
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
         close(client->socket_fd);
         client->socket_fd = -1;
         client->state = NET_ERROR;
         return false;
     }
+    printf("[NETWORK] SO_REUSEADDR set\n");
+    
+    if (setsockopt(client->socket_fd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes)) == -1) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                "Failed to set SO_REUSEPORT: %s", strerror(errno));
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
+        close(client->socket_fd);
+        client->socket_fd = -1;
+        client->state = NET_ERROR;
+        return false;
+    }
+    printf("[NETWORK] SO_REUSEPORT set\n");
+    
+    // Set non-blocking
+    if (set_nonblocking(client->socket_fd) < 0) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                "Failed to set non-blocking: %s", strerror(errno));
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
+        close(client->socket_fd);
+        client->socket_fd = -1;
+        client->state = NET_ERROR;
+        return false;
+    }
+    printf("[NETWORK] Socket set to non-blocking\n");
     
     // Connect to server
     struct sockaddr_in server_addr;
@@ -269,46 +300,104 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
     if (inet_pton(AF_INET, server_ip, &server_addr.sin_addr) <= 0) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Invalid server address: %s", server_ip);
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
         close(client->socket_fd);
         client->socket_fd = -1;
         client->state = NET_ERROR;
         return false;
     }
+    printf("[NETWORK] Server address parsed: %s:%d\n", server_ip, port);
     
     client->state = NET_CONNECTING;
     
     int conn_result = connect(client->socket_fd, (struct sockaddr*)&server_addr, sizeof(server_addr));
+    printf("[NETWORK] connect() returned: %d, errno: %d (%s)\n", conn_result, errno, strerror(errno));
+    
     if (conn_result < 0 && errno != EINPROGRESS) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Connection failed: %s", strerror(errno));
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
         close(client->socket_fd);
         client->socket_fd = -1;
         client->state = NET_ERROR;
         return false;
     }
     
-    // For non-blocking, we need to wait for connection
-    // In a real implementation, you'd use select/poll here
-    // For simplicity, we'll set back to blocking for handshake
-    fcntl(client->socket_fd, F_SETFL, fcntl(client->socket_fd, F_GETFL, 0) & ~O_NONBLOCK);
+    printf("[NETWORK] Connection initiated, waiting for completion...\n");
+    
+    // Wait for connection to complete (non-blocking connect needs to be checked)
+    // Use select to wait for the socket to be writable
+    fd_set writefds;
+    FD_ZERO(&writefds);
+    FD_SET(client->socket_fd, &writefds);
+    struct timeval timeout;
+    timeout.tv_sec = 5;  // 5 second timeout
+    timeout.tv_usec = 0;
+    
+    int select_result = select(client->socket_fd + 1, NULL, &writefds, NULL, &timeout);
+    printf("[NETWORK] select() returned: %d\n", select_result);
+    
+    if (select_result <= 0) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                "Connection timeout or failed");
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
+        close(client->socket_fd);
+        client->socket_fd = -1;
+        client->state = NET_ERROR;
+        return false;
+    }
+    
+    // Check if connection was successful
+    int so_error = 0;
+    socklen_t len = sizeof(so_error);
+    if (getsockopt(client->socket_fd, SOL_SOCKET, SO_ERROR, &so_error, &len) < 0) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                "Failed to check connection status");
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
+        close(client->socket_fd);
+        client->socket_fd = -1;
+        client->state = NET_ERROR;
+        return false;
+    }
+    
+    if (so_error != 0) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                "Connection failed: %s", strerror(so_error));
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
+        close(client->socket_fd);
+        client->socket_fd = -1;
+        client->state = NET_ERROR;
+        return false;
+    }
+    
+    printf("[NETWORK] Connection established successfully\n");
     
     // Send CONNECT message
+    printf("[NETWORK] Sending CONNECT message with username: %s\n", username);
     if (emap_helper_send_connect(client->socket_fd, username) < 0) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Failed to send CONNECT message");
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
         close(client->socket_fd);
         client->socket_fd = -1;
         client->state = NET_ERROR;
         return false;
     }
+    printf("[NETWORK] CONNECT message sent\n");
+    
+    // Set to blocking mode for handshake responses
+    printf("[NETWORK] Setting socket to blocking mode for handshake\n");
+    fcntl(client->socket_fd, F_SETFL, fcntl(client->socket_fd, F_GETFL, 0) & ~O_NONBLOCK);
     
     // Expect GENERAL_ACK
     EMAP_Message msg;
     int res;
     
     // Loop until we get a full message or error
+    printf("[NETWORK] Waiting for GENERAL_ACK from server...\n");
     do {
         res = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+        if (res == -2) printf("[NETWORK] No data yet, retrying...\n");
     } while (res == -2);
 
     if (res < 0 ||
@@ -316,26 +405,33 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
         msg.data.general_ack.ack_type != EMAP_MESSAGE_ACK_OK) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Connection refused by server");
+        printf("[NETWORK] ERROR: %s (res=%d, msg.type=%d)\n", client->error_message, res, msg.type);
         close(client->socket_fd);
         client->socket_fd = -1;
         client->state = NET_ERROR;
         return false;
     }
+    printf("[NETWORK] Received GENERAL_ACK OK\n");
     
     // Expect PLAYER_INFO from server
+    printf("[NETWORK] Waiting for PLAYER_INFO from server...\n");
     do {
         res = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+        if (res == -2) printf("[NETWORK] No data yet, retrying...\n");
     } while (res == -2);
 
     if (res < 0 ||
         msg.type != EMAP_MSG_PLAYER_INFO) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Failed to receive player info");
+        printf("[NETWORK] ERROR: %s (res=%d, msg.type=%d)\n", client->error_message, res, msg.type);
         close(client->socket_fd);
         client->socket_fd = -1;
         client->state = NET_ERROR;
         return false;
     }
+    printf("[NETWORK] Received PLAYER_INFO: level=%d, xp=%d, money=%d\n",
+        msg.data.player_info.level, msg.data.player_info.progression, msg.data.player_info.money);
     
     // Update player data from server
     player->level = msg.data.player_info.level;
@@ -343,9 +439,11 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
     player->souls = msg.data.player_info.money;
     
     // Send ACK for PLAYER_INFO
+    printf("[NETWORK] Sending ACK for PLAYER_INFO\n");
     if (emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK) < 0) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Failed to send ACK");
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
         close(client->socket_fd);
         client->socket_fd = -1;
         client->state = NET_ERROR;
@@ -354,8 +452,10 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
     
     // Set back to non-blocking
     set_nonblocking(client->socket_fd);
+    printf("[NETWORK] Socket set back to non-blocking\n");
     
     client->state = NET_CONNECTED;
+    printf("[NETWORK] Connection successful! State: NET_CONNECTED\n");
     return true;
 }
 
@@ -363,24 +463,30 @@ bool NetworkClient_JoinGame(NetworkClient *client) {
     if (client->state != NET_CONNECTED) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Not connected to server");
+        printf("[NETWORK] ERROR: Cannot join game - %s (state=%d)\n", client->error_message, client->state);
         return false;
     }
     
+    printf("[NETWORK] Sending GAME_JOIN request\n");
     // Send GAME_JOIN
     if (emap_helper_send_game_join(client->socket_fd) < 0) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Failed to send GAME_JOIN");
+        printf("[NETWORK] ERROR: %s\n", client->error_message);
         client->state = NET_ERROR;
         return false;
     }
     
+    printf("[NETWORK] Switching to blocking mode for GAME_JOIN ACK\n");
     // Expect GENERAL_ACK (blocking for this critical step)
     fcntl(client->socket_fd, F_SETFL, fcntl(client->socket_fd, F_GETFL, 0) & ~O_NONBLOCK);
     
     EMAP_Message msg;
     int res;
+    printf("[NETWORK] Waiting for GENERAL_ACK for GAME_JOIN...\n");
     do {
         res = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+        if (res == -2) printf("[NETWORK] No data yet, retrying...\n");
     } while (res == -2);
 
     if (res < 0 ||
@@ -388,13 +494,16 @@ bool NetworkClient_JoinGame(NetworkClient *client) {
         msg.data.general_ack.ack_type != EMAP_MESSAGE_ACK_OK) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Game join refused");
+        printf("[NETWORK] ERROR: %s (res=%d, msg.type=%d)\n", client->error_message, res, msg.type);
         set_nonblocking(client->socket_fd);
         client->state = NET_ERROR;
         return false;
     }
+    printf("[NETWORK] Received GENERAL_ACK for GAME_JOIN\n");
     
     set_nonblocking(client->socket_fd);
     client->state = NET_IN_LOBBY;
+    printf("[NETWORK] Joined lobby successfully! State: NET_IN_LOBBY\n");
     return true;
 }
 

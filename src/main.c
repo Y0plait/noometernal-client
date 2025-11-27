@@ -18,6 +18,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <time.h>
+#include <unistd.h> // For getpid()
 
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 800
