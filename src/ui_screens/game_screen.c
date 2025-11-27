@@ -161,17 +161,10 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                         game->selectedSlot = -1;
                     }
                 }
-                else if (MakeMove(game, game->selectedSlot, i))
+                else 
                 {
-                    game->selectedSlot = -1;
-                    CheckGameOver(game);
-                }
-                else if (game->board[i] != 0)
-                {
-                    game->selectedSlot = i;
-                }
-                else
-                {
+                    // Offline mode is disabled/deprecated in this branch as per requirement.
+                    // Logic moved to server.
                     game->selectedSlot = -1;
                 }
             }

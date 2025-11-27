@@ -268,6 +268,7 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
     }
     printf("[NETWORK] SO_REUSEADDR set\n");
     
+#ifdef SO_REUSEPORT
     if (setsockopt(client->socket_fd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes)) == -1) {
         snprintf(client->error_message, sizeof(client->error_message),
                 "Failed to set SO_REUSEPORT: %s", strerror(errno));
@@ -278,6 +279,9 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
         return false;
     }
     printf("[NETWORK] SO_REUSEPORT set\n");
+#else
+    printf("[NETWORK] SO_REUSEPORT not available on this platform, continuing...\n");
+#endif
     
     // Set non-blocking
     if (set_nonblocking(client->socket_fd) < 0) {
@@ -621,7 +625,8 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                 if (client->waiting_for_ack) {
                     if (msg.data.general_ack.ack_type == EMAP_MESSAGE_ACK_OK) {
                         client->waiting_for_ack = false;
-                        printf("[CLIENT] Move ACKed OK\n");
+                        client->is_our_turn = false; // Turn is over after a successful move
+                        printf("[CLIENT] Move ACKed OK. Turn ended.\n");
                     } else {
                         snprintf(client->error_message, sizeof(client->error_message),
                                  "Move rejected by server");
