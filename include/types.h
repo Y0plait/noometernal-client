@@ -66,6 +66,7 @@ typedef struct {
     bool onlineMatchActive;           /**< True while a network match is active/in progress. */
     bool onlineMatchReady;            /**< Signals that the match is ready and the game screen can start. */
     bool onlineMatchCancelRequested;  /**< User-requested cancellation while connecting/waiting. */
+    bool onlineConnectOnly;           /**< If true, only connect to fetch info, do not join game. */
     char onlineStatus[128];           /**< Human-readable status shown on loading/game screens. */
     char onlineError[256];            /**< Last fatal network error description (if any). */
     bool onlineLastMatch;             /**< True when the current/last session was online (used for post-match routing). */
