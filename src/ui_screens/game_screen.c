@@ -126,7 +126,8 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         }
 
         Rectangle slotRect = {x, boardY, slotSize, slotSize};
-        bool isHovered = CheckCollisionPointRec(mp, slotRect);
+            bool isHoveredRaw = CheckCollisionPointRec(mp, slotRect);
+            bool isHovered = isHoveredRaw && canInteract;
 
         if (game && isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && canInteract)
         {
@@ -185,10 +186,6 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                  // Let's just use the player's selected coin preference for rendering.
                  coinIndex = player->selectedCoin; 
             }
-
-            // Force coinIndex to be valid if it's 0 but texture 0 is invalid (should not happen if assets loaded)
-            // Debug: print if coin is being drawn
-            printf("Drawing coin at %d, index %d\n", i, coinIndex);
 
             if (coinIndex >= 0 && coinIndex < 6 &&
                 assets->coinTextures[coinIndex].id > 0)

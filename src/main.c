@@ -174,9 +174,15 @@ int main(void) {
                 NetworkState st = NetworkClient_GetState(activeClient);
                 if (st == NET_IN_GAME) {
                     settings.onlineState = ONLINE_STATE_IN_GAME;
-                    snprintf(settings.onlineStatus, sizeof(settings.onlineStatus),
-                             "Opponent found!");
+                    if (NetworkClient_IsOurTurn(activeClient)) {
+                        snprintf(settings.onlineStatus, sizeof(settings.onlineStatus),
+                                 "YOUR TURN");
+                    } else {
+                        snprintf(settings.onlineStatus, sizeof(settings.onlineStatus),
+                                 "En attente de l'adversaire...");
+                    }
                     settings.onlineMatchReady = true;
+                    settings.onlineMatchActive = true;
                 } else if (st == NET_ERROR) {
                     settings.onlineState = ONLINE_STATE_ERROR;
                     snprintf(settings.onlineError, sizeof(settings.onlineError),
@@ -198,6 +204,14 @@ int main(void) {
                 settings.targetScreen = SCREEN_HOME;
                 settings.isTransitioning = true;
             }
+        }
+
+        if (settings.onlineMatchActive && settings.onlineState == ONLINE_STATE_IN_GAME &&
+            activeClient && settings.onlineError[0] == '\0') {
+            const char *status = NetworkClient_IsOurTurn(activeClient)
+                ? "YOUR TURN"
+                : "En attente de l'adversaire...";
+            snprintf(settings.onlineStatus, sizeof(settings.onlineStatus), "%s", status);
         }
 
         if (activeClient && NetworkClient_GetState(activeClient) == NET_GAME_ENDED && settings.onlineMatchActive) {

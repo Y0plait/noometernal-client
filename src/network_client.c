@@ -145,18 +145,65 @@ static int set_nonblocking(int fd) {
 static int recv_message_nonblocking(int sock, EMAP_Message *msg_out,
                                     uint8_t *raw_payload, uint16_t *raw_len,
                                     size_t raw_capacity) {
-    uint8_t msg_type;
-    void *payload = NULL;
-    uint16_t decoded_len = 0;
+    // 1. Peek header to check if we have at least a full header (6 bytes)
+    uint8_t header_buf[6];
+    ssize_t peek_len = recv(sock, header_buf, sizeof(header_buf), MSG_PEEK);
 
-    // Use emap_recv_packet directly as requested
-    int result = emap_recv_packet(sock, &msg_type, &payload, &decoded_len);
-    
-    if (result < 0) {
+    if (peek_len < 0) {
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
             return -2; // No data available
         }
         return -1; // Error
+    }
+    
+    if (peek_len < (ssize_t)sizeof(header_buf)) {
+        return -2; // Partial header, wait for more
+    }
+
+    // 2. Decode payload length from header
+    // Header layout: magic[2], version, code, size(uint16_t)
+    // size is at offset 4
+    uint16_t payload_len_net;
+    memcpy(&payload_len_net, &header_buf[4], sizeof(uint16_t));
+    uint16_t payload_len = ntohs(payload_len_net);
+
+    // 3. Check if full packet (header + payload) is available
+    size_t total_len = sizeof(header_buf) + payload_len;
+    
+    // We need to verify that 'total_len' bytes are available.
+    // We can use MSG_PEEK with a larger buffer. 
+    // Max payload is 1024, so 2048 is plenty safe.
+    uint8_t peek_full[2048]; 
+    if (total_len > sizeof(peek_full)) {
+        // Should not happen given EMAP_MAX_PAYLOAD_SIZE, but handle safety
+        return -1; 
+    }
+
+    ssize_t full_peek = recv(sock, peek_full, total_len, MSG_PEEK);
+    
+    if (full_peek < 0) {
+        if (errno == EAGAIN || errno == EWOULDBLOCK) return -2;
+        return -1;
+    }
+    
+    if ((size_t)full_peek < total_len) {
+        return -2; // Full packet not yet arrived
+    }
+
+    // 4. Full packet is available, safe to call emap_recv_packet
+    // emap_recv_packet calls emap_recv_all which loops until it gets everything.
+    // Since we verified it's in the kernel buffer, it should succeed without blocking/EAGAIN.
+    
+    uint8_t msg_type;
+    void *payload = NULL;
+    uint16_t decoded_len = 0;
+
+    int result = emap_recv_packet(sock, &msg_type, &payload, &decoded_len);
+    if (result < 0) {
+        // This might happen if emap_recv_packet fails validation (magic bytes, etc)
+        // In that case, it might have consumed bytes or not. 
+        // If it returns -1, we assume fatal error or protocol mismatch.
+        return -1; 
     }
 
     if (raw_payload && raw_len && raw_capacity > 0 && payload && decoded_len > 0) {
@@ -171,6 +218,11 @@ static int recv_message_nonblocking(int sock, EMAP_Message *msg_out,
     }
 
     result = emap_decode_msg(msg_type, payload, decoded_len, msg_out);
+    if (result < 0 && msg_type == EMAP_MSG_GAME_STATE) {
+        // The base decoder expects a zero-length payload, but we forward the raw snapshot.
+        msg_out->type = EMAP_MSG_GAME_STATE;
+        result = 0;
+    }
 
     if (payload) {
         free(payload);
@@ -227,6 +279,8 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
         return false;
     }
     printf("[NETWORK] SO_REUSEPORT set\n");
+#else
+    printf("[NETWORK] SO_REUSEPORT not available on this platform, continuing...\n");
 #endif
     
     // Set non-blocking
@@ -463,52 +517,43 @@ bool NetworkClient_WaitForGame(NetworkClient *client, GameState *game) {
     }
 
     EMAP_Message msg;
-    int result;
-    
-    // Loop to process all pending messages (drain queue)
-    do {
-        result = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+    int result = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
 
-        if (result == -2) {
-            return true; // Still waiting (no more data)
-        }
+    if (result == -2) {
+        return true; // Still waiting
+    }
 
-        if (result < 0) {
-            snprintf(client->error_message, sizeof(client->error_message),
-                    "Error while waiting for game");
-            client->state = NET_ERROR;
+    if (result < 0) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                 "Error while waiting for game");
+        client->state = NET_ERROR;
+        return false;
+    }
+
+    switch (msg.type) {
+        case EMAP_MSG_GAME_WAIT:
+            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+            return true;
+
+        case EMAP_MSG_GAME_START:
+            client->is_our_turn = (msg.data.game_start.is_starting == EMAP_PLAY_YOUR_TURN);
+            client->state = NET_IN_GAME;
+            client->waiting_for_ack = false;
+
+            memset(game->board, 0, sizeof(game->board));
+            game->currentPlayer = client->is_our_turn ? 1 : -1;
+            game->gameOver = false;
+            game->winner = 0;
+            game->selectedSlot = -1;
+            
+            printf("[CLIENT] Received GAME_START. Starting: %s\n", client->is_our_turn ? "YES" : "NO");
+
+            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
             return false;
-        }
 
-        switch (msg.type) {
-            case EMAP_MSG_GAME_WAIT:
-                // Send ACK to satisfy server, but rely on server-side delay to prevent flood
-                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
-                break;
-
-            case EMAP_MSG_GAME_START:
-                client->is_our_turn = (msg.data.game_start.is_starting == EMAP_PLAY_YOUR_TURN);
-                client->state = NET_IN_GAME;
-                client->waiting_for_ack = false;
-
-                memset(game->board, 0, sizeof(game->board));
-                game->currentPlayer = client->is_our_turn ? 1 : -1;
-                game->gameOver = false;
-                game->winner = 0;
-                game->selectedSlot = -1;
-                
-                printf("[CLIENT] Received GAME_START. Starting: %s\n", client->is_our_turn ? "YES" : "NO");
-
-                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
-                return false; // Game started!
-
-            default:
-                // Ignore other messages while waiting
-                break;
-        }
-    } while (result >= 0);
-
-    return true;
+        default:
+            return true;
+    }
 }
 
 bool NetworkClient_SendMove(NetworkClient *client, uint8_t coin_index, uint8_t target_pos) {
@@ -603,7 +648,7 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                 if (raw_len >= 12) {
                     printf("[CLIENT] Received GAME_STATE: ");
                     for (int i = 0; i < 12 && i < raw_len; ++i) {
-                        game->board[i] = raw_payload[i] ? 1 : 0;
+                        game->board[i] = raw_payload[i];
                         printf("%d ", game->board[i]);
                     }
                     printf("\n");
