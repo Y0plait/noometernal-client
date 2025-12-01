@@ -1,8 +1,3 @@
----
-
-stages:
-  - docker
-
 docker-image:
   stage: docker
   image: docker:27
@@ -12,49 +7,68 @@ docker-image:
     DOCKER_TLS_CERTDIR: ""
     DOCKER_HOST: tcp://docker:2375
   script:
-    # 1) Detect Dockerfile changes between commits
-    - echo "Checking if Dockerfile changed..."
+    # 1) Detect Dockerfile changes
     - |
+      echo "Checking if Dockerfile changed..."
       if [ -z "$CI_COMMIT_BEFORE_SHA" ] || [ "$CI_COMMIT_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+        echo "No previous commit info → forcing build."
         CHANGED=true
       else
         if git diff --name-only "$CI_COMMIT_BEFORE_SHA" "$CI_COMMIT_SHA" | grep -q "^Dockerfile"; then
+          echo "Dockerfile changed → will build a new image."
           CHANGED=true
         else
+          echo "Dockerfile unchanged → will try to reuse latest image."
           CHANGED=false
         fi
       fi
 
-    # 2) Registry name
-    - export IMAGE_NAME="$CI_REGISTRY_IMAGE/app"
+    # 2) Show registry info
+    - echo "Registry: $CI_REGISTRY"
+    - echo "Project image: $CI_REGISTRY_IMAGE"
 
     # 3) Login to GitLab registry
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
 
-    # 4) If changed -> build new image with datetime tag
+    # 4) Build/pull logic with datetime tags
     - |
+      IMAGE_NAME="$CI_REGISTRY_IMAGE"
+
       if [ "$CHANGED" = true ]; then
+        # --- Dockerfile changed → build & push new datetime-tagged image ---
         TAG=$(date -u +"%Y%m%d-%H%M%S")
-        export IMAGE_TAG="$TAG"
-        echo "Building new image tag: $IMAGE_TAG"
+        IMAGE_TAG="$TAG"
+        echo "Building new image: $IMAGE_NAME:$IMAGE_TAG"
 
         docker build -t "$IMAGE_NAME:$IMAGE_TAG" .
         docker push "$IMAGE_NAME:$IMAGE_TAG"
 
-        # Optionally update latest
+        echo "Tagging and pushing as latest..."
         docker tag "$IMAGE_NAME:$IMAGE_TAG" "$IMAGE_NAME:latest"
         docker push "$IMAGE_NAME:latest"
 
       else
-        echo "Dockerfile unchanged — using existing latest"
-        export IMAGE_TAG="latest"
+        # --- Dockerfile unchanged → try to reuse latest ---
+        IMAGE_TAG="latest"
+        echo "Trying to pull existing $IMAGE_NAME:$IMAGE_TAG"
+        if docker pull "$IMAGE_NAME:$IMAGE_TAG"; then
+          echo "Successfully pulled $IMAGE_NAME:$IMAGE_TAG, no rebuild needed."
+        else
+          echo "latest not found in registry → building new image instead."
+          TAG=$(date -u +"%Y%m%d-%H%M%S")
+          IMAGE_TAG="$TAG"
+          echo "Building new image: $IMAGE_NAME:$IMAGE_TAG"
 
-        # Ensure image locally for later stages (if needed)
-        docker pull "$IMAGE_NAME:latest" || echo "Warning: latest not found"
+          docker build -t "$IMAGE_NAME:$IMAGE_TAG" .
+          docker push "$IMAGE_NAME:$IMAGE_TAG"
+
+          echo "Tagging and pushing as latest..."
+          docker tag "$IMAGE_NAME:$IMAGE_TAG" "$IMAGE_NAME:latest"
+          docker push "$IMAGE_NAME:latest"
+        fi
       fi
 
-    # 5) Store tag for other jobs
-    - echo "$IMAGE_TAG" > image_tag_used
+      echo "$IMAGE_TAG" > image_tag_used
 
   artifacts:
     paths:
