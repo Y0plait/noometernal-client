@@ -1,6 +1,7 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+#include <stdbool.h>
 #include "raylib.h"
 #include "../lib/raylib-media/src/raymedia.h"
 
@@ -30,7 +31,6 @@ typedef enum {
 
 // ===== PLAYER DATA =====
 typedef struct {
-    char name[32];
     int level;
     int xp;
     int maxXP;
@@ -39,6 +39,8 @@ typedef struct {
     char serverIP[64];
     char username[32];
     int serverPort;
+    bool ownedSkins[6];
+    bool profileReady;
 } PlayerData;
 
 // ===== GAME STATE =====

@@ -47,23 +47,20 @@ int main(void) {
     GameScreen currentScreen = SCREEN_INTRO;
     float transitionAlpha = 0.0f;
     
-    // Initialize player from config
-    PlayerData player = {
-        .level = config.playerLevel,
-        .xp = config.playerXP,
-        .maxXP = config.playerMaxXP,
-        .souls = config.playerSouls,
-        .selectedCoin = config.selectedCoin
-    };
-    strncpy(player.name, config.playerName, sizeof(player.name) - 1);
-    strncpy(player.serverIP, config.serverIP, sizeof(player.serverIP) - 1);
-    strncpy(player.username, config.username, sizeof(player.username) - 1);
+    // Initialize player from config/defaults (live data comes from server once connected)
+    PlayerData player = {0};
+    player.level = 1;
+    player.maxXP = 1000;
+    player.souls = 0;
+    player.selectedCoin = 0;
     player.serverPort = config.serverPort;
+    strncpy(player.serverIP, config.serverIP, sizeof(player.serverIP) - 1);
 
-    char init_username[] = "test";
-    strcpy(player.username, init_username);
-    // Ensure null termination and no overflow
+    const char *envUser = getenv("USER");
+    strncpy(player.username, envUser ? envUser : "SLAYER", sizeof(player.username) - 1);
     player.username[sizeof(player.username) - 1] = '\0';
+    player.ownedSkins[0] = true;
+    player.profileReady = false;
     
     // Initialize settings from config
     GameSettings settings = {
@@ -96,10 +93,6 @@ int main(void) {
     bool showSettings = false;
     
     float loadingProgress = 0.0f;
-    bool coinOwned[6];
-    for (int i = 0; i < 6; i++) {
-        coinOwned[i] = config.coinOwned[i];
-    }
     int coinPrices[6] = {0, 100, 150, 200, 250, 300};
     int currentShopCoin = 0;
     
@@ -377,7 +370,7 @@ int main(void) {
                             ClearBackground((Color){20, 20, 30, 255});
                         }
                         
-                        DrawShopScreen(&assets, &player, &currentScreen, coinOwned, coinPrices, &currentShopCoin, &settings);
+                        DrawShopScreen(&assets, &player, &currentScreen, coinPrices, &currentShopCoin, &settings);
                         break;
                     
                     case SCREEN_LOADING:
@@ -446,18 +439,8 @@ int main(void) {
     config.showFPS = settings.showFPS;
     config.musicEnabled = settings.musicEnabled;
     
-    config.playerLevel = player.level;
-    config.playerXP = player.xp;
-    config.playerMaxXP = player.maxXP;
-    config.playerSouls = player.souls;
-    config.selectedCoin = player.selectedCoin;
-    strncpy(config.playerName, player.name, sizeof(config.playerName) - 1);
     strncpy(config.serverIP, player.serverIP, sizeof(config.serverIP) - 1);
     config.serverPort = player.serverPort;
-    
-    for (int i = 0; i < 6; i++) {
-        config.coinOwned[i] = coinOwned[i];
-    }
     
     SaveConfig(&config, CONFIG_FILE);
 

@@ -10,7 +10,6 @@
  * @param assets Pointer to the loaded asset pack containing textures and fonts.
  * @param player Pointer to the current player's data (souls count, selected coin).
  * @param currentScreen Pointer to the current game screen (used for transitions).
- * @param coinOwned Boolean array indicating ownership state for each coin skin.
  * @param coinPrices Integer array specifying the price for each coin skin.
  * @param currentCoin Pointer to the index of the currently highlighted coin in the gallery.
  * @param settings Pointer to game settings, used to trigger screen transitions.
@@ -24,7 +23,7 @@
    ============================================================ */
 
 void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen,
-                    bool coinOwned[6], int coinPrices[6], int *currentCoin, GameSettings *settings)
+                    int coinPrices[6], int *currentCoin, GameSettings *settings)
 {
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 140});
 
@@ -66,7 +65,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         
         bool isSelected = (i == *currentCoin);
         bool isHovered = CheckCollisionPointRec(mp, thumbHitbox);
-        bool isOwned = coinOwned[i];
+        bool isOwned = player->ownedSkins[i];
         
         // Cadre de la miniature avec effet de sélection
         Color borderColor;
@@ -167,7 +166,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int btnY = 800 - btnHeight;
 
     
-    if (coinOwned[*currentCoin])
+    if (player->ownedSkins[*currentCoin])
     {
         if (player->selectedCoin == *currentCoin)
         {
@@ -250,7 +249,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, buyHitbox) && canAfford)
         {
             player->souls -= coinPrices[*currentCoin];
-            coinOwned[*currentCoin] = true;
+            player->ownedSkins[*currentCoin] = true;
             player->selectedCoin = *currentCoin;
         }
     }

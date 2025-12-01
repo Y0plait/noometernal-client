@@ -78,9 +78,9 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     DrawRectangleLinesEx((Rectangle){cardX + 4, cardY + 4, cardW - 8, cardH - 8}, 2, 
                         (Color){180, 40, 0, (unsigned char)(200 * transitionAlpha)});
 
-    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name,
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->username,
                  cardX + 18, cardY + 18, 48, (Color){60, 0, 0, (unsigned char)(255 * transitionAlpha)});
-    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name,
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->username,
                  cardX + 15, cardY + 15, 48, (Color){255, 69, 0, (unsigned char)(255 * transitionAlpha)});
 
     // Username et Server IP (sous le nom)
