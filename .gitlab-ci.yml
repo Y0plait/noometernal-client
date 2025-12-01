@@ -1,48 +1,57 @@
-stages:
-  - build
-  - docs
-  - deploy
-
-variables:
-  GIT_SUBMODULE_STRATEGY: recursive
-
-build-job:
-  stage: build
-  image: xarnia/alpine-doxygen
-  before_script:
-    - apk update
-    - apk add build-base git cmake mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev wayland-dev xorgproto ffmpeg ffmpeg-dev
+docker-image:
+  stage: docker
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: tcp://docker:2375
   script:
-    - make
+    # 1) Detect Dockerfile changes between commits
+    - echo "Checking if Dockerfile changed..."
+    - |
+      if [ -z "$CI_COMMIT_BEFORE_SHA" ] || [ "$CI_COMMIT_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+        CHANGED=true
+      else
+        if git diff --name-only "$CI_COMMIT_BEFORE_SHA" "$CI_COMMIT_SHA" | grep -q "^Dockerfile"; then
+          CHANGED=true
+        else
+          CHANGED=false
+        fi
+      fi
+
+    # 2) Registry name
+    - export IMAGE_NAME="$CI_REGISTRY_IMAGE/app"
+
+    # 3) Login to GitLab registry
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+
+    # 4) If changed -> build new image with datetime tag
+    - |
+      if [ "$CHANGED" = true ]; then
+        TAG=$(date -u +"%Y%m%d-%H%M%S")
+        export IMAGE_TAG="$TAG"
+        echo "Building new image tag: $IMAGE_TAG"
+
+        docker build -t "$IMAGE_NAME:$IMAGE_TAG" .
+        docker push "$IMAGE_NAME:$IMAGE_TAG"
+
+        # Optionally update latest
+        docker tag "$IMAGE_NAME:$IMAGE_TAG" "$IMAGE_NAME:latest"
+        docker push "$IMAGE_NAME:latest"
+
+      else
+        echo "Dockerfile unchanged — using existing latest"
+        export IMAGE_TAG="latest"
+
+        # Ensure image locally for later stages (if needed)
+        docker pull "$IMAGE_NAME:latest" || echo "Warning: latest not found"
+      fi
+
+    # 5) Store tag for other jobs
+    - echo "$IMAGE_TAG" > image_tag_used
+
   artifacts:
     paths:
-      - output/
+      - image_tag_used
     expire_in: 1 week
-
-docs-job:
-  stage: docs
-  image: xarnia/alpine-doxygen
-  before_script:
-    - apk update
-    - apk add doxygen graphviz
-    - if [ ! -f Doxyfile ]; then doxygen -g Doxyfile; fi
-    - sed -i 's|^OUTPUT_DIRECTORY.*|OUTPUT_DIRECTORY = docs|' Doxyfile
-    - sed -i 's|^GENERATE_HTML .*|GENERATE_HTML = YES|' Doxyfile
-    - sed -i 's|^HTML_OUTPUT .*|HTML_OUTPUT = html|' Doxyfile
-  script:
-    - make doc
-  artifacts:
-    paths:
-      - docs/html
-    expire_in: 1 week
-
-pages:
-  stage: deploy
-  script:
-    - mkdir public
-    - cp -r docs/html/* public/
-  artifacts:
-    paths:
-      - public
-  only:
-    - main
