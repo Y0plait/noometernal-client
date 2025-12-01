@@ -1,3 +1,8 @@
+---
+
+stages:
+  - docker
+
 docker-image:
   stage: docker
   image: docker:27
