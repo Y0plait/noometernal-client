@@ -463,43 +463,52 @@ bool NetworkClient_WaitForGame(NetworkClient *client, GameState *game) {
     }
 
     EMAP_Message msg;
-    int result = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+    int result;
+    
+    // Loop to process all pending messages (drain queue)
+    do {
+        result = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
 
-    if (result == -2) {
-        return true; // Still waiting
-    }
+        if (result == -2) {
+            return true; // Still waiting (no more data)
+        }
 
-    if (result < 0) {
-        snprintf(client->error_message, sizeof(client->error_message),
-                 "Error while waiting for game");
-        client->state = NET_ERROR;
-        return false;
-    }
-
-    switch (msg.type) {
-        case EMAP_MSG_GAME_WAIT:
-            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
-            return true;
-
-        case EMAP_MSG_GAME_START:
-            client->is_our_turn = (msg.data.game_start.is_starting == EMAP_PLAY_YOUR_TURN);
-            client->state = NET_IN_GAME;
-            client->waiting_for_ack = false;
-
-            memset(game->board, 0, sizeof(game->board));
-            game->currentPlayer = client->is_our_turn ? 1 : -1;
-            game->gameOver = false;
-            game->winner = 0;
-            game->selectedSlot = -1;
-            
-            printf("[CLIENT] Received GAME_START. Starting: %s\n", client->is_our_turn ? "YES" : "NO");
-
-            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+        if (result < 0) {
+            snprintf(client->error_message, sizeof(client->error_message),
+                    "Error while waiting for game");
+            client->state = NET_ERROR;
             return false;
+        }
 
-        default:
-            return true;
-    }
+        switch (msg.type) {
+            case EMAP_MSG_GAME_WAIT:
+                // Send ACK to satisfy server, but rely on server-side delay to prevent flood
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                break;
+
+            case EMAP_MSG_GAME_START:
+                client->is_our_turn = (msg.data.game_start.is_starting == EMAP_PLAY_YOUR_TURN);
+                client->state = NET_IN_GAME;
+                client->waiting_for_ack = false;
+
+                memset(game->board, 0, sizeof(game->board));
+                game->currentPlayer = client->is_our_turn ? 1 : -1;
+                game->gameOver = false;
+                game->winner = 0;
+                game->selectedSlot = -1;
+                
+                printf("[CLIENT] Received GAME_START. Starting: %s\n", client->is_our_turn ? "YES" : "NO");
+
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                return false; // Game started!
+
+            default:
+                // Ignore other messages while waiting
+                break;
+        }
+    } while (result >= 0);
+
+    return true;
 }
 
 bool NetworkClient_SendMove(NetworkClient *client, uint8_t coin_index, uint8_t target_pos) {
@@ -599,6 +608,7 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                     }
                     printf("\n");
                     game->selectedSlot = -1;
+                    emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
                 }
                 break;
 

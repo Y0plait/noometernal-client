@@ -186,6 +186,10 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                  coinIndex = player->selectedCoin; 
             }
 
+            // Force coinIndex to be valid if it's 0 but texture 0 is invalid (should not happen if assets loaded)
+            // Debug: print if coin is being drawn
+            printf("Drawing coin at %d, index %d\n", i, coinIndex);
+
             if (coinIndex >= 0 && coinIndex < 6 &&
                 assets->coinTextures[coinIndex].id > 0)
             {

@@ -60,9 +60,8 @@ int main(void) {
     strncpy(player.username, config.username, sizeof(player.username) - 1);
     player.serverPort = config.serverPort;
 
-    // Force a unique username based on PID, ignoring config to prevent issues
-    srand(time(NULL) + getpid());
-    snprintf(player.username, sizeof(player.username), "Player_%d", getpid());
+    char init_username[] = "test";
+    strcpy(player.username, init_username);
     // Ensure null termination and no overflow
     player.username[sizeof(player.username) - 1] = '\0';
     

@@ -100,8 +100,9 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     // XP Logic (Modulo System)
     int xpPerLevel = 1000;
-    int currentLevel = (player->xp / xpPerLevel) + 1;
-    int currentXP = player->xp % xpPerLevel;
+    int currentLevel = player->level;
+    if (currentLevel < 1) currentLevel = 1;
+    int currentXP = player->xp;
     int maxXP = xpPerLevel;
 
     // Niveau
@@ -179,6 +180,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
 
     // === SETTINGS BUTTON (Top Right) ===
+    Vector2 mp = GetMousePosition();
     int settingsBtnSize = 60;
     int settingsBtnX = 1600 - settingsBtnSize - 30;
     int settingsBtnY = 30;
@@ -204,7 +206,6 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int wifiBtnX = settingsBtnX - wifiBtnSize - 20; // 20px spacing
     int wifiBtnY = 30;
     Rectangle wifiBtnRect = {wifiBtnX, wifiBtnY, wifiBtnSize, wifiBtnSize};
-    Vector2 mp = GetMousePosition();
     bool wifiHover = CheckCollisionPointRec(mp, wifiBtnRect);
 
     // Draw WiFi Icon Button
