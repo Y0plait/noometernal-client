@@ -13,6 +13,7 @@
  * @param game Pointer to the GameState instance to reset.
  */
 #include "game_logic.h"
+#include "types.h"
 
 // Initialize the game board
 void InitGameBoard(GameState* game) {
