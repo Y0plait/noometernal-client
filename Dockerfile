@@ -1,30 +1,10 @@
-FROM debian:bookworm-slim
+FROM alpine:latest
 
-# Build environment for NoomEternal-Client
-# Install build dependencies
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    cmake \
-    pkg-config \
-    git \
-    libavcodec-dev \
-    libavformat-dev \
-    libavutil-dev \
-    libswresample-dev \
-    libswscale-dev \
-    libx11-dev \
-    libxrandr-dev \
-    libxcursor-dev \
-    libxi-dev \
-    libxinerama-dev \
-    libxext-dev \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache gcc make cmake ffmpeg
 
-WORKDIR /app
+COPY . /client-code
 
-# Copy project files
-COPY . .
+WORKDIR /client-code
 
-# Build the project
-RUN make all
-
+# docker build -t registry.gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client .
+# docker push registry.gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client
