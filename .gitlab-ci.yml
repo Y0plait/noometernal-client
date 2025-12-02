@@ -1,3 +1,37 @@
+/**
+ * @file .gitlab-ci.yml
+ * @brief GitLab CI/CD Pipeline Configuration for NoomEternal Client
+ * 
+ * @details
+ * This pipeline orchestrates the complete build, documentation, and release workflow
+ * for the NoomEternal Client project. It includes the following stages:
+ * 
+ * - **docker-build**: Builds and pushes a Docker image containing all build dependencies
+ * - **build**: Compiles the project for x86_64 architecture using the Docker image
+ * - **docs**: Generates Doxygen documentation with graphviz diagrams
+ * - **pages**: Publishes generated HTML documentation to GitLab Pages (main/master only)
+ * - **release**: Creates GitLab releases with artifacts for both architectures (tags only)
+ * 
+ * @section architecture Architecture Support
+ * - **AMD64 (x86_64)**: Primary architecture, built in standard build stage
+ * - **ARM64**: Cross-compiled in build-arm64 stage using buildah on Alpine Linux
+ * 
+ * @section dependencies Dependencies
+ * - Docker 24.0.5 for image building and pushing
+ * - Buildah for ARM64 cross-compilation
+ * - Doxygen and Graphviz for documentation generation
+ * - Git for repository management and submodule initialization
+ * - Make build system for compilation
+ * 
+ * @section artifacts Build Artifacts
+ * - **build/noometernal-client**: AMD64 executable (1 day retention)
+ * - **build-arm64/noometernal-client**: ARM64 executable (30 days retention)
+ * - **output/html**: Doxygen documentation (30 days retention)
+ * - **public**: GitLab Pages content (infinite retention)
+ * 
+ * @note GitLab credentials are configured for git submodule authentication
+ * @warning Contains hardcoded GitLab access token - should use CI/CD variables in production
+ */
 ---
 stages:
   - docker-build
@@ -136,10 +170,7 @@ build-arm64:
       EOF
     - buildah build -f Dockerfile.arm64 -t "$FQ_IMAGE_NAME" .
     - buildah push "$FQ_IMAGE_NAME"
-    - |
-      CONTAINER=$(buildah from "$FQ_IMAGE_NAME")
-      buildah copy "$CONTAINER" /build/build/noometernal-client build-arm64/noometernal-client || buildah copy "$CONTAINER" build/noometernal-client build-arm64/noometernal-client
-      buildah unmount "$CONTAINER" || true
+    - buildah run "$FQ_IMAGE_NAME" cat /build/build/noometernal-client > build-arm64/noometernal-client
   artifacts:
     paths:
       - build-arm64/noometernal-client
