@@ -1,6 +1,6 @@
 FROM alpine:latest
 
-RUN apk add --no-cache gcc make cmake ffmpeg git curl ssh
+RUN apk add --no-cache gcc make cmake ffmpeg git curl
 
 COPY . /client-code
 
