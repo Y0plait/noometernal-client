@@ -13,6 +13,8 @@ build-project:
       libswresample-dev libswscale-dev libx11-dev
       libxrandr-dev libxcursor-dev libxi-dev
       libxinerama-dev libxext-dev
+    - git config --global url."https://oauth2:${EMAP_PULL_TOKEN}@${CI_SERVER_HOST}".insteadOf
+      "https://${CI_SERVER_HOST}"
     - git submodule update --init --recursive
     - make clean-all
     - make all
