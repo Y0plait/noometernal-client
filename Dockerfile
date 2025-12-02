@@ -1,6 +1,16 @@
 FROM alpine:latest
 
-RUN apk add --no-cache gcc make cmake ffmpeg git curl
+RUN apk add --no-cache \
+    gcc \
+    musl-dev \
+    make \
+    cmake \
+    ffmpeg \
+    ffmpeg-dev \
+    git \
+    curl \
+    pkgconfig \
+    linux-headers
 
 COPY . /client-code
 
