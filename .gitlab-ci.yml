@@ -2,12 +2,14 @@
 stages:
   - docker-build
 
-docker-build:
-  image: $CI_REGISTRY/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/docker:24.0.5-cli
-  services:
-    - name: $CI_REGISTRY/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/docker:24.0.5-dind
-      alias: docker
+build:
+  image: docker:24.0.5-cli
   stage: docker-build
+  services:
+    - docker:24.0.5-dind
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   script:
-    - docker build -t my-docker-image .
-    - docker run my-docker-image /script/to/run/tests
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker build -t $IMAGE_TAG .
+    - docker push $IMAGE_TAG
