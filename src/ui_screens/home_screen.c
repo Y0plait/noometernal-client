@@ -20,8 +20,7 @@
    ====================== HOME SCREEN FIX ======================
    ============================================================ */
 
-void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, float transitionAlpha, GameSettings *settings)
-{
+void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, float transitionAlpha, GameSettings *settings) {
     // --- Input State Management ---
     static bool showConnectionPopup = false;
     static bool showSettingsPopup = false;
@@ -84,14 +83,12 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                  cardX + 15, cardY + 15, 48, (Color){255, 69, 0, (unsigned char)(255 * transitionAlpha)});
 
     // Username et Server IP (sous le nom)
-    if (assets->eternalFontLoaded)
-    {
+    if (assets->eternalFontLoaded) {
         DrawTextEx(assets->eternalFont, TextFormat("%s @ %s", player->username, player->serverIP),
                    (Vector2){cardX + 15, cardY + 50}, 18, 0.9f, 
                    (Color){180, 180, 180, (unsigned char)(255 * transitionAlpha)});
     }
-    else
-    {
+    else {
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      TextFormat("%s @ %s", player->username, player->serverIP),
                      cardX + 15, cardY + 50, 18, 
@@ -106,15 +103,13 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int maxXP = xpPerLevel;
 
     // Niveau
-    if (assets->eternalFontLoaded)
-    {
+    if (assets->eternalFontLoaded) {
         DrawTextEx(assets->eternalFont, "LVL", (Vector2){cardX + 15, cardY + 75},
                    24, 1.2f, (Color){150, 150, 150, (unsigned char)(255 * transitionAlpha)});
         DrawTextEx(assets->eternalFont, TextFormat("%d", currentLevel),
                    (Vector2){cardX + 75, cardY + 70}, 32, 1.6f, (Color){255, 200, 0, (unsigned char)(255 * transitionAlpha)});
     }
-    else
-    {
+    else {
         DrawDoomText(assets->doomFont, assets->fontLoaded, "LVL",
                      cardX + 15, cardY + 75, 24, (Color){150, 150, 150, (unsigned char)(255 * transitionAlpha)});
         DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -155,16 +150,14 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                  (Color){255, 69, 0, (unsigned char)(150 * transitionAlpha)});
 
     // SOULS
-    if (assets->eternalFontLoaded)
-    {
+    if (assets->eternalFontLoaded) {
         DrawTextEx(assets->eternalFont, "SOULS", (Vector2){cardX + 15, cardY + 185},
                    26, 1.3f, (Color){150, 120, 0, (unsigned char)(255 * transitionAlpha)});
         DrawTextEx(assets->eternalFont, TextFormat("%d", player->souls),
                    (Vector2){cardX + 140, cardY + 180},
                    36, 1.8f, (Color){255, 215, 0, (unsigned char)(255 * transitionAlpha)});
     }
-    else
-    {
+    else {
         DrawDoomText(assets->doomFont, assets->fontLoaded, "SOULS",
                      cardX + 15, cardY + 185, 26, (Color){150, 120, 0, (unsigned char)(255 * transitionAlpha)});
         DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -172,8 +165,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                      cardX + 140, cardY + 180, 36, (Color){255, 215, 0, (unsigned char)(255 * transitionAlpha)});
     }
 
-    for (int i = 0; i < 3; i++)
-    {
+    for (int i = 0; i < 3; i++) {
         int px = cardX + cardW - 30 - i * 15;
         int py = cardY + 195 + (int)(sinf(GetTime() * 2 + i) * 5);
         DrawCircle(px, py, 3, (Color){255, 215, 0, (unsigned char)((150 - i * 30) * transitionAlpha)});
@@ -228,8 +220,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int centerY = 800 / 2;
     int coinDisplaySize = 500;
 
-    if (assets->coinTextures[player->selectedCoin].id > 0)
-    {
+    if (assets->coinTextures[player->selectedCoin].id > 0) {
         Rectangle src = {0, 0,
             assets->coinTextures[player->selectedCoin].width,
             assets->coinTextures[player->selectedCoin].height};
@@ -271,8 +262,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     Rectangle playHitbox = GetCenteredHitbox(playBtn, 0.4f);
 
     // DRAW SHOP
-    if (assets->btnShop.id)
-    {
+    if (assets->btnShop.id) {
         Color shopTint = CheckCollisionPointRec(mp, shopHitbox) ? 
             (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} : 
             (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)};
@@ -284,8 +274,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             0,
             shopTint);
     }
-    else
-    {
+    else {
         DrawRectangleLinesEx(shopBtn, 3, (Color){255, 203, 0, (unsigned char)(255 * transitionAlpha)});
         DrawDoomText(assets->doomFont, assets->fontLoaded, "SHOP",
                      shopBtn.x + btnWidth / 2 - 60,
@@ -296,8 +285,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // DRAW PLAY
     bool canLaunchOnline = settings && settings->onlineState == ONLINE_STATE_IDLE;
 
-    if (assets->btnPlay.id)
-    {
+    if (assets->btnPlay.id) {
         bool hovered = CheckCollisionPointRec(mp, playHitbox);
         Color playTint = hovered && canLaunchOnline ?
             (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} :
@@ -310,8 +298,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             0,
             playTint);
     }
-    else
-    {
+    else {
         Color border = canLaunchOnline ? (Color){255, 165, 0, (unsigned char)(255 * transitionAlpha)}
                                        : (Color){120, 120, 120, (unsigned char)(255 * transitionAlpha)};
         DrawRectangleLinesEx(playBtn, 4, border);
@@ -322,8 +309,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
 
     // INTERACTIONS avec hitboxes réduites
-    if (canLaunchOnline && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playHitbox))
-    {
+    if (canLaunchOnline && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playHitbox)) {
         settings->targetScreen = SCREEN_LOADING;
         settings->isTransitioning = true;
         *loadingProgress = 0.0f;
@@ -339,8 +325,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
 
     const char *statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
-    if (statusText[0] != '\0')
-    {
+    if (statusText[0] != '\0') {
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      statusText,
                      1600 / 2 - 350,
@@ -349,8 +334,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                      settings->onlineError[0] ? RED : ORANGE);
     }
 
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopHitbox))
-    {
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopHitbox)) {
         settings->targetScreen = SCREEN_SHOP;
         settings->isTransitioning = true;
     }

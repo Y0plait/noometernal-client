@@ -39,8 +39,7 @@
 #include <string.h>
 
 // Initialiser la configuration avec des valeurs par défaut
-void InitDefaultConfig(ClientConfig *config)
-{
+void InitDefaultConfig(ClientConfig *config) {
     config->musicVolume = 0.5f;
     config->sfxVolume = 0.7f;
     config->musicEnabled = true;
@@ -52,11 +51,9 @@ void InitDefaultConfig(ClientConfig *config)
 }
 
 // Charger la configuration depuis un fichier INI
-bool LoadConfig(ClientConfig *config, const char *filename)
-{
+bool LoadConfig(ClientConfig *config, const char *filename) {
     FILE *file = fopen(filename, "r");
-    if (!file)
-    {
+    if (!file) {
         printf("Config file not found, using defaults: %s\n", filename);
         InitDefaultConfig(config);
         return false;
@@ -65,8 +62,7 @@ bool LoadConfig(ClientConfig *config, const char *filename)
     char line[256];
     char section[64] = "";
     
-    while (fgets(line, sizeof(line), file))
-    {
+    while (fgets(line, sizeof(line), file)) {
         // Enlever le retour à la ligne
         line[strcspn(line, "\r\n")] = 0;
         
@@ -75,11 +71,9 @@ bool LoadConfig(ClientConfig *config, const char *filename)
             continue;
         
         // Détecter une section [Section]
-        if (line[0] == '[')
-        {
+        if (line[0] == '[') {
             char *end = strchr(line, ']');
-            if (end)
-            {
+            if (end) {
                 *end = '\0';
                 strncpy(section, line + 1, sizeof(section) - 1);
             }
@@ -100,24 +94,19 @@ bool LoadConfig(ClientConfig *config, const char *filename)
         while (*value == ' ' || *value == '\t') value++;
         
         // Parser selon la section
-        if (strcmp(section, "Audio") == 0)
-        {
+        if (strcmp(section, "Audio") == 0) {
             if (strcmp(key, "MusicVolume") == 0)
                 config->musicVolume = atof(value);
             else if (strcmp(key, "SFXVolume") == 0)
                 config->sfxVolume = atof(value);
             else if (strcmp(key, "MusicEnabled") == 0)
                 config->musicEnabled = (strcmp(value, "true") == 0 || strcmp(value, "1") == 0);
-        }
-        else if (strcmp(section, "Network") == 0)
-        {
+        } else if (strcmp(section, "Network") == 0) {
             if (strcmp(key, "ServerIP") == 0)
                 strncpy(config->serverIP, value, sizeof(config->serverIP) - 1);
             else if (strcmp(key, "ServerPort") == 0)
                 config->serverPort = atoi(value);
-        }
-        else if (strcmp(section, "Game") == 0 || strcmp(section, "Display") == 0)
-        {
+        } else if (strcmp(section, "Game") == 0 || strcmp(section, "Display") == 0) {
             if (strcmp(key, "ShowFPS") == 0)
                 config->showFPS = (strcmp(value, "true") == 0 || strcmp(value, "1") == 0);
         }
@@ -129,11 +118,9 @@ bool LoadConfig(ClientConfig *config, const char *filename)
 }
 
 // Sauvegarder la configuration dans un fichier INI
-bool SaveConfig(const ClientConfig *config, const char *filename)
-{
+bool SaveConfig(const ClientConfig *config, const char *filename) {
     FILE *file = fopen(filename, "w");
-    if (!file)
-    {
+    if (!file) {
         printf("ERROR: Could not save config to: %s\n", filename);
         return false;
     }

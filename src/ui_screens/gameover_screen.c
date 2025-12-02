@@ -21,10 +21,8 @@
    ======================== GAME OVER SCREEN ===================
    ============================================================ */
 
-static float GetCenteredTextX(Font font, bool fontLoaded, const char *text, float fontSize, float totalWidth)
-{
-    if (fontLoaded)
-    {
+static float GetCenteredTextX(Font font, bool fontLoaded, const char *text, float fontSize, float totalWidth) {
+    if (fontLoaded) {
         Vector2 size = MeasureTextEx(font, text, fontSize, fontSize * 0.05f);
         return (totalWidth - size.x) * 0.5f;
     }
@@ -33,14 +31,12 @@ static float GetCenteredTextX(Font font, bool fontLoaded, const char *text, floa
     return (totalWidth - (float)width) * 0.5f;
 }
 
-void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings)
-{
+void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings) {
     const float screenWidth = 1600.0f;
     const float screenHeight = 800.0f;
 
     // Background b2.jpg avec scaling comme game screen
-    if (assets->gameBackground.id > 0)
-    {
+    if (assets->gameBackground.id > 0) {
         float scaleX = screenWidth / assets->gameBackground.width;
         float scaleY = screenHeight / assets->gameBackground.height;
         float scale = (scaleX > scaleY) ? scaleX : scaleY;
@@ -60,8 +56,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
         
         DrawRectangle(0, 0, (int)screenWidth, (int)screenHeight, (Color){0, 0, 0, 150});
     }
-    else
-    {
+    else {
         DrawRectangle(0, 0, (int)screenWidth, (int)screenHeight, (Color){30, 0, 0, 100});
     }
 
@@ -77,8 +72,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
 
     // Afficher le coin sélectionné au centre
     int coinDisplaySize = 350;
-    if (assets->coinTextures[player->selectedCoin].id > 0)
-    {
+    if (assets->coinTextures[player->selectedCoin].id > 0) {
         DrawTexturePro(
             assets->coinTextures[player->selectedCoin],
             (Rectangle){0, 0, assets->coinTextures[player->selectedCoin].width, assets->coinTextures[player->selectedCoin].height},
@@ -112,8 +106,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
     Rectangle retryBtnRect = {screenWidth - btnWidth - padding, screenHeight - btnHeight - padding, btnWidth, btnHeight};
     Rectangle retryHitbox2 = GetCenteredHitbox(retryBtnRect, 0.4f);
 
-    if (assets->btnRetry.id > 0)
-    {
+    if (assets->btnRetry.id > 0) {
         Color retryTint = CheckCollisionPointRec(mousePos, retryHitbox2) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnRetry,
@@ -124,8 +117,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
             retryTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, retryHitbox2))
-        {
+            CheckCollisionPointRec(mousePos, retryHitbox2)) {
             settings->targetScreen = SCREEN_LOADING;
             settings->isTransitioning = true;
             *loadingProgress = 0.0f;
@@ -135,8 +127,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
     Rectangle menuBtnRect = {padding, screenHeight - btnHeight - padding, btnWidth, btnHeight};
     Rectangle menuHitbox2 = GetCenteredHitbox(menuBtnRect, 0.4f);
 
-    if (assets->btnMenu.id > 0)
-    {
+    if (assets->btnMenu.id > 0) {
         Color menuTint = CheckCollisionPointRec(mousePos, menuHitbox2) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnMenu,
@@ -147,8 +138,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
             menuTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, menuHitbox2))
-        {
+            CheckCollisionPointRec(mousePos, menuHitbox2)) {
             settings->targetScreen = SCREEN_HOME;
             settings->isTransitioning = true;
         }

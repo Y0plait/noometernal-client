@@ -24,32 +24,27 @@
 #include "ui.h"
 #include <stdio.h>
 
-void LoadAssets(Assets *assets)
-{
+void LoadAssets(Assets *assets) {
     assets->backgroundLoaded = false;
     assets->fontLoaded = false;
     assets->musicLoaded = false;
     assets->introLoaded = false;
 
-    if (FileExists("assets/doom_eternal_tower.png"))
-    {
+    if (FileExists("assets/doom_eternal_tower.png")) {
         assets->background = LoadTexture("assets/doom_eternal_tower.png");
         assets->backgroundLoaded = true;
     }
     
-    if (FileExists("assets/b2.jpg"))
-    {
+    if (FileExists("assets/b2.jpg")) {
         assets->gameBackground = LoadTexture("assets/b2.jpg");
     }
 
-    if (FileExists("assets/lobby.mp3"))
-    {
+    if (FileExists("assets/lobby.mp3")) {
         assets->lobbyMusic = LoadMusicStream("assets/lobby.mp3");
         assets->musicLoaded = true;
     }
     
-    if (FileExists("assets/song.mp3"))
-    {
+    if (FileExists("assets/song.mp3")) {
         assets->songMusic = LoadMusicStream("assets/song.mp3");
     }
     
@@ -60,11 +55,9 @@ void LoadAssets(Assets *assets)
     SetMediaFlag(MEDIA_AUDIO_DECODED_BUFFER, 192000); // Buffer audio plus large
     
     // Charger la vidéo d'intro
-    if (FileExists("assets/Intro.mp4"))
-    {
+    if (FileExists("assets/Intro.mp4")) {
         assets->introVideo = LoadMedia("assets/Intro.mp4");
-        if (assets->introVideo.ctx != NULL)
-        {
+        if (assets->introVideo.ctx != NULL) {
             assets->introLoaded = true;
         }
     }
@@ -94,32 +87,28 @@ void LoadAssets(Assets *assets)
     if (FileExists("assets/carres.png"))
         assets->slotTexture = LoadTexture("assets/carres.png");
 
-    for (int i = 0; i < 6; i++)
-    {
+    for (int i = 0; i < 6; i++) {
         char path[64];
         snprintf(path, sizeof(path), "assets/Coin%d.png", i + 1);
         if (FileExists(path))
             assets->coinTextures[i] = LoadTexture(path);
     }
 
-    if (FileExists("assets/AmazDooMLeft.ttf"))
-    {
+    if (FileExists("assets/AmazDooMLeft.ttf")) {
         assets->doomFont = LoadFontEx("assets/AmazDooMLeft.ttf", 128, 0, 0);
         assets->fontLoaded = true;
         SetTextureFilter(assets->doomFont.texture, TEXTURE_FILTER_BILINEAR);
     }
 
     assets->eternalFontLoaded = false;
-    if (FileExists("assets/EternalUiRegular-BWZGd.ttf"))
-    {
+    if (FileExists("assets/EternalUiRegular-BWZGd.ttf")) {
         assets->eternalFont = LoadFontEx("assets/EternalUiRegular-BWZGd.ttf", 64, 0, 0);
         assets->eternalFontLoaded = true;
         SetTextureFilter(assets->eternalFont.texture, TEXTURE_FILTER_BILINEAR);
     }
 }
 
-void UnloadAssets(Assets *assets)
-{
+void UnloadAssets(Assets *assets) {
     if (assets->backgroundLoaded)
         UnloadTexture(assets->background);
     if (assets->gameBackground.id > 0)
@@ -128,15 +117,13 @@ void UnloadAssets(Assets *assets)
         UnloadFont(assets->doomFont);
     if (assets->eternalFontLoaded)
         UnloadFont(assets->eternalFont);
-    if (assets->musicLoaded)
-    {
+    if (assets->musicLoaded) {
         UnloadMusicStream(assets->lobbyMusic);
         UnloadMusicStream(assets->songMusic);
     }
     
     // Décharger la vidéo d'intro
-    if (assets->introLoaded)
-    {
+    if (assets->introLoaded) {
         UnloadMedia(&assets->introVideo);
     }
 

@@ -21,8 +21,7 @@
    ======================== LOADING SCREEN =====================
    ============================================================ */
 
-void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings)
-{
+void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings) {
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 180});
 
@@ -31,8 +30,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
 
 
     // --- COIN DISPLAY WITH ROTATION (SANS BOUGER) ---
-    if (assets->coinTextures[player->selectedCoin].id > 0)
-    {
+    if (assets->coinTextures[player->selectedCoin].id > 0) {
         int coinDisplaySize = 645;
         float scale = (float)coinDisplaySize /
                       fmaxf(assets->coinTextures[player->selectedCoin].width,
@@ -88,15 +86,13 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     );
 
     // Petit effet de particules (décoration) sous le coin
-    for (int i = 0; i < 3; i++)
-    {
+    for (int i = 0; i < 3; i++) {
         int px = centerX - 30 + i * 30;
         int py = centerY + 280 + (int)(sinf(GetTime() * 2 + i) * 5);
         DrawCircle(px, py, 6, (Color){255, 69, 0, (unsigned char)(200 - i * 40)});
     }
 
-    if (settings->onlineMatchReady)
-    {
+    if (settings->onlineMatchReady) {
         settings->onlineMatchReady = false;
         settings->onlineMatchActive = true;
         settings->targetScreen = SCREEN_GAME;
@@ -104,8 +100,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     }
 
     const char *statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
-    if (statusText[0] != '\0')
-    {
+    if (statusText[0] != '\0') {
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      statusText,
                      (1600 / 2) - 350,
@@ -119,8 +114,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     Rectangle cancelBtnRect = (Rectangle){40, 800 - 245 - 40, 350, 245};
     Rectangle cancelHitbox = GetCenteredHitbox(cancelBtnRect, 0.4f);
 
-    if (assets->btnCancel.id > 0)
-    {
+    if (assets->btnCancel.id > 0) {
         Color cancelTint = CheckCollisionPointRec(mousePos, cancelHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnCancel,
@@ -132,8 +126,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         );
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, cancelHitbox))
-        {
+            CheckCollisionPointRec(mousePos, cancelHitbox)) {
             settings->onlineMatchCancelRequested = true;
             settings->onlineStatus[0] = '\0';
             snprintf(settings->onlineError, sizeof(settings->onlineError),
