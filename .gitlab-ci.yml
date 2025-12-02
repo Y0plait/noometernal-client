@@ -137,40 +137,40 @@ pages:
 
 build-arm64:
   stage: build
-  image: quay.io/buildah/stable
+  image: arm64v8/alpine:latest
+  tags:
+    - saas-linux-small-arm64
   needs:
     - docker-build
-  variables:
-    STORAGE_DRIVER: vfs
-    BUILDAH_FORMAT: docker
-    FQ_IMAGE_NAME: "$CI_REGISTRY_IMAGE:build-arm64-$CI_COMMIT_SHA"
   before_script:
-    - >
-      echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER"
-      --password-stdin $CI_REGISTRY
+    - apk add --no-cache
+        gcc
+        g++
+        musl-dev
+        make
+        cmake
+        ffmpeg
+        ffmpeg-dev
+        git
+        curl
+        pkgconfig
+        linux-headers
+        xorg-server-dev
+        libx11-dev
+        libxrandr-dev
+        libxinerama-dev
+        libxcursor-dev
+        libxi-dev
   script:
+    - >
+      git config --global
+      url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf
+      "https://${CI_SERVER_HOST}"
+    - git submodule update --init --recursive
+    - make clean-all
+    - make all
     - mkdir -p build-arm64
-    - |
-      cat > Dockerfile.arm64 << 'EOF'
-      FROM alpine:latest
-      
-      RUN apk add --no-cache \
-          gcc g++ musl-dev make cmake ffmpeg ffmpeg-dev git curl \
-          pkgconfig linux-headers xorg-server-dev libx11-dev \
-          libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev
-      
-      WORKDIR /build
-      
-      COPY . .
-      
-      RUN git config --global url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf "https://${CI_SERVER_HOST}" && \
-          git submodule update --init --recursive && \
-          make clean-all && \
-          make all
-      EOF
-    - buildah build -f Dockerfile.arm64 -t "$FQ_IMAGE_NAME" .
-    - buildah push "$FQ_IMAGE_NAME"
-    - buildah run "$FQ_IMAGE_NAME" cat /build/build/noometernal-client > build-arm64/noometernal-client
+    - mv build/noometernal-client build-arm64/noometernal-client
   artifacts:
     paths:
       - build-arm64/noometernal-client
