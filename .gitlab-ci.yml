@@ -2,6 +2,8 @@
 stages:
   - docker-build
   - build
+  - docs
+  - pages
 
 docker-build:
   image: docker:24.0.5-cli
@@ -63,3 +65,37 @@ build-project:
     paths:
       - build/noometernal-client
     expire_in: 1 day
+
+build-docs:
+  stage: docs
+  image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  needs:
+    - docker-build
+  before_script:
+    - apk add --no-cache doxygen graphviz
+  script:
+    - >
+      git config --global
+      url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf
+      "https://${CI_SERVER_HOST}"
+    - git submodule update --init --recursive
+    - mkdir -p output
+    - doxygen Doxyfile
+  artifacts:
+    paths:
+      - output/html
+    expire_in: 30 days
+
+pages:
+  stage: pages
+  needs:
+    - build-docs
+  script:
+    - mkdir -p public
+    - cp -r output/html/* public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
+    - master
