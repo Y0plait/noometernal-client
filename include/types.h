@@ -1,6 +1,7 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+#include <stdbool.h>
 #include "raylib.h"
 #include "../lib/raylib-media/src/raymedia.h"
 
@@ -30,7 +31,6 @@ typedef enum {
 
 // ===== PLAYER DATA =====
 typedef struct {
-    char name[32];
     int level;
     int xp;
     int maxXP;
@@ -39,6 +39,8 @@ typedef struct {
     char serverIP[64];
     char username[32];
     int serverPort;
+    bool ownedSkins[6];
+    bool profileReady;
 } PlayerData;
 
 // ===== GAME STATE =====
@@ -66,6 +68,7 @@ typedef struct {
     bool onlineMatchActive;           /**< True while a network match is active/in progress. */
     bool onlineMatchReady;            /**< Signals that the match is ready and the game screen can start. */
     bool onlineMatchCancelRequested;  /**< User-requested cancellation while connecting/waiting. */
+    bool onlineConnectOnly;           /**< If true, only connect to fetch info, do not join game. */
     char onlineStatus[128];           /**< Human-readable status shown on loading/game screens. */
     char onlineError[256];            /**< Last fatal network error description (if any). */
     bool onlineLastMatch;             /**< True when the current/last session was online (used for post-match routing). */

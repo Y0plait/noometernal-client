@@ -1,54 +1,4 @@
 /**
- * @file network_client.c
- * @brief Implements the network client behavior for the No More Eternal game.
- *
- * This module provides a lightweight EMAP-based networking layer that handles
- * connection establishment, game joining, move transmission, message processing,
- * and clean disconnects. It maintains the client's state machine (disconnected,
- * connecting, in lobby, in game, game ended), handles non-blocking socket I/O,
- * and tracks turn ownership, pending acknowledgments, and player metadata.
- *
- * Functions:
- *  - NetworkClient_Init: Initializes structures and default state before use.
- *  - NetworkClient_Connect: Establishes a non-blocking connection, performs the
- *    handshake, and retrieves player info from the server.
- *  - NetworkClient_JoinGame: Sends a game join request and awaits acknowledgement.
- *  - NetworkClient_WaitForGame: Polls the lobby for a game start signal.
- *  - NetworkClient_SendMove: Validates and transmits a move, marking expectation
- *    of an acknowledgement.
- *  - NetworkClient_ProcessMessages: Non-blockingly processes incoming EMAP
- *    packets during gameplay, updating state and responding with ACKs.
- *  - NetworkClient_Disconnect: Gracefully tears down the connection and resets
- *    the runtime state.
- *  - NetworkClient_IsOurTurn / NetworkClient_GetState / NetworkClient_GetError:
- *    Utility getters for turn status, client state, and last error string.
- *
- * Sockets are set to non-blocking mode, and helper wrappers (emap_helper_*)
- * abstract protocol-specific formatting. Error strings capture the most recent
- * failure to aid diagnostics.
- */
-/**
- * @brief Set a socket file descriptor to non-blocking mode.
- *
- * @param fd The socket file descriptor to modify.
- * @return 0 on success, -1 on failure.
- */
-
-/**
- * @brief Receive a single EMAP message from the socket in non-blocking mode.
- *
- * @param sock The connected socket file descriptor.
- * @param msg_out Pointer to storage for the decoded EMAP message.
- * @return >=0 on success with the decoded message, -2 when no data is available, -1 on error.
- */
-
-/**
- * @brief Initialize the NetworkClient structure to a known default state.
- *
- * @param client Pointer to the client to initialize.
- */
-
-/**
  * @brief Establish a connection to the game server and perform the initial handshake.
  *
  * @param client Pointer to the NetworkClient to configure.
@@ -279,6 +229,8 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
         return false;
     }
     printf("[NETWORK] SO_REUSEPORT set\n");
+#else
+    printf("[NETWORK] SO_REUSEPORT not available on this platform, continuing...\n");
 #endif
     
     // Set non-blocking
@@ -515,43 +467,56 @@ bool NetworkClient_WaitForGame(NetworkClient *client, GameState *game) {
     }
 
     EMAP_Message msg;
-    int result = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
+    int result;
+    static int waitPingCounter = 0;
 
-    if (result == -2) {
-        return true; // Still waiting
-    }
+    // Drain any queued lobby messages so we do not miss GAME_START
+    do {
+        result = recv_message_nonblocking(client->socket_fd, &msg, NULL, NULL, 0);
 
-    if (result < 0) {
-        snprintf(client->error_message, sizeof(client->error_message),
-                 "Error while waiting for game");
-        client->state = NET_ERROR;
-        return false;
-    }
+        if (result == -2) {
+            return true; // Still waiting (no more data)
+        }
 
-    switch (msg.type) {
-        case EMAP_MSG_GAME_WAIT:
-            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
-            return true;
-
-        case EMAP_MSG_GAME_START:
-            client->is_our_turn = (msg.data.game_start.is_starting == EMAP_PLAY_YOUR_TURN);
-            client->state = NET_IN_GAME;
-            client->waiting_for_ack = false;
-
-            memset(game->board, 0, sizeof(game->board));
-            game->currentPlayer = client->is_our_turn ? 1 : -1;
-            game->gameOver = false;
-            game->winner = 0;
-            game->selectedSlot = -1;
-            
-            printf("[CLIENT] Received GAME_START. Starting: %s\n", client->is_our_turn ? "YES" : "NO");
-
-            emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+        if (result < 0) {
+            snprintf(client->error_message, sizeof(client->error_message),
+                     "Error while waiting for game");
+            client->state = NET_ERROR;
             return false;
+        }
 
-        default:
-            return true;
-    }
+        switch (msg.type) {
+            case EMAP_MSG_GAME_WAIT:
+                if ((waitPingCounter++ % 60) == 0) {
+                    printf("[CLIENT] Still waiting for opponent...\n");
+                }
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                break;
+
+            case EMAP_MSG_GAME_START:
+                client->is_our_turn = (msg.data.game_start.is_starting == EMAP_PLAY_YOUR_TURN);
+                client->state = NET_IN_GAME;
+                client->waiting_for_ack = false;
+
+                memset(game->board, 0, sizeof(game->board));
+                game->currentPlayer = client->is_our_turn ? 1 : -1;
+                game->gameOver = false;
+                game->winner = 0;
+                game->selectedSlot = -1;
+                waitPingCounter = 0;
+
+                printf("[CLIENT] Received GAME_START. Starting: %s\n", client->is_our_turn ? "YES" : "NO");
+
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                return false; // Game started!
+
+            default:
+                // Ignore other messages while waiting
+                break;
+        }
+    } while (result >= 0);
+
+    return true;
 }
 
 bool NetworkClient_SendMove(NetworkClient *client, uint8_t coin_index, uint8_t target_pos) {
@@ -646,12 +611,15 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                 if (raw_len >= 12) {
                     printf("[CLIENT] Received GAME_STATE: ");
                     for (int i = 0; i < 12 && i < raw_len; ++i) {
-                        game->board[i] = raw_payload[i] ? 1 : 0;
+                        game->board[i] = raw_payload[i];
                         printf("%d ", game->board[i]);
                     }
                     printf("\n");
                     game->selectedSlot = -1;
+                } else {
+                    printf("[CLIENT] Received partial GAME_STATE (%u bytes)\n", raw_len);
                 }
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
                 break;
 
             case EMAP_MSG_PLAY:

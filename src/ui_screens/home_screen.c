@@ -13,14 +13,51 @@
 #include <raylib.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* ============================================================
    ====================== HOME SCREEN FIX ======================
    ============================================================ */
 
-void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, float transitionAlpha, GameSettings *settings)
-{
+void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, float transitionAlpha, GameSettings *settings) {
+    // --- Input State Management ---
+    static bool showConnectionPopup = false;
+    static bool showSettingsPopup = false;
+    static int activeInput = -1; // 0: Username, 1: IP, 2: Port
+    static char tempUsername[32] = "";
+    static char tempIP[64] = "";
+    static char tempPort[16] = "";
+    static bool inputsInitialized = false;
+
+    if (!inputsInitialized) {
+        strncpy(tempUsername, player->username, sizeof(tempUsername) - 1);
+        strncpy(tempIP, player->serverIP, sizeof(tempIP) - 1);
+        snprintf(tempPort, sizeof(tempPort), "%d", player->serverPort);
+        inputsInitialized = true;
+    }
+
+    // Handle Text Input (Only when popup is open)
+    if (showConnectionPopup && activeInput >= 0) {
+        int key = GetCharPressed();
+        while (key > 0) {
+            if ((key >= 32) && (key <= 125)) {
+                char *target = (activeInput == 0) ? tempUsername : (activeInput == 1) ? tempIP : tempPort;
+                int maxLen = (activeInput == 0) ? 31 : (activeInput == 1) ? 63 : 15;
+                int len = strlen(target);
+                if (len < maxLen) {
+                    target[len] = (char)key;
+                    target[len + 1] = '\0';
+                }
+            }
+            key = GetCharPressed();
+        }
+        if (IsKeyPressed(KEY_BACKSPACE)) {
+            char *target = (activeInput == 0) ? tempUsername : (activeInput == 1) ? tempIP : tempPort;
+            int len = strlen(target);
+            if (len > 0) target[len - 1] = '\0';
+        }
+    }
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, (unsigned char)(100 * transitionAlpha)});
 
@@ -40,40 +77,43 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     DrawRectangleLinesEx((Rectangle){cardX + 4, cardY + 4, cardW - 8, cardH - 8}, 2, 
                         (Color){180, 40, 0, (unsigned char)(200 * transitionAlpha)});
 
-    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name,
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->username,
                  cardX + 18, cardY + 18, 48, (Color){60, 0, 0, (unsigned char)(255 * transitionAlpha)});
-    DrawDoomText(assets->doomFont, assets->fontLoaded, player->name,
+    DrawDoomText(assets->doomFont, assets->fontLoaded, player->username,
                  cardX + 15, cardY + 15, 48, (Color){255, 69, 0, (unsigned char)(255 * transitionAlpha)});
 
     // Username et Server IP (sous le nom)
-    if (assets->eternalFontLoaded)
-    {
+    if (assets->eternalFontLoaded) {
         DrawTextEx(assets->eternalFont, TextFormat("%s @ %s", player->username, player->serverIP),
                    (Vector2){cardX + 15, cardY + 50}, 18, 0.9f, 
                    (Color){180, 180, 180, (unsigned char)(255 * transitionAlpha)});
     }
-    else
-    {
+    else {
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      TextFormat("%s @ %s", player->username, player->serverIP),
                      cardX + 15, cardY + 50, 18, 
                      (Color){180, 180, 180, (unsigned char)(255 * transitionAlpha)});
     }
 
+    // XP Logic (Modulo System)
+    int xpPerLevel = 1000;
+    int currentLevel = player->level;
+    if (currentLevel < 1) currentLevel = 1;
+    int currentXP = player->xp;
+    int maxXP = xpPerLevel;
+
     // Niveau
-    if (assets->eternalFontLoaded)
-    {
+    if (assets->eternalFontLoaded) {
         DrawTextEx(assets->eternalFont, "LVL", (Vector2){cardX + 15, cardY + 75},
                    24, 1.2f, (Color){150, 150, 150, (unsigned char)(255 * transitionAlpha)});
-        DrawTextEx(assets->eternalFont, TextFormat("%d", player->level),
+        DrawTextEx(assets->eternalFont, TextFormat("%d", currentLevel),
                    (Vector2){cardX + 75, cardY + 70}, 32, 1.6f, (Color){255, 200, 0, (unsigned char)(255 * transitionAlpha)});
     }
-    else
-    {
+    else {
         DrawDoomText(assets->doomFont, assets->fontLoaded, "LVL",
                      cardX + 15, cardY + 75, 24, (Color){150, 150, 150, (unsigned char)(255 * transitionAlpha)});
         DrawDoomText(assets->doomFont, assets->fontLoaded,
-                     TextFormat("%d", player->level),
+                     TextFormat("%d", currentLevel),
                      cardX + 75, cardY + 70, 32, (Color){255, 200, 0, (unsigned char)(255 * transitionAlpha)});
     }
 
@@ -87,7 +127,8 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                   (Color){0, 0, 0, (unsigned char)(100 * transitionAlpha)});
     DrawRectangle(xpBarX, xpBarY, xpBarW, xpBarH, (Color){60, 10, 0, (unsigned char)(255 * transitionAlpha)});
 
-    float xpPercent = (float)player->xp / player->maxXP;
+    float xpPercent = (float)currentXP / maxXP;
+    if (xpPercent > 1.0f) xpPercent = 1.0f;
     int xpFillWidth = (int)(xpBarW * xpPercent);
 
     DrawRectangleGradientH(
@@ -101,7 +142,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                          1, (Color){100, 30, 0, (unsigned char)(200 * transitionAlpha)});
 
     DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 TextFormat("%d / %d XP", player->xp, player->maxXP),
+                 TextFormat("%d / %d XP", currentXP, maxXP),
                  xpBarX + xpBarW / 2 - 70, xpBarY + 7, 22, 
                  (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)});
 
@@ -109,16 +150,14 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                  (Color){255, 69, 0, (unsigned char)(150 * transitionAlpha)});
 
     // SOULS
-    if (assets->eternalFontLoaded)
-    {
+    if (assets->eternalFontLoaded) {
         DrawTextEx(assets->eternalFont, "SOULS", (Vector2){cardX + 15, cardY + 185},
                    26, 1.3f, (Color){150, 120, 0, (unsigned char)(255 * transitionAlpha)});
         DrawTextEx(assets->eternalFont, TextFormat("%d", player->souls),
                    (Vector2){cardX + 140, cardY + 180},
                    36, 1.8f, (Color){255, 215, 0, (unsigned char)(255 * transitionAlpha)});
     }
-    else
-    {
+    else {
         DrawDoomText(assets->doomFont, assets->fontLoaded, "SOULS",
                      cardX + 15, cardY + 185, 26, (Color){150, 120, 0, (unsigned char)(255 * transitionAlpha)});
         DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -126,22 +165,62 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                      cardX + 140, cardY + 180, 36, (Color){255, 215, 0, (unsigned char)(255 * transitionAlpha)});
     }
 
-    for (int i = 0; i < 3; i++)
-    {
+    for (int i = 0; i < 3; i++) {
         int px = cardX + cardW - 30 - i * 15;
         int py = cardY + 195 + (int)(sinf(GetTime() * 2 + i) * 5);
         DrawCircle(px, py, 3, (Color){255, 215, 0, (unsigned char)((150 - i * 30) * transitionAlpha)});
     }
 
+    // === SETTINGS BUTTON (Top Right) ===
     Vector2 mp = GetMousePosition();
+    int settingsBtnSize = 60;
+    int settingsBtnX = 1600 - settingsBtnSize - 30;
+    int settingsBtnY = 30;
+    Rectangle settingsBtnRect = {settingsBtnX, settingsBtnY, settingsBtnSize, settingsBtnSize};
+    bool settingsHover = CheckCollisionPointRec(mp, settingsBtnRect);
+    
+    if (assets->btnSettings.id > 0) {
+        DrawTexturePro(assets->btnSettings, 
+            (Rectangle){0, 0, assets->btnSettings.width, assets->btnSettings.height},
+            settingsBtnRect, (Vector2){0, 0}, 0, settingsHover ? LIGHTGRAY : WHITE);
+    } else {
+        // Fallback if no texture
+        DrawRectangleLinesEx(settingsBtnRect, 2, settingsHover ? YELLOW : GRAY);
+        DrawText("SET", settingsBtnX + 10, settingsBtnY + 20, 20, settingsHover ? YELLOW : GRAY);
+    }
+
+    if (settingsHover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        showSettingsPopup = true;
+    }
+
+    // === WIFI BUTTON (Left of Settings) ===
+    int wifiBtnSize = 60;
+    int wifiBtnX = settingsBtnX - wifiBtnSize - 20; // 20px spacing
+    int wifiBtnY = 30;
+    Rectangle wifiBtnRect = {wifiBtnX, wifiBtnY, wifiBtnSize, wifiBtnSize};
+    bool wifiHover = CheckCollisionPointRec(mp, wifiBtnRect);
+
+    // Draw WiFi Icon Button
+    DrawRectangleRec(wifiBtnRect, wifiHover ? (Color){60, 20, 0, 200} : (Color){40, 10, 0, 200});
+    DrawRectangleLinesEx(wifiBtnRect, 2, ORANGE);
+    
+    // Draw WiFi Symbol (Arcs)
+    Vector2 wifiCenter = {wifiBtnX + wifiBtnSize/2, wifiBtnY + wifiBtnSize - 15};
+    DrawCircleV(wifiCenter, 4, WHITE); // Dot
+    DrawRing(wifiCenter, 10, 13, 225, 315, 0, WHITE); // Small arc
+    DrawRing(wifiCenter, 18, 21, 225, 315, 0, WHITE); // Medium arc
+    DrawRing(wifiCenter, 26, 29, 225, 315, 0, WHITE); // Large arc
+
+    if (wifiHover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        showConnectionPopup = true;
+    }
 
     // === SELECTED COIN DISPLAY ===
     int centerX = 1600 / 2;
     int centerY = 800 / 2;
     int coinDisplaySize = 500;
 
-    if (assets->coinTextures[player->selectedCoin].id > 0)
-    {
+    if (assets->coinTextures[player->selectedCoin].id > 0) {
         Rectangle src = {0, 0,
             assets->coinTextures[player->selectedCoin].width,
             assets->coinTextures[player->selectedCoin].height};
@@ -183,8 +262,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     Rectangle playHitbox = GetCenteredHitbox(playBtn, 0.4f);
 
     // DRAW SHOP
-    if (assets->btnShop.id)
-    {
+    if (assets->btnShop.id) {
         Color shopTint = CheckCollisionPointRec(mp, shopHitbox) ? 
             (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} : 
             (Color){255, 255, 255, (unsigned char)(255 * transitionAlpha)};
@@ -196,8 +274,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             0,
             shopTint);
     }
-    else
-    {
+    else {
         DrawRectangleLinesEx(shopBtn, 3, (Color){255, 203, 0, (unsigned char)(255 * transitionAlpha)});
         DrawDoomText(assets->doomFont, assets->fontLoaded, "SHOP",
                      shopBtn.x + btnWidth / 2 - 60,
@@ -208,8 +285,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     // DRAW PLAY
     bool canLaunchOnline = settings && settings->onlineState == ONLINE_STATE_IDLE;
 
-    if (assets->btnPlay.id)
-    {
+    if (assets->btnPlay.id) {
         bool hovered = CheckCollisionPointRec(mp, playHitbox);
         Color playTint = hovered && canLaunchOnline ?
             (Color){255, 200, 100, (unsigned char)(255 * transitionAlpha)} :
@@ -222,8 +298,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             0,
             playTint);
     }
-    else
-    {
+    else {
         Color border = canLaunchOnline ? (Color){255, 165, 0, (unsigned char)(255 * transitionAlpha)}
                                        : (Color){120, 120, 120, (unsigned char)(255 * transitionAlpha)};
         DrawRectangleLinesEx(playBtn, 4, border);
@@ -234,8 +309,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
 
     // INTERACTIONS avec hitboxes réduites
-    if (canLaunchOnline && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playHitbox))
-    {
+    if (canLaunchOnline && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playHitbox)) {
         settings->targetScreen = SCREEN_LOADING;
         settings->isTransitioning = true;
         *loadingProgress = 0.0f;
@@ -251,8 +325,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
 
     const char *statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
-    if (statusText[0] != '\0')
-    {
+    if (statusText[0] != '\0') {
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      statusText,
                      1600 / 2 - 350,
@@ -261,9 +334,134 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                      settings->onlineError[0] ? RED : ORANGE);
     }
 
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopHitbox))
-    {
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, shopHitbox)) {
         settings->targetScreen = SCREEN_SHOP;
         settings->isTransitioning = true;
+    }
+
+    // === CONNECTION POPUP (Drawn Last for Z-Order) ===
+    if (showConnectionPopup) {
+        // Dim background
+        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 200});
+        
+        int connW = 420;
+        int connH = 280; // Increased height for close button
+        int connX = (1600 - connW) / 2;
+        int connY = (800 - connH) / 2;
+
+        DrawRectangle(connX, connY, connW, connH, (Color){15, 5, 5, 255});
+        DrawRectangleLinesEx((Rectangle){connX, connY, connW, connH}, 3, (Color){255, 69, 0, 255});
+
+        // Close Button (X)
+        Rectangle closeBtn = {connX + connW - 30, connY + 5, 25, 25};
+        bool closeHover = CheckCollisionPointRec(mp, closeBtn);
+        DrawRectangleLinesEx(closeBtn, 2, closeHover ? RED : GRAY);
+        DrawText("X", closeBtn.x + 5, closeBtn.y + 2, 20, closeHover ? RED : GRAY);
+        if (closeHover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            showConnectionPopup = false;
+        }
+
+        // Input Fields
+        const char* labels[] = {"Pseudo:", "IP:", "Port:"};
+        char* buffers[] = {tempUsername, tempIP, tempPort};
+        int fieldY = connY + 40;
+
+        for (int i = 0; i < 3; i++) {
+            DrawDoomText(assets->eternalFont, assets->fontLoaded, labels[i], connX + 20, fieldY, 24, WHITE);
+            
+            Rectangle fieldRect = {connX + 120, fieldY - 5, 280, 30};
+            bool isFocused = (activeInput == i);
+            
+            DrawRectangleRec(fieldRect, (Color){30, 10, 10, 255});
+            DrawRectangleLinesEx(fieldRect, 2, isFocused ? YELLOW : DARKGRAY);
+            
+            if (CheckCollisionPointRec(mp, fieldRect) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                activeInput = i;
+            }
+            
+            DrawText(buffers[i], fieldRect.x + 5, fieldRect.y + 5, 20, WHITE);
+            
+            if (isFocused && (int)(GetTime() * 2) % 2 == 0) {
+                DrawText("_", fieldRect.x + 5 + MeasureText(buffers[i], 20), fieldRect.y + 5, 20, YELLOW);
+            }
+            
+            fieldY += 50;
+        }
+
+        // Connect Button
+        Rectangle connectBtn = {connX + 20, connY + 210, connW - 40, 50};
+        bool btnHover = CheckCollisionPointRec(mp, connectBtn);
+        
+        DrawRectangleRec(connectBtn, btnHover ? (Color){200, 60, 0, 255} : (Color){150, 40, 0, 255});
+        DrawRectangleLinesEx(connectBtn, 2, ORANGE);
+        DrawDoomText(assets->eternalFont, assets->fontLoaded, "SE CONNECTER", 
+                     connectBtn.x + (connectBtn.width - 180)/2, connectBtn.y + 10, 30, WHITE);
+
+        if (btnHover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            // Save inputs to player struct
+            strncpy(player->username, tempUsername, sizeof(player->username) - 1);
+            strncpy(player->serverIP, tempIP, sizeof(player->serverIP) - 1);
+            player->serverPort = atoi(tempPort);
+            
+            // Trigger connection
+            settings->onlineConnectOnly = true;
+            settings->onlineMatchRequested = true;
+            settings->onlineState = ONLINE_STATE_CONNECTING;
+            settings->onlineMatchActive = false;
+            settings->onlineMatchReady = false;
+            settings->onlineMatchCancelRequested = false;
+            settings->onlineError[0] = '\0';
+            snprintf(settings->onlineStatus, sizeof(settings->onlineStatus), "Connecting...");
+            
+            showConnectionPopup = false;
+        }
+    }
+
+    // === SETTINGS POPUP (Drawn Last for Z-Order) ===
+    if (showSettingsPopup) {
+        // Dim background
+        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 200});
+        
+        int setW = 420;
+        int setH = 300;
+        int setX = (1600 - setW) / 2;
+        int setY = (800 - setH) / 2;
+
+        DrawRectangle(setX, setY, setW, setH, (Color){15, 5, 5, 255});
+        DrawRectangleLinesEx((Rectangle){setX, setY, setW, setH}, 3, (Color){255, 69, 0, 255});
+
+        // Close Button (X)
+        Rectangle closeBtn = {setX + setW - 30, setY + 5, 25, 25};
+        bool closeHover = CheckCollisionPointRec(mp, closeBtn);
+        DrawRectangleLinesEx(closeBtn, 2, closeHover ? RED : GRAY);
+        DrawText("X", closeBtn.x + 5, closeBtn.y + 2, 20, closeHover ? RED : GRAY);
+        if (closeHover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            showSettingsPopup = false;
+        }
+
+        DrawDoomText(assets->doomFont, assets->fontLoaded, "SETTINGS", setX + 120, setY + 20, 40, WHITE);
+
+        // Volume Sliders (Placeholder logic)
+        DrawText("Music Volume:", setX + 30, setY + 80, 20, WHITE);
+        DrawRectangle(setX + 30, setY + 110, 360, 10, DARKGRAY);
+        DrawRectangle(setX + 30, setY + 110, (int)(360 * settings->musicVolume), 10, ORANGE);
+        
+        DrawText("SFX Volume:", setX + 30, setY + 150, 20, WHITE);
+        DrawRectangle(setX + 30, setY + 180, 360, 10, DARKGRAY);
+        DrawRectangle(setX + 30, setY + 180, (int)(360 * settings->sfxVolume), 10, ORANGE);
+
+        // Simple interaction for sliders
+        if (IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+            if (mp.y >= setY + 100 && mp.y <= setY + 130 && mp.x >= setX + 30 && mp.x <= setX + 390) {
+                settings->musicVolume = (mp.x - (setX + 30)) / 360.0f;
+                if (settings->musicVolume < 0) settings->musicVolume = 0;
+                if (settings->musicVolume > 1) settings->musicVolume = 1;
+            }
+            if (mp.y >= setY + 170 && mp.y <= setY + 200 && mp.x >= setX + 30 && mp.x <= setX + 390) {
+                settings->sfxVolume = (mp.x - (setX + 30)) / 360.0f;
+                if (settings->sfxVolume < 0) settings->sfxVolume = 0;
+                if (settings->sfxVolume > 1) settings->sfxVolume = 1;
+            }
+        }
     }
 }

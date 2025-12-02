@@ -29,8 +29,7 @@
 
 // Fonction utilitaire pour créer une zone cliquable centrée réduite
 // ratio: 0.0 à 1.0, où 0.5 = 50% de la taille originale
-Rectangle GetCenteredHitbox(Rectangle btn, float ratio)
-{
+Rectangle GetCenteredHitbox(Rectangle btn, float ratio) {
     float newWidth = btn.width * ratio;
     float newHeight = btn.height * ratio;
     float offsetX = (btn.width - newWidth) / 2.0f;
@@ -45,19 +44,15 @@ Rectangle GetCenteredHitbox(Rectangle btn, float ratio)
 }
 
 // Pas de réduction - utilise le bouton entier
-Rectangle GetFullHitbox(Rectangle btn)
-{
+Rectangle GetFullHitbox(Rectangle btn) {
     return btn;
 }
 
-void DrawDoomText(Font font, bool fontLoaded, const char *text, int x, int y, int fontSize, Color color)
-{
-    if (fontLoaded)
-    {
+void DrawDoomText(Font font, bool fontLoaded, const char *text, int x, int y, int fontSize, Color color) {
+    if (fontLoaded) {
         DrawTextEx(font, text, (Vector2){x, y}, fontSize, fontSize * 0.05f, color);
     }
-    else
-    {
+    else {
         DrawText(text, x, y, fontSize, color);
     }
 }

@@ -10,7 +10,6 @@
  * @param assets Pointer to the loaded asset pack containing textures and fonts.
  * @param player Pointer to the current player's data (souls count, selected coin).
  * @param currentScreen Pointer to the current game screen (used for transitions).
- * @param coinOwned Boolean array indicating ownership state for each coin skin.
  * @param coinPrices Integer array specifying the price for each coin skin.
  * @param currentCoin Pointer to the index of the currently highlighted coin in the gallery.
  * @param settings Pointer to game settings, used to trigger screen transitions.
@@ -24,8 +23,7 @@
    ============================================================ */
 
 void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen,
-                    bool coinOwned[6], int coinPrices[6], int *currentCoin, GameSettings *settings)
-{
+                    int coinPrices[6], int *currentCoin, GameSettings *settings) {
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 140});
 
     // BACK BUTTON en haut à gauche
@@ -39,8 +37,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         backB, (Vector2){0, 0}, 0, backTint);
 
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-        CheckCollisionPointRec(mp, backHitbox))
-    {
+        CheckCollisionPointRec(mp, backHitbox)) {
         settings->targetScreen = SCREEN_HOME;
         settings->isTransitioning = true;
     }
@@ -58,34 +55,30 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int totalGalleryWidth = 6 * thumbnailSize + 5 * thumbnailSpacing;
     int galleryStartX = (1600 - totalGalleryWidth) / 2;
     
-    for (int i = 0; i < 6; i++)
-    {
+    for (int i = 0; i < 6; i++) {
         int thumbX = galleryStartX + i * (thumbnailSize + thumbnailSpacing);
         Rectangle thumbRect = {thumbX, galleryY, thumbnailSize, thumbnailSize};
         Rectangle thumbHitbox = GetCenteredHitbox(thumbRect, 0.85f);
         
         bool isSelected = (i == *currentCoin);
         bool isHovered = CheckCollisionPointRec(mp, thumbHitbox);
-        bool isOwned = coinOwned[i];
+        bool isOwned = player->ownedSkins[i];
         
         // Cadre de la miniature avec effet de sélection
         Color borderColor;
         int borderThickness;
-        if (isSelected)
-        {
+        if (isSelected) {
             borderColor = (Color){255, 69, 0, 255}; // Orange DOOM
             borderThickness = 5;
             // Effet de glow pour la sélection
             DrawRectangle(thumbX - 3, galleryY - 3, thumbnailSize + 6, thumbnailSize + 6, 
                          (Color){255, 100, 0, 100});
         }
-        else if (isHovered)
-        {
+        else if (isHovered) {
             borderColor = (Color){255, 150, 50, 255};
             borderThickness = 4;
         }
-        else
-        {
+        else {
             borderColor = isOwned ? (Color){180, 140, 0, 200} : (Color){100, 80, 60, 200};
             borderThickness = 3;
         }
@@ -96,8 +89,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                               (Color){30, 20, 10, 200}, (Color){15, 10, 5, 230});
         
         // Afficher la pièce en miniature
-        if (assets->coinTextures[i].id > 0)
-        {
+        if (assets->coinTextures[i].id > 0) {
             Color coinTint = isOwned ? WHITE : (Color){80, 80, 80, 200};
             int coinPadding = 10;
             DrawTexturePro(
@@ -111,8 +103,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         }
         
         // Indicateur "LOCKED" pour les pièces non possédées
-        if (!isOwned)
-        {
+        if (!isOwned) {
             DrawRectangle(thumbX, galleryY, thumbnailSize, thumbnailSize, (Color){0, 0, 0, 180});
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                         "LOCKED",
@@ -121,8 +112,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         }
         
         // Indicateur "EQUIPPED" pour la pièce équipée
-        if (player->selectedCoin == i)
-        {
+        if (player->selectedCoin == i) {
             DrawRectangle(thumbX, galleryY + thumbnailSize - 25, thumbnailSize, 25, 
                          (Color){0, 150, 0, 200});
             DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -135,8 +125,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         DrawRectangleLinesEx(thumbRect, borderThickness, borderColor);
         
         // Interaction : clic pour sélectionner
-        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, thumbHitbox))
-        {
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, thumbHitbox)) {
             *currentCoin = i;
         }
     }
@@ -150,8 +139,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         coinSize
     };
     
-    if (assets->coinTextures[*currentCoin].id > 0)
-    {
+    if (assets->coinTextures[*currentCoin].id > 0) {
         DrawTexturePro(
             assets->coinTextures[*currentCoin],
             (Rectangle){0, 0, assets->coinTextures[*currentCoin].width, assets->coinTextures[*currentCoin].height},
@@ -167,25 +155,21 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int btnY = 800 - btnHeight;
 
     
-    if (coinOwned[*currentCoin])
-    {
-        if (player->selectedCoin == *currentCoin)
-        {
+    if (player->ownedSkins[*currentCoin]) {
+        if (player->selectedCoin == *currentCoin) {
             // Bouton EQUIPPED - plus gros et plus bas
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          "EQUIPPED",
                          centerX - 70 , btnY + 150,
                          64, GREEN);
         }
-        else
-        {
+        else {
             // Bouton EQUIP
             Rectangle equipBtn = {centerX - btnWidth / 2, btnY, btnWidth, btnHeight};
             Rectangle equipHitbox = GetCenteredHitbox(equipBtn, 0.4f);
             Color equipTint = CheckCollisionPointRec(mp, equipHitbox) ? (Color){255, 200, 100, 255} : WHITE;
             
-            if (assets->btnSkin.id > 0)
-            {
+            if (assets->btnSkin.id > 0) {
                 DrawTexturePro(
                     assets->btnSkin,
                     (Rectangle){0, 0, assets->btnSkin.width, assets->btnSkin.height},
@@ -194,8 +178,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                     0,
                     equipTint);
             }
-            else
-            {
+            else {
                 DrawRectangle(equipBtn.x, equipBtn.y, equipBtn.width, equipBtn.height, (Color){0, 100, 0, 200});
                 DrawDoomText(assets->doomFont, assets->fontLoaded,
                              "EQUIP",
@@ -203,14 +186,12 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                              48, WHITE);
             }
             
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, equipHitbox))
-            {
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, equipHitbox)) {
                 player->selectedCoin = *currentCoin;
             }
         }
     }
-    else
-    {
+    else {
         // Afficher le prix au-dessus du bouton BUY
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      TextFormat("%d SOULS", coinPrices[*currentCoin]),
@@ -223,13 +204,11 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         bool canAfford = player->souls >= coinPrices[*currentCoin];
         Color buyTint = (Color){120, 120, 120, 255};
         
-        if (canAfford)
-        {
+        if (canAfford) {
             buyTint = CheckCollisionPointRec(mp, buyHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         }
         
-        if (assets->btnBuy.id > 0)
-        {
+        if (assets->btnBuy.id > 0) {
             DrawTexturePro(
                 assets->btnBuy,
                 (Rectangle){0, 0, assets->btnBuy.width, assets->btnBuy.height},
@@ -238,8 +217,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                 0,
                 buyTint);
         }
-        else
-        {
+        else {
             DrawRectangle(buyBtn.x, buyBtn.y, buyBtn.width, buyBtn.height, canAfford ? (Color){200, 100, 0, 200} : (Color){60, 60, 60, 200});
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          "BUY",
@@ -247,10 +225,9 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                          48, canAfford ? WHITE : (Color){100, 100, 100, 255});
         }
         
-        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, buyHitbox) && canAfford)
-        {
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, buyHitbox) && canAfford) {
             player->souls -= coinPrices[*currentCoin];
-            coinOwned[*currentCoin] = true;
+            player->ownedSkins[*currentCoin] = true;
             player->selectedCoin = *currentCoin;
         }
     }

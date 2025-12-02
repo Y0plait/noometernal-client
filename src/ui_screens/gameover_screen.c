@@ -21,19 +21,30 @@
    ======================== GAME OVER SCREEN ===================
    ============================================================ */
 
-void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings)
-{
+static float GetCenteredTextX(Font font, bool fontLoaded, const char *text, float fontSize, float totalWidth) {
+    if (fontLoaded) {
+        Vector2 size = MeasureTextEx(font, text, fontSize, fontSize * 0.05f);
+        return (totalWidth - size.x) * 0.5f;
+    }
+
+    int width = MeasureText(text, (int)fontSize);
+    return (totalWidth - (float)width) * 0.5f;
+}
+
+void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings) {
+    const float screenWidth = 1600.0f;
+    const float screenHeight = 800.0f;
+
     // Background b2.jpg avec scaling comme game screen
-    if (assets->gameBackground.id > 0)
-    {
-        float scaleX = (float)1600 / assets->gameBackground.width;
-        float scaleY = (float)800 / assets->gameBackground.height;
+    if (assets->gameBackground.id > 0) {
+        float scaleX = screenWidth / assets->gameBackground.width;
+        float scaleY = screenHeight / assets->gameBackground.height;
         float scale = (scaleX > scaleY) ? scaleX : scaleY;
         
         int drawWidth = (int)(assets->gameBackground.width * scale);
         int drawHeight = (int)(assets->gameBackground.height * scale);
-        int drawX = (1600 - drawWidth) / 2;
-        int drawY = (800 - drawHeight) / 2;
+        int drawX = (int)((screenWidth - drawWidth) / 2.0f);
+        int drawY = (int)((screenHeight - drawHeight) / 2.0f);
         
         DrawTexturePro(
             assets->gameBackground,
@@ -43,24 +54,25 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
             0.0f,
             WHITE);
         
-        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 150});
+        DrawRectangle(0, 0, (int)screenWidth, (int)screenHeight, (Color){0, 0, 0, 150});
     }
-    else
-    {
-        DrawRectangle(0, 0, 1600, 800, (Color){30, 0, 0, 100});
+    else {
+        DrawRectangle(0, 0, (int)screenWidth, (int)screenHeight, (Color){30, 0, 0, 100});
     }
 
+    const char *title = "GAME OVER";
+    const int titleFontSize = 90;
+    float titleX = GetCenteredTextX(assets->doomFont, assets->fontLoaded, title, (float)titleFontSize, screenWidth);
     DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "GAME OVER",
-                 (1600 - 450) / 2, 100, 90, (Color){150, 0, 0, 255});
+                 title,
+                 (int)titleX, 100, titleFontSize, (Color){150, 0, 0, 255});
 
-    int centerX = 1600 / 2;
+    int centerX = (int)(screenWidth / 2.0f);
     int centerY = 320;
 
     // Afficher le coin sélectionné au centre
     int coinDisplaySize = 350;
-    if (assets->coinTextures[player->selectedCoin].id > 0)
-    {
+    if (assets->coinTextures[player->selectedCoin].id > 0) {
         DrawTexturePro(
             assets->coinTextures[player->selectedCoin],
             (Rectangle){0, 0, assets->coinTextures[player->selectedCoin].width, assets->coinTextures[player->selectedCoin].height},
@@ -70,13 +82,20 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
             WHITE);
     }
 
-    DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "TIME SURVIVED: 2:34",
-                 centerX - 150, 420, 26, (Color){200, 100, 100, 255});
+    const int statsTopY = centerY + (coinDisplaySize / 2) - 35; // padding below coin
 
-    DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "FINAL SCORE: 850",
-                 centerX - 120, 455, 26, (Color){200, 100, 100, 255});
+    const char *soulsText = "SOULS EARNED: +100";
+    const int infoFontSize = 28;
+    float soulsX = GetCenteredTextX(assets->eternalFont, assets->fontLoaded, soulsText, (float)infoFontSize, screenWidth);
+    DrawDoomText(assets->eternalFont, assets->fontLoaded,
+                 soulsText,
+                 (int)soulsX, statsTopY, infoFontSize, (Color){200, 100, 100, 255});
+
+    const char *xpText = "XP GAINED: +50";
+    float xpX = GetCenteredTextX(assets->eternalFont, assets->fontLoaded, xpText, (float)infoFontSize, screenWidth);
+    DrawDoomText(assets->eternalFont, assets->fontLoaded,
+                 xpText,
+                 (int)xpX, statsTopY + 35, infoFontSize, (Color){200, 100, 100, 255});
 
     Vector2 mousePos = GetMousePosition();
 
@@ -84,11 +103,10 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
     int btnHeight = 350;
     int padding = 40;
 
-    Rectangle retryBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle retryBtnRect = {screenWidth - btnWidth - padding, screenHeight - btnHeight - padding, btnWidth, btnHeight};
     Rectangle retryHitbox2 = GetCenteredHitbox(retryBtnRect, 0.4f);
 
-    if (assets->btnRetry.id > 0)
-    {
+    if (assets->btnRetry.id > 0) {
         Color retryTint = CheckCollisionPointRec(mousePos, retryHitbox2) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnRetry,
@@ -99,19 +117,17 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
             retryTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, retryHitbox2))
-        {
+            CheckCollisionPointRec(mousePos, retryHitbox2)) {
             settings->targetScreen = SCREEN_LOADING;
             settings->isTransitioning = true;
             *loadingProgress = 0.0f;
         }
     }
 
-    Rectangle menuBtnRect = {padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle menuBtnRect = {padding, screenHeight - btnHeight - padding, btnWidth, btnHeight};
     Rectangle menuHitbox2 = GetCenteredHitbox(menuBtnRect, 0.4f);
 
-    if (assets->btnMenu.id > 0)
-    {
+    if (assets->btnMenu.id > 0) {
         Color menuTint = CheckCollisionPointRec(mousePos, menuHitbox2) ? (Color){255, 200, 100, 255} : WHITE;
         DrawTexturePro(
             assets->btnMenu,
@@ -122,8 +138,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
             menuTint);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) &&
-            CheckCollisionPointRec(mousePos, menuHitbox2))
-        {
+            CheckCollisionPointRec(mousePos, menuHitbox2)) {
             settings->targetScreen = SCREEN_HOME;
             settings->isTransitioning = true;
         }
