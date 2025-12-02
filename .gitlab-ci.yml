@@ -14,6 +14,17 @@ build:
     - >
       echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY
       -u $CI_REGISTRY_USER --password-stdin
-    - docker build -t $IMAGE_TAG .
-    - docker push $IMAGE_TAG
+    - |
+      # Check if Dockerfile has changed in this commit
+      if git diff --name-only HEAD~1 HEAD | grep -q "^Dockerfile$"; then
+        echo "Dockerfile changed, building new image..."
+        docker build -t $IMAGE_TAG .
+        docker push $IMAGE_TAG
+      else
+        echo "Dockerfile unchanged, pulling latest image..."
+        docker pull $IMAGE_TAG || \
+          (echo "Image not found, building..."; \
+          docker build -t $IMAGE_TAG .; \
+          docker push $IMAGE_TAG)
+      fi
 
