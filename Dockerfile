@@ -1,5 +1,6 @@
 FROM debian:bookworm-slim
 
+# Build environment for NoomEternal-Client
 # Install build dependencies
 RUN apt-get update && apt-get install -y \
     build-essential \
@@ -26,3 +27,4 @@ COPY . .
 
 # Build the project
 RUN make all
+
