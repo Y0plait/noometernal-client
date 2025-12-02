@@ -1,27 +1,7 @@
 ---
 stages:
-  - build
   - docker-build
-
-build-project:
-  stage: build
-  image: debian:bookworm-slim
-  script:
-    - apt-get update && apt-get install -y
-      build-essential cmake pkg-config git
-      libavcodec-dev libavformat-dev libavutil-dev
-      libswresample-dev libswscale-dev libx11-dev
-      libxrandr-dev libxcursor-dev libxi-dev
-      libxinerama-dev libxext-dev
-    - git config --global url."https://oauth2:${EMAP_PULL_TOKEN}@${CI_SERVER_HOST}".insteadOf
-      "https://${CI_SERVER_HOST}"
-    - git submodule update --init --recursive
-    - make clean-all
-    - make all
-  artifacts:
-    paths:
-      - build/noometernal-client
-    expire_in: 1 day
+  - build
 
 docker-build:
   image: docker:24.0.5-cli
@@ -51,3 +31,23 @@ docker-build:
           docker push $IMAGE_TAG)
       fi
 
+
+build-project:
+  stage: build
+  image: $IMAGE_TAG
+  script:
+    - apt-get update && apt-get install -y
+      build-essential cmake pkg-config git
+      libavcodec-dev libavformat-dev libavutil-dev
+      libswresample-dev libswscale-dev libx11-dev
+      libxrandr-dev libxcursor-dev libxi-dev
+      libxinerama-dev libxext-dev
+    - git config --global url."https://oauth2:${EMAP_PULL_TOKEN}@${CI_SERVER_HOST}".insteadOf
+      "https://${CI_SERVER_HOST}"
+    - git submodule update --init --recursive
+    - make clean-all
+    - make all
+  artifacts:
+    paths:
+      - build/noometernal-client
+    expire_in: 1 day
