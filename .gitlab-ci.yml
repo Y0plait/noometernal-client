@@ -101,27 +101,6 @@ pages:
     - main
     - master
 
-build-amd64:
-  stage: build
-  image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
-  needs:
-    - docker-build
-  script:
-    - >
-      git config --global
-      url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf
-      "https://${CI_SERVER_HOST}"
-    - git submodule update --init --recursive
-    - make clean-all
-    - make all
-    - mv build/noometernal-client build/noometernal-client-amd64
-  artifacts:
-    paths:
-      - build/noometernal-client-amd64
-    expire_in: 30 days
-  tags:
-    - docker
-
 build-arm64:
   stage: build
   image: arm64v8/alpine:latest
@@ -159,14 +138,12 @@ build-arm64:
     paths:
       - build/noometernal-client-arm64
     expire_in: 30 days
-  tags:
-    - docker
 
 release:
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
   needs:
-    - build-amd64
+    - build-project
     - build-arm64
     - build-docs
   script:
@@ -178,7 +155,7 @@ release:
     assets:
       links:
         - name: noometernal-client-amd64
-          url: ${CI_PROJECT_URL}/-/jobs/${build_amd64_JOB_ID}/artifacts/raw/build/noometernal-client-amd64
+          url: ${CI_PROJECT_URL}/-/jobs/${build_project_JOB_ID}/artifacts/raw/build/noometernal-client
           filepath: /noometernal-client-amd64
         - name: noometernal-client-arm64
           url: ${CI_PROJECT_URL}/-/jobs/${build_arm64_JOB_ID}/artifacts/raw/build/noometernal-client-arm64
