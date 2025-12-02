@@ -133,16 +133,13 @@ build-arm64:
           git submodule update --init --recursive && \
           make clean-all && \
           make all
-      
-      RUN cp /build/build/noometernal-client /tmp/noometernal-client
       EOF
     - buildah build -f Dockerfile.arm64 -t "$FQ_IMAGE_NAME" .
     - buildah push "$FQ_IMAGE_NAME"
-    - >
-      buildah run $(buildah from "$FQ_IMAGE_NAME")
-      cp /tmp/noometernal-client /output/noometernal-client || 
-      (docker run --rm -v "$PWD/build-arm64:/output" "$FQ_IMAGE_NAME" 
-       cp /tmp/noometernal-client /output/noometernal-client)
+    - |
+      CONTAINER=$(buildah from "$FQ_IMAGE_NAME")
+      buildah copy "$CONTAINER" /build/build/noometernal-client build-arm64/noometernal-client || buildah copy "$CONTAINER" build/noometernal-client build-arm64/noometernal-client
+      buildah unmount "$CONTAINER" || true
   artifacts:
     paths:
       - build-arm64/noometernal-client
