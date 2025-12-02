@@ -11,8 +11,6 @@ docker-build:
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
     DOCKER_BUILDKIT: 0
-  dependencies:
-    - build-project
   script:
     - >
       echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY
@@ -34,15 +32,13 @@ docker-build:
 
 build-project:
   stage: build
-  image: $IMAGE_TAG
+  image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  needs:
+    - docker-build
   script:
-    - apt-get update && apt-get install -y
-      build-essential cmake pkg-config git
-      libavcodec-dev libavformat-dev libavutil-dev
-      libswresample-dev libswscale-dev libx11-dev
-      libxrandr-dev libxcursor-dev libxi-dev
-      libxinerama-dev libxext-dev
-    - git config --global url."https://oauth2:${EMAP_PULL_TOKEN}@${CI_SERVER_HOST}".insteadOf
+    - >
+      git config --global
+      url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf
       "https://${CI_SERVER_HOST}"
     - git submodule update --init --recursive
     - make clean-all
