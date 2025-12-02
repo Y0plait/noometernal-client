@@ -19,19 +19,34 @@
    ======================== VICTORY SCREEN =====================
    ============================================================ */
 
+static float GetCenteredTextX(Font font, bool fontLoaded, const char *text, float fontSize, float totalWidth)
+{
+    if (fontLoaded)
+    {
+        Vector2 size = MeasureTextEx(font, text, fontSize, fontSize * 0.05f);
+        return (totalWidth - size.x) * 0.5f;
+    }
+
+    int width = MeasureText(text, (int)fontSize);
+    return (totalWidth - (float)width) * 0.5f;
+}
+
 void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings)
 {
+    const float screenWidth = 1600.0f;
+    const float screenHeight = 800.0f;
+
     // Background b2.jpg avec scaling comme game screen
     if (assets->gameBackground.id > 0)
     {
-        float scaleX = (float)1600 / assets->gameBackground.width;
-        float scaleY = (float)800 / assets->gameBackground.height;
+        float scaleX = screenWidth / assets->gameBackground.width;
+        float scaleY = screenHeight / assets->gameBackground.height;
         float scale = (scaleX > scaleY) ? scaleX : scaleY;
         
         int drawWidth = (int)(assets->gameBackground.width * scale);
         int drawHeight = (int)(assets->gameBackground.height * scale);
-        int drawX = (1600 - drawWidth) / 2;
-        int drawY = (800 - drawHeight) / 2;
+        int drawX = (int)((screenWidth - drawWidth) / 2.0f);
+        int drawY = (int)((screenHeight - drawHeight) / 2.0f);
         
         DrawTexturePro(
             assets->gameBackground,
@@ -41,18 +56,21 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
             0.0f,
             WHITE);
         
-        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 150});
+        DrawRectangle(0, 0, (int)screenWidth, (int)screenHeight, (Color){0, 0, 0, 150});
     }
     else
     {
-        DrawRectangle(0, 0, 1600, 800, (Color){255, 100, 0, 30});
+        DrawRectangle(0, 0, (int)screenWidth, (int)screenHeight, (Color){255, 100, 0, 30});
     }
 
+    const char *victoryText = "VICTORY";
+    const int victoryFontSize = 100;
+    float victoryX = GetCenteredTextX(assets->doomFont, assets->fontLoaded, victoryText, (float)victoryFontSize, screenWidth);
     DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "VICTORY",
-                 (1600 - 400) / 2, 80, 100, GOLD);
+                 victoryText,
+                 (int)victoryX, 80, victoryFontSize, GOLD);
 
-    int centerX = 1600 / 2;
+    int centerX = (int)(screenWidth / 2.0f);
     int centerY = 300;
 
     // Afficher le coin sélectionné au centre
@@ -68,13 +86,18 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
             WHITE);
     }
 
-    DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "SOULS EARNED: +150",
-                 centerX - 150, 420, 28, GOLD);
+    const char *soulsText = "SOULS EARNED: +250";
+    const int infoFontSize = 28;
+    float soulsX = GetCenteredTextX(assets->eternalFont, assets->fontLoaded, soulsText, (float)infoFontSize, screenWidth);
+    DrawDoomText(assets->eternalFont, assets->fontLoaded,
+                 soulsText,
+                 (int)soulsX, 420, infoFontSize, GOLD);
 
-    DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 "XP GAINED: +200",
-                 centerX - 120, 455, 28, ORANGE);
+    const char *xpText = "XP GAINED: +200";
+    float xpX = GetCenteredTextX(assets->eternalFont, assets->fontLoaded, xpText, (float)infoFontSize, screenWidth);
+    DrawDoomText(assets->eternalFont, assets->fontLoaded,
+                 xpText,
+                 (int)xpX, 455, infoFontSize, ORANGE);
 
     Vector2 mousePos = GetMousePosition();
 
@@ -82,7 +105,7 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     int btnHeight = 350;
     int padding = 40;
 
-    Rectangle continueBtnRect = {1600 - btnWidth - padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle continueBtnRect = {screenWidth - btnWidth - padding, screenHeight - btnHeight - padding, btnWidth, btnHeight};
     Rectangle continueHitbox = GetCenteredHitbox(continueBtnRect, 0.4f);
 
     if (assets->btnContinue.id > 0)
@@ -104,7 +127,7 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         }
     }
 
-    Rectangle retryBtnRect = {padding, 800 - btnHeight - padding, btnWidth, btnHeight};
+    Rectangle retryBtnRect = {padding, screenHeight - btnHeight - padding, btnWidth, btnHeight};
     Rectangle retryHitbox = GetCenteredHitbox(retryBtnRect, 0.4f);
 
     if (assets->btnRetry.id > 0)
