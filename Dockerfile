@@ -21,11 +21,8 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# Copy project files (assuming submodules are already initialized locally)
+# Copy project files
 COPY . .
 
 # Build the project
 RUN make all
-
-# Set the binary as entrypoint
-ENTRYPOINT ["/app/build/noometernal-client"]
