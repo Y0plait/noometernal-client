@@ -10,7 +10,13 @@ RUN apk add --no-cache \
     git \
     curl \
     pkgconfig \
-    linux-headers
+    linux-headers \
+    xorg-server-dev \
+    libx11-dev \
+    libxrandr-dev \
+    libxinerama-dev \
+    libxcursor-dev \
+    libxi-dev
 
 COPY . /client-code
 
