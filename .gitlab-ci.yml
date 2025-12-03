@@ -128,18 +128,21 @@ build-docs:
     - tags
 
 pages:
-  stage: deploy
+  stage: pages
   needs:
-    - job: docs-job
-      artifacts: true
+    - build-docs
   script:
     - mkdir -p public
-    - cp -r docs/html/. public/
+    - ls -la output/ || echo "output/ not found"
+    - ls -la output/html/ || echo "output/html/ not found"
+    - if [ -d "output/html" ] && [ "$(ls -A output/html)" ]; then cp -r output/html/* public/; else echo "No HTML files to copy"; fi
   artifacts:
     paths:
       - public
   only:
     - main
+    - master
+    - tags
 
 build-arm64:
   stage: build
