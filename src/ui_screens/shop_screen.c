@@ -16,7 +16,10 @@
  */
 #include "ui/shop_screen.h"
 #include "ui/ui_utils.h"
+#include "network_client.h"
+#include <libemap.h>
 #include <raylib.h>
+#include <stdio.h>
 
 /* ============================================================
    ========================= SHOP SCREEN =======================
@@ -28,6 +31,9 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     // BACK BUTTON en haut à gauche
     Vector2 mp = GetMousePosition();
+    NetworkClient *netClient = settings ? settings->netClient : NULL;
+    NetworkState netState = netClient ? NetworkClient_GetState(netClient) : NET_DISCONNECTED;
+    bool shopOnline = (netState == NET_CONNECTED);
     Rectangle backB = {30, 30, 300, 280};
     Rectangle backHitbox = GetCenteredHitbox(backB, 0.4f);
     Color backTint = CheckCollisionPointRec(mp, backHitbox) ? (Color){255, 200, 100, 255} : WHITE;
@@ -40,6 +46,23 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         CheckCollisionPointRec(mp, backHitbox)) {
         settings->targetScreen = SCREEN_HOME;
         settings->isTransitioning = true;
+    }
+
+    if (settings) {
+        const char *statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
+        if (statusText[0] != '\0') {
+            DrawDoomText(assets->eternalFont, assets->fontLoaded,
+                         statusText,
+                         1600 / 2 - 200, 20,
+                         28, settings->onlineError[0] ? RED : ORANGE);
+        }
+
+        if (!shopOnline) {
+            DrawDoomText(assets->eternalFont, assets->fontLoaded,
+                         "Connecte-toi via le bouton WiFi pour utiliser le shop",
+                         1600 / 2 - 400, 80,
+                         24, LIGHTGRAY);
+        }
     }
 
     DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -187,7 +210,20 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             }
             
             if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, equipHitbox)) {
-                player->selectedCoin = *currentCoin;
+                if (shopOnline && netClient) {
+                    if (!NetworkClient_SendShopAction(netClient, EMAP_SHOP_ACTION_EQUIP, (uint8_t)*currentCoin)) {
+                        if (settings) {
+                            snprintf(settings->onlineError, sizeof(settings->onlineError), "%s", NetworkClient_GetError(netClient));
+                            settings->onlineStatus[0] = '\0';
+                        }
+                    } else if (settings) {
+                        settings->onlineError[0] = '\0';
+                        settings->onlineStatus[0] = '\0';
+                    }
+                } else if (settings) {
+                    snprintf(settings->onlineError, sizeof(settings->onlineError), "Connecte-toi pour équiper des skins");
+                    settings->onlineStatus[0] = '\0';
+                }
             }
         }
     }
@@ -202,9 +238,10 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         Rectangle buyBtn = {centerX - btnWidth / 2, btnY, btnWidth, btnHeight};
         Rectangle buyHitbox = GetCenteredHitbox(buyBtn, 0.4f);
         bool canAfford = player->souls >= coinPrices[*currentCoin];
+        bool canSendPurchase = shopOnline && netClient && canAfford;
         Color buyTint = (Color){120, 120, 120, 255};
         
-        if (canAfford) {
+        if (canSendPurchase) {
             buyTint = CheckCollisionPointRec(mp, buyHitbox) ? (Color){255, 200, 100, 255} : WHITE;
         }
         
@@ -218,17 +255,34 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                 buyTint);
         }
         else {
-            DrawRectangle(buyBtn.x, buyBtn.y, buyBtn.width, buyBtn.height, canAfford ? (Color){200, 100, 0, 200} : (Color){60, 60, 60, 200});
+            DrawRectangle(buyBtn.x, buyBtn.y, buyBtn.width, buyBtn.height, canSendPurchase ? (Color){200, 100, 0, 200} : (Color){60, 60, 60, 200});
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          "BUY",
                          centerX - 50, btnY + 70,
-                         48, canAfford ? WHITE : (Color){100, 100, 100, 255});
+                         48, canSendPurchase ? WHITE : (Color){100, 100, 100, 255});
         }
-        
-        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, buyHitbox) && canAfford) {
-            player->souls -= coinPrices[*currentCoin];
-            player->ownedSkins[*currentCoin] = true;
-            player->selectedCoin = *currentCoin;
+
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, buyHitbox)) {
+            if (canSendPurchase) {
+                if (!NetworkClient_SendShopAction(netClient, EMAP_SHOP_ACTION_PURCHASE, (uint8_t)*currentCoin)) {
+                    if (settings) {
+                        snprintf(settings->onlineError, sizeof(settings->onlineError), "%s", NetworkClient_GetError(netClient));
+                        settings->onlineStatus[0] = '\0';
+                    }
+                } else if (settings) {
+                    settings->onlineError[0] = '\0';
+                    settings->onlineStatus[0] = '\0';
+                }
+            } else if (settings) {
+                if (!shopOnline) {
+                    snprintf(settings->onlineError, sizeof(settings->onlineError), "Connecte-toi pour acheter des skins");
+                } else if (!canAfford) {
+                    snprintf(settings->onlineError, sizeof(settings->onlineError), "Pas assez de souls");
+                } else {
+                    snprintf(settings->onlineError, sizeof(settings->onlineError), "Action impossible");
+                }
+                settings->onlineStatus[0] = '\0';
+            }
         }
     }
 

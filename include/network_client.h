@@ -78,6 +78,16 @@ bool NetworkClient_WaitForGame(NetworkClient *client, GameState *game);
 bool NetworkClient_SendMove(NetworkClient *client, uint8_t coin_index, uint8_t target_pos);
 
 /**
+ * @brief Send a shop action (purchase/equip) to the server.
+ *
+ * @param client Active network client (must be NET_CONNECTED).
+ * @param action EMAP shop action type.
+ * @param skin_index Target skin slot.
+ * @return true when the request was sent, false otherwise.
+ */
+bool NetworkClient_SendShopAction(NetworkClient *client, uint8_t action, uint8_t skin_index);
+
+/**
  * @brief Process incoming messages (non-blocking)
  * 
  * @param client Pointer to NetworkClient structure

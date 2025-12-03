@@ -23,7 +23,6 @@
 void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, float transitionAlpha, GameSettings *settings) {
     // --- Input State Management ---
     static bool showConnectionPopup = false;
-    static bool showSettingsPopup = false;
     static int activeInput = -1; // 0: Username, 1: IP, 2: Port
     static char tempUsername[32] = "";
     static char tempIP[64] = "";
@@ -171,31 +170,10 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         DrawCircle(px, py, 3, (Color){255, 215, 0, (unsigned char)((150 - i * 30) * transitionAlpha)});
     }
 
-    // === SETTINGS BUTTON (Top Right) ===
-    Vector2 mp = GetMousePosition();
-    int settingsBtnSize = 60;
-    int settingsBtnX = 1600 - settingsBtnSize - 30;
-    int settingsBtnY = 30;
-    Rectangle settingsBtnRect = {settingsBtnX, settingsBtnY, settingsBtnSize, settingsBtnSize};
-    bool settingsHover = CheckCollisionPointRec(mp, settingsBtnRect);
-    
-    if (assets->btnSettings.id > 0) {
-        DrawTexturePro(assets->btnSettings, 
-            (Rectangle){0, 0, assets->btnSettings.width, assets->btnSettings.height},
-            settingsBtnRect, (Vector2){0, 0}, 0, settingsHover ? LIGHTGRAY : WHITE);
-    } else {
-        // Fallback if no texture
-        DrawRectangleLinesEx(settingsBtnRect, 2, settingsHover ? YELLOW : GRAY);
-        DrawText("SET", settingsBtnX + 10, settingsBtnY + 20, 20, settingsHover ? YELLOW : GRAY);
-    }
-
-    if (settingsHover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-        showSettingsPopup = true;
-    }
-
     // === WIFI BUTTON (Left of Settings) ===
+    Vector2 mp = GetMousePosition();
     int wifiBtnSize = 60;
-    int wifiBtnX = settingsBtnX - wifiBtnSize - 20; // 20px spacing
+    int wifiBtnX = (1600 - 110) - wifiBtnSize - 20; // anchor relative to global settings button
     int wifiBtnY = 30;
     Rectangle wifiBtnRect = {wifiBtnX, wifiBtnY, wifiBtnSize, wifiBtnSize};
     bool wifiHover = CheckCollisionPointRec(mp, wifiBtnRect);
@@ -417,51 +395,4 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         }
     }
 
-    // === SETTINGS POPUP (Drawn Last for Z-Order) ===
-    if (showSettingsPopup) {
-        // Dim background
-        DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 200});
-        
-        int setW = 420;
-        int setH = 300;
-        int setX = (1600 - setW) / 2;
-        int setY = (800 - setH) / 2;
-
-        DrawRectangle(setX, setY, setW, setH, (Color){15, 5, 5, 255});
-        DrawRectangleLinesEx((Rectangle){setX, setY, setW, setH}, 3, (Color){255, 69, 0, 255});
-
-        // Close Button (X)
-        Rectangle closeBtn = {setX + setW - 30, setY + 5, 25, 25};
-        bool closeHover = CheckCollisionPointRec(mp, closeBtn);
-        DrawRectangleLinesEx(closeBtn, 2, closeHover ? RED : GRAY);
-        DrawText("X", closeBtn.x + 5, closeBtn.y + 2, 20, closeHover ? RED : GRAY);
-        if (closeHover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-            showSettingsPopup = false;
-        }
-
-        DrawDoomText(assets->doomFont, assets->fontLoaded, "SETTINGS", setX + 120, setY + 20, 40, WHITE);
-
-        // Volume Sliders (Placeholder logic)
-        DrawText("Music Volume:", setX + 30, setY + 80, 20, WHITE);
-        DrawRectangle(setX + 30, setY + 110, 360, 10, DARKGRAY);
-        DrawRectangle(setX + 30, setY + 110, (int)(360 * settings->musicVolume), 10, ORANGE);
-        
-        DrawText("SFX Volume:", setX + 30, setY + 150, 20, WHITE);
-        DrawRectangle(setX + 30, setY + 180, 360, 10, DARKGRAY);
-        DrawRectangle(setX + 30, setY + 180, (int)(360 * settings->sfxVolume), 10, ORANGE);
-
-        // Simple interaction for sliders
-        if (IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
-            if (mp.y >= setY + 100 && mp.y <= setY + 130 && mp.x >= setX + 30 && mp.x <= setX + 390) {
-                settings->musicVolume = (mp.x - (setX + 30)) / 360.0f;
-                if (settings->musicVolume < 0) settings->musicVolume = 0;
-                if (settings->musicVolume > 1) settings->musicVolume = 1;
-            }
-            if (mp.y >= setY + 170 && mp.y <= setY + 200 && mp.x >= setX + 30 && mp.x <= setX + 390) {
-                settings->sfxVolume = (mp.x - (setX + 30)) / 360.0f;
-                if (settings->sfxVolume < 0) settings->sfxVolume = 0;
-                if (settings->sfxVolume > 1) settings->sfxVolume = 1;
-            }
-        }
-    }
 }
