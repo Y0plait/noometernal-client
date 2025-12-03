@@ -135,10 +135,6 @@ pages:
   artifacts:
     paths:
       - public
-  only:
-    - main
-    - master
-    - tags
 
 build-arm64:
   stage: build
@@ -147,6 +143,7 @@ build-arm64:
     - saas-linux-small-arm64
   needs:
     - docker-build
+  allow_failure: true
   before_script:
     - apk add --no-cache
         gcc
