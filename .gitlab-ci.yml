@@ -128,21 +128,18 @@ build-docs:
     - tags
 
 pages:
-  stage: pages
+  stage: deploy
   needs:
-    - build-docs
+    - job: docs-job
+      artifacts: true
   script:
     - mkdir -p public
-    - ls -la output/ || echo "output/ not found"
-    - ls -la output/html/ || echo "output/html/ not found"
-    - if [ -d "output/html" ] && [ "$(ls -A output/html)" ]; then cp -r output/html/* public/; else echo "No HTML files to copy"; fi
+    - cp -r docs/html/. public/
   artifacts:
     paths:
       - public
   only:
     - main
-    - master
-    - tags
 
 build-arm64:
   stage: build
@@ -202,10 +199,10 @@ release:
     assets:
       links:
         - name: noometernal-client-amd64
-          url: ${CI_PROJECT_URL}/-/jobs/${build_project_JOB_ID}/artifacts/raw/build/noometernal-client
-          filepath: /noometernal-client-amd64
+          url: "${CI_PROJECT_URL}/-/jobs/${build_project_JOB_ID}/artifacts/download?file_type=archive"
+          link_type: other
         - name: noometernal-client-arm64
-          url: ${CI_PROJECT_URL}/-/jobs/${build_arm64_JOB_ID}/artifacts/raw/build-arm64/noometernal-client
-          filepath: /noometernal-client-arm64
+          url: "${CI_PROJECT_URL}/-/jobs/${build_arm64_JOB_ID}/artifacts/download?file_type=archive"
+          link_type: other
   only:
     - tags
