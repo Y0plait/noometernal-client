@@ -91,6 +91,39 @@ static int set_nonblocking(int fd) {
     return fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 }
 
+static void client_update_profile(PlayerData *player, const EMAP_PayloadPlayerDataUpdate *payload) {
+    if (!player || !payload) {
+        return;
+    }
+
+    player->level = payload->level;
+    player->xp = payload->progression;
+    player->souls = payload->money;
+
+    size_t skin_slots = sizeof(player->ownedSkins) / sizeof(player->ownedSkins[0]);
+    for (size_t i = 0; i < skin_slots; ++i) {
+        bool owned = false;
+        if (i < TOTAL_SKIN_AMOUNT) {
+            owned = payload->possessed_skins[i] != 0;
+        }
+        player->ownedSkins[i] = owned;
+    }
+
+    uint8_t desired = payload->selected_skin;
+    if (desired >= skin_slots || !player->ownedSkins[desired]) {
+        desired = 0;
+        for (size_t i = 0; i < skin_slots; ++i) {
+            if (player->ownedSkins[i]) {
+                desired = (uint8_t)i;
+                break;
+            }
+        }
+    }
+
+    player->selectedCoin = desired;
+    player->profileReady = true;
+}
+
 // Helper to receive with timeout (non-blocking)
 static int recv_message_nonblocking(int sock, EMAP_Message *msg_out,
                                     uint8_t *raw_payload, uint16_t *raw_len,
@@ -386,11 +419,8 @@ bool NetworkClient_Connect(NetworkClient *client, const char *server_ip, int por
     }
     printf("[NETWORK] Received PLAYER_INFO: level=%d, xp=%d, money=%d\n",
         msg.data.player_info.level, msg.data.player_info.progression, msg.data.player_info.money);
-    
-    // Update player data from server
-    player->level = msg.data.player_info.level;
-    player->xp = msg.data.player_info.progression;
-    player->souls = msg.data.player_info.money;
+
+    client_update_profile(player, &msg.data.player_info);
     
     // Send ACK for PLAYER_INFO
     printf("[NETWORK] Sending ACK for PLAYER_INFO\n");
@@ -559,8 +589,52 @@ bool NetworkClient_SendMove(NetworkClient *client, uint8_t coin_index, uint8_t t
     return true;
 }
 
+bool NetworkClient_SendShopAction(NetworkClient *client, uint8_t action, uint8_t skin_index) {
+    if (!client) {
+        return false;
+    }
+
+    if (client->state != NET_CONNECTED) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                 "Shop unavailable (connect first)");
+        return false;
+    }
+
+    if (client->socket_fd < 0) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                 "Socket closed");
+        return false;
+    }
+
+    if (client->waiting_for_ack) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                 "Action déjà en attente");
+        return false;
+    }
+
+    if (skin_index >= TOTAL_SKIN_AMOUNT) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                 "Skin invalide");
+        return false;
+    }
+
+    if (emap_helper_send_shop_action(client->socket_fd, action, skin_index) < 0) {
+        snprintf(client->error_message, sizeof(client->error_message),
+                 "Failed to send shop action");
+        client->state = NET_ERROR;
+        return false;
+    }
+
+    printf("[CLIENT] Sent SHOP_ACTION (action=%u, skin=%u)\n", action, skin_index);
+    client->error_message[0] = '\0';
+    return true;
+}
+
 bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, PlayerData *player) {
-    if (client->state != NET_IN_GAME && client->state != NET_GAME_ENDED) {
+    bool handleGameMessages = (client->state == NET_IN_GAME || client->state == NET_GAME_ENDED);
+    bool allowPassivePoll = (client->state == NET_CONNECTED);
+
+    if (!handleGameMessages && !allowPassivePoll) {
         return true;
     }
 
@@ -596,10 +670,16 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                         client->waiting_for_ack = false;
                         printf("[CLIENT] Move REJECTED\n");
                     }
+                } else {
+                    printf("[CLIENT] Received ACK (%u)\n", msg.data.general_ack.ack_type);
                 }
                 break;
 
             case EMAP_MSG_ILLEGAL_PLAY:
+                if (!handleGameMessages) {
+                    emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                    break;
+                }
                 snprintf(client->error_message, sizeof(client->error_message),
                          "Illegal move - try again");
                 client->waiting_for_ack = false;
@@ -608,7 +688,7 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                 break;
 
             case EMAP_MSG_GAME_STATE:
-                if (raw_len >= 12) {
+                if (handleGameMessages && raw_len >= 12) {
                     printf("[CLIENT] Received GAME_STATE: ");
                     for (int i = 0; i < 12 && i < raw_len; ++i) {
                         game->board[i] = raw_payload[i];
@@ -616,6 +696,8 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                     }
                     printf("\n");
                     game->selectedSlot = -1;
+                } else if (!handleGameMessages) {
+                    printf("[CLIENT] Ignoring GAME_STATE outside a match\n");
                 } else {
                     printf("[CLIENT] Received partial GAME_STATE (%u bytes)\n", raw_len);
                 }
@@ -623,6 +705,10 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                 break;
 
             case EMAP_MSG_PLAY:
+                if (!handleGameMessages) {
+                    emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                    break;
+                }
                 client->is_our_turn = (msg.data.play.play_type == EMAP_PLAY_YOUR_TURN);
                 game->currentPlayer = client->is_our_turn ? 1 : -1;
                 emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
@@ -630,16 +716,24 @@ bool NetworkClient_ProcessMessages(NetworkClient *client, GameState *game, Playe
                 break;
 
             case EMAP_MSG_GAME_END:
+                if (!handleGameMessages) {
+                    break;
+                }
                 game->gameOver = true;
                 game->winner = (msg.data.game_end.has_won == EMAP_END_GAME_WIN) ? 1 : -1;
-                client->state = NET_GAME_ENDED;
+                client->state = NET_CONNECTED;
+                client->waiting_for_ack = false;
+                client->is_our_turn = false;
+                emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
+                break;
+            
+            case EMAP_MSG_PLAYER_INFO:
+                client_update_profile(player, &msg.data.player_info);
                 emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
                 break;
 
-            case EMAP_MSG_PLAYER_INFO:
-                player->level = msg.data.player_info.level;
-                player->xp = msg.data.player_info.progression;
-                player->souls = msg.data.player_info.money;
+            case EMAP_MSG_PLAYER_DATA_UPDATE:
+                client_update_profile(player, &msg.data.player_update);
                 emap_helper_send_ack(client->socket_fd, EMAP_MESSAGE_ACK_OK);
                 break;
 

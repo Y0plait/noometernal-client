@@ -37,7 +37,7 @@ void DrawSettingsButton(Assets *assets, float transitionAlpha, bool *showSetting
     }
 }
 
-void DrawSettingsPanel(Assets *assets, GameSettings *settings, bool audioAvailable) {
+void DrawSettingsPanel(Assets *assets, GameSettings *settings, bool audioAvailable, bool *showSettings) {
     Vector2 mousePos = GetMousePosition();
     int panelW = 500;
     int panelH = 450;
@@ -52,6 +52,19 @@ void DrawSettingsPanel(Assets *assets, GameSettings *settings, bool audioAvailab
     DrawRectangleGradientV(panelX, panelY, panelW, panelH,
                           (Color){40, 10, 0, 230}, (Color){10, 5, 5, 250});
     DrawRectangleLinesEx((Rectangle){panelX, panelY, panelW, panelH}, 4, (Color){150, 0, 0, 255});
+
+    Rectangle closeBtn = {panelX + panelW - 35, panelY + 5, 30, 30};
+    bool closeHover = CheckCollisionPointRec(mousePos, closeBtn);
+    Color closeColor = closeHover ? RED : DARKGRAY;
+    DrawRectangleLinesEx(closeBtn, 2, closeColor);
+    DrawLine(closeBtn.x + 6, closeBtn.y + 6, closeBtn.x + closeBtn.width - 6, closeBtn.y + closeBtn.height - 6, closeColor);
+    DrawLine(closeBtn.x + closeBtn.width - 6, closeBtn.y + 6, closeBtn.x + 6, closeBtn.y + closeBtn.height - 6, closeColor);
+    if (closeHover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        if (showSettings) {
+            *showSettings = false;
+        }
+        return;
+    }
     
     // Title
     if (assets->eternalFontLoaded) {

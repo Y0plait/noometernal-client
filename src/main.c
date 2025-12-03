@@ -187,15 +187,19 @@ int main(void) {
             }
         }
 
-        if ((settings.onlineState == ONLINE_STATE_IN_GAME || settings.onlineMatchActive) && activeClient) {
-            if (!NetworkClient_ProcessMessages(activeClient, &game, &player)) {
-                settings.onlineState = ONLINE_STATE_ERROR;
-                snprintf(settings.onlineError, sizeof(settings.onlineError),
-                         "Network error: %s", NetworkClient_GetError(activeClient));
-                settings.onlineMatchActive = false;
-                settings.onlineLastMatch = false;
-                settings.targetScreen = SCREEN_HOME;
-                settings.isTransitioning = true;
+        if (activeClient) {
+            NetworkState currentState = NetworkClient_GetState(activeClient);
+            bool shouldPoll = (currentState == NET_CONNECTED || currentState == NET_IN_GAME || currentState == NET_GAME_ENDED);
+            if (shouldPoll) {
+                if (!NetworkClient_ProcessMessages(activeClient, &game, &player)) {
+                    settings.onlineState = ONLINE_STATE_ERROR;
+                    snprintf(settings.onlineError, sizeof(settings.onlineError),
+                             "Network error: %s", NetworkClient_GetError(activeClient));
+                    settings.onlineMatchActive = false;
+                    settings.onlineLastMatch = false;
+                    settings.targetScreen = SCREEN_HOME;
+                    settings.isTransitioning = true;
+                }
             }
         }
 
@@ -207,12 +211,11 @@ int main(void) {
             snprintf(settings.onlineStatus, sizeof(settings.onlineStatus), "%s", status);
         }
 
-        if (activeClient && NetworkClient_GetState(activeClient) == NET_GAME_ENDED && settings.onlineMatchActive) {
+        if (settings.onlineMatchActive && game.gameOver) {
             settings.onlineMatchActive = false;
             settings.onlineState = ONLINE_STATE_IDLE;
             snprintf(settings.onlineStatus, sizeof(settings.onlineStatus),
                      "Game finished");
-            NetworkClient_Disconnect(activeClient);
         }
         
         // --- Page Transitions ---
@@ -411,7 +414,7 @@ int main(void) {
             DrawSettingsButton(&assets, transitionAlpha, &showSettings);
             
             if (showSettings) {
-                DrawSettingsPanel(&assets, &settings, audioAvailable);
+                DrawSettingsPanel(&assets, &settings, audioAvailable, &showSettings);
             }
             
             // Show FPS if enabled
