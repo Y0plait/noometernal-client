@@ -26,20 +26,20 @@ docker-build:
       echo "Checking if Dockerfile changed between $CI_COMMIT_BEFORE_SHA and $CI_COMMIT_SHA"
 
       # Default: force build if we have no "before" SHA (first pipeline on branch, etc.)
-      # if [ -z "$CI_COMMIT_BEFORE_SHA" ] || [ "$CI_COMMIT_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-      #   echo "No previous commit info → will build new image."
-      #   CHANGED=true
-      # else
-      #   if git diff --name-only "$CI_COMMIT_BEFORE_SHA" "$CI_COMMIT_SHA" | grep -q "^Dockerfile$"; then
-      #     echo "Dockerfile changed → will build new image."
-      #     CHANGED=true
-      #   else
-      #     echo "Dockerfile unchanged → try to reuse image."
-      #     CHANGED=false
-      #   fi
-      # fi
-      CHANGED=true
-      echo "Forcing re-build"
+      if [ -z "$CI_COMMIT_BEFORE_SHA" ] || [ "$CI_COMMIT_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+        echo "No previous commit info → will build new image."
+        CHANGED=true
+      else
+        if git diff --name-only "$CI_COMMIT_BEFORE_SHA" "$CI_COMMIT_SHA" | grep -q "^Dockerfile$"; then
+          echo "Dockerfile changed → will build new image."
+          CHANGED=true
+        else
+          echo "Dockerfile unchanged → try to reuse image."
+          CHANGED=false
+        fi
+      fi
+      # CHANGED=true
+      # echo "Forcing re-build"
 
       if [ "$CHANGED" = true ]; then
         echo "Building and pushing $IMAGE_TAG"
