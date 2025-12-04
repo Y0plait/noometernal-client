@@ -247,7 +247,7 @@ void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScree
             statusText = settings->onlineStatus;
         }
         else if (onlineMatch) {
-            statusText = ourTurnOnline ? "YOUR TURN" : "En attente de l'adversaire...";
+            statusText = ourTurnOnline ? "YOUR TURN" : "Waiting for opponent to play...";
         }
         else if (game->currentPlayer == 1) {
             statusText = "YOUR TURN";
