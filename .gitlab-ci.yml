@@ -52,6 +52,8 @@ docker-build:
 build-project:
   stage: build
   image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  variables:
+    AMD64_JOB_ID: ${CI_JOB_ID}
   needs:
     - docker-build
   script:
@@ -84,7 +86,7 @@ build-docs:
     - ls -la output/html || echo "output/html not created!"
   artifacts:
     paths:
-      - output/html
+      - docs/html
     expire_in: 30 days
   only:
     - main
@@ -96,10 +98,8 @@ pages:
   needs:
     - build-docs
   script:
-    - mkdir -p public
-    - ls -la output/ || echo "output/ not found"
-    - ls -la output/html/ || echo "output/html/ not found"
-    - if [ -d "output/html" ] && [ "$(ls -A output/html)" ]; then cp -r output/html/* public/; else echo "No HTML files to copy"; fi
+    - mkdir public
+    - cp -r docs/htlm/* public/
   artifacts:
     paths:
       - public
@@ -111,6 +111,8 @@ pages:
 build-arm64:
   stage: build
   image: arm64v8/alpine:latest
+  variables:
+    ARM64_JOB_ID: ${CI_JOB_ID}
   tags:
     - saas-linux-small-arm64
   needs:
@@ -167,10 +169,10 @@ release:
     assets:
       links:
         - name: noometernal-client-amd64-$CI_COMMIT_TAG
-          url: "${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID}/artifacts/raw/build/noometernal-client?inline=false"
+          url: "${CI_PROJECT_URL}/-/jobs/${AMD64_JOB_ID}/artifacts/raw/build/noometernal-client?inline=false"
           link_type: package
         - name: noometernal-client-arm64-$CI_COMMIT_TAG
-          url: "${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID}/artifacts/raw/build-arm64/noometernal-client?inline=false"
+          url: "${CI_PROJECT_URL}/-/jobs/${ARM64_JOB_ID}/artifacts/raw/build-arm64/noometernal-client?inline=false"
           link_type: package
   only:
     - tags
