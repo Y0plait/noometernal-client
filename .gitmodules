@@ -11,5 +11,5 @@
 	path = lib/raylib-media
 	url = https://github.com/cloudofoz/raylib-media.git
 [submodule "lib/emap-lib"]
-        path = lib/emap-lib
-        url = git@gitlab.com:sco-chartreux/3ics-25-26/moulin-anton/projet-c/emap.git
+    path = lib/emap-lib
+    url = git@gitlab.com:sco-chartreux/3ics-25-26/moulin-anton/projet-c/emap.git
