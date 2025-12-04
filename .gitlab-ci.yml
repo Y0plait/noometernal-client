@@ -65,7 +65,7 @@ build-project:
   script:
     - >
       git config --global
-      url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf
+      url."https://oauth2:${EMAP_PULL_TK}${CI_SERVER_HOST}".insteadOf
       "https://${CI_SERVER_HOST}"
     - git submodule update --init --recursive
     - make clean-all
@@ -111,7 +111,7 @@ build-arm64:
   script:
     - >
       git config --global
-      url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf
+      url."https://oauth2:${EMAP_PULL_TK}${CI_SERVER_HOST}".insteadOf
       "https://${CI_SERVER_HOST}"
     - git submodule update --init --recursive
     - make clean-all
@@ -126,6 +126,7 @@ build-arm64:
       # To ensure we've access to this file in the next stage
       dotenv: arm64_job.env
 
+# https://www.codemancers.com/blog/2021-08-31-release-artifacts-using-Gitlab-CICD
 release:
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
@@ -164,7 +165,7 @@ build-docs:
   script:
     - >
       git config --global
-      url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf
+      url."https://oauth2:${EMAP_PULL_TK}${CI_SERVER_HOST}".insteadOf
       "https://${CI_SERVER_HOST}"
     - git submodule update --init --recursive
     - mkdir -p output
