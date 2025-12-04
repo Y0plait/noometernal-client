@@ -6,6 +6,10 @@ stages:
   - pages
   - release
 
+variables:
+  AMD64_JOB_ID: ""
+  ARM64_JOB_ID: ""
+
 docker-build:
   image: docker:24.0.5-cli
   stage: docker-build
@@ -99,7 +103,7 @@ pages:
     - build-docs
   script:
     - mkdir public
-    - cp -r docs/htlm/* public/
+    - cp -r docs/html/* public/
   artifacts:
     paths:
       - public
@@ -162,6 +166,7 @@ release:
       artifacts: true
   script:
     - echo "Publishing release for $CI_COMMIT_TAG"
+    - echo "Using ARM JobID ${ARM64_JOB_ID}"
   release:
     tag_name: $CI_COMMIT_TAG
     name: "Release $CI_COMMIT_TAG"
