@@ -25,6 +25,38 @@
    ========================= GAME SCREEN =======================
    ============================================================ */
 
+static bool ClientMoveIsValid(const GameState *game, int fromIndex, int toIndex) {
+    if (!game) {
+        return false;
+    }
+
+    if (fromIndex < 0 || fromIndex >= 12 || toIndex < 0 || toIndex >= 12) {
+        return false;
+    }
+
+    if (game->board[fromIndex] == 0 || game->board[toIndex] != 0) {
+        return false;
+    }
+
+    if (toIndex >= fromIndex) {
+        return false;
+    }
+
+    int prevCoin = -1;
+    for (int pos = fromIndex - 1; pos >= 0; --pos) {
+        if (game->board[pos] != 0) {
+            prevCoin = pos;
+            break;
+        }
+    }
+
+    if (prevCoin >= 0 && toIndex <= prevCoin) {
+        return false;
+    }
+
+    return true;
+}
+
 void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, GameState *game, GameSettings *settings) {
     // Vérification de sécurité
     if (!game) return;
@@ -129,11 +161,21 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             else {
                 if (onlineMatch) {
                     if (client && game->board[i] == 0) {
-                        if (!NetworkClient_SendMove(client, (uint8_t)game->selectedSlot, (uint8_t)i)) {
-                            snprintf(settings->onlineStatus, sizeof(settings->onlineStatus),
-                                     "%s", NetworkClient_GetError(client));
-                        }
-                        else {
+                        if (ClientMoveIsValid(game, game->selectedSlot, i)) {
+                            if (!NetworkClient_SendMove(client, (uint8_t)game->selectedSlot, (uint8_t)i)) {
+                                if (settings) {
+                                    snprintf(settings->onlineError, sizeof(settings->onlineError),
+                                             "%s", NetworkClient_GetError(client));
+                                    settings->onlineStatus[0] = '\0';
+                                }
+                            }
+                            else if (settings) {
+                                settings->onlineError[0] = '\0';
+                                settings->onlineStatus[0] = '\0';
+                            }
+                        } else if (settings) {
+                            snprintf(settings->onlineError, sizeof(settings->onlineError),
+                                     "Déplacement impossible");
                             settings->onlineStatus[0] = '\0';
                         }
                         game->selectedSlot = -1;

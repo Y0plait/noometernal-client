@@ -16,6 +16,7 @@
 #include "ui/gameover_screen.h"
 #include "ui/ui_utils.h"
 #include <raylib.h>
+#include <stdio.h>
 
 /* ============================================================
    ======================== GAME OVER SCREEN ===================
@@ -120,7 +121,20 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
             CheckCollisionPointRec(mousePos, retryHitbox2)) {
             settings->targetScreen = SCREEN_LOADING;
             settings->isTransitioning = true;
-            *loadingProgress = 0.0f;
+            if (loadingProgress) {
+                *loadingProgress = 0.0f;
+            }
+            if (settings) {
+                settings->onlineMatchRequested = true;
+                settings->onlineState = ONLINE_STATE_CONNECTING;
+                settings->onlineMatchActive = false;
+                settings->onlineMatchReady = false;
+                settings->onlineMatchCancelRequested = false;
+                settings->onlineError[0] = '\0';
+                settings->onlineLastMatch = true;
+                snprintf(settings->onlineStatus, sizeof(settings->onlineStatus),
+                         "Connexion au serveur %s:%d...", player->serverIP, player->serverPort);
+            }
         }
     }
 
