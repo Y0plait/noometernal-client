@@ -17,12 +17,10 @@ RUN apk add --no-cache \
     libxrandr-dev \
     libxinerama-dev \
     libxcursor-dev \
-    libxi-dev
+    libxi-dev \
+    doxygen \
+    graphviz
 
 COPY . /client-code
 
 WORKDIR /client-code
-
-# rebuild
-# docker build -t registry.gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client .
-# docker push registry.gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client
