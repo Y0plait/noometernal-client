@@ -57,7 +57,7 @@ build-project:
   stage: build
   image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   variables:
-    AMD64_JOB_ID: ${CI_JOB_ID}
+    AMD64_JOB_ID: env_${CI_JOB_ID}
   needs:
     - docker-build
   script:
@@ -116,7 +116,7 @@ build-arm64:
   stage: build
   image: arm64v8/alpine:latest
   variables:
-    ARM64_JOB_ID: ${CI_JOB_ID}
+    ARM64_JOB_ID: env_${CI_JOB_ID}
   tags:
     - saas-linux-small-arm64
   needs:
