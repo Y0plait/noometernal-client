@@ -22,7 +22,7 @@
    ======================== GAME OVER SCREEN ===================
    ============================================================ */
 
-static float GetCenteredTextX(Font font, bool fontLoaded, const char *text, float fontSize, float totalWidth) {
+static float GetCenteredTextX(Font font, bool fontLoaded, const char* text, float fontSize, float totalWidth) {
     if (fontLoaded) {
         Vector2 size = MeasureTextEx(font, text, fontSize, fontSize * 0.05f);
         return (totalWidth - size.x) * 0.5f;
@@ -32,11 +32,11 @@ static float GetCenteredTextX(Font font, bool fontLoaded, const char *text, floa
     return (totalWidth - (float)width) * 0.5f;
 }
 
-void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings) {
+void DrawGameOverScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress, GameSettings* settings) {
     const float screenWidth = 1600.0f;
     const float screenHeight = 800.0f;
 
-    // Background b2.jpg avec scaling comme game screen
+    // Background texture with the same scaling strategy as the game screen
     if (assets->gameBackground.id > 0) {
         float scaleX = screenWidth / assets->gameBackground.width;
         float scaleY = screenHeight / assets->gameBackground.height;
@@ -61,7 +61,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
         DrawRectangle(0, 0, (int)screenWidth, (int)screenHeight, (Color){30, 0, 0, 100});
     }
 
-    const char *title = "GAME OVER";
+    const char* title = "GAME OVER";
     const int titleFontSize = 90;
     float titleX = GetCenteredTextX(assets->doomFont, assets->fontLoaded, title, (float)titleFontSize, screenWidth);
     DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -71,7 +71,7 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
     int centerX = (int)(screenWidth / 2.0f);
     int centerY = 320;
 
-    // Afficher le coin sélectionné au centre
+    // Display the currently selected coin in the middle of the screen
     int coinDisplaySize = 350;
     if (assets->coinTextures[player->selectedCoin].id > 0) {
         DrawTexturePro(
@@ -85,14 +85,14 @@ void DrawGameOverScreen(Assets *assets, PlayerData *player, GameScreen *currentS
 
     const int statsTopY = centerY + (coinDisplaySize / 2) - 35; // padding below coin
 
-    const char *soulsText = "SOULS EARNED: +100";
+    const char* soulsText = "SOULS EARNED: +100";
     const int infoFontSize = 28;
     float soulsX = GetCenteredTextX(assets->eternalFont, assets->fontLoaded, soulsText, (float)infoFontSize, screenWidth);
     DrawDoomText(assets->eternalFont, assets->fontLoaded,
                  soulsText,
                  (int)soulsX, statsTopY, infoFontSize, (Color){200, 100, 100, 255});
 
-    const char *xpText = "XP GAINED: +50";
+    const char* xpText = "XP GAINED: +50";
     float xpX = GetCenteredTextX(assets->eternalFont, assets->fontLoaded, xpText, (float)infoFontSize, screenWidth);
     DrawDoomText(assets->eternalFont, assets->fontLoaded,
                  xpText,

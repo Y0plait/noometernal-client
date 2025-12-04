@@ -25,7 +25,7 @@
    ========================= GAME SCREEN =======================
    ============================================================ */
 
-static bool ClientMoveIsValid(const GameState *game, int fromIndex, int toIndex) {
+static bool ClientMoveIsValid(const GameState* game, int fromIndex, int toIndex) {
     if (!game) {
         return false;
     }
@@ -57,11 +57,11 @@ static bool ClientMoveIsValid(const GameState *game, int fromIndex, int toIndex)
     return true;
 }
 
-void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, GameState *game, GameSettings *settings) {
-    // Vérification de sécurité
+void DrawGameScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, GameState* game, GameSettings* settings) {
+    // Safety guard to avoid null dereference when the game state is missing
     if (!game) return;
 
-    // Background b2.jpg avec scaling comme home screen
+    // Background texture scaled the same way as the home screen
     if (assets->gameBackground.id > 0) {
         float scaleX = (float)1600 / assets->gameBackground.width;
         float scaleY = (float)800 / assets->gameBackground.height;
@@ -85,29 +85,18 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     else {
         DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 50});
     }
-    
-    // === TITLE CENTRÉ AVEC STYLE DOOM ===
-    int titleY = 30;
-    const char *title = "";
-    int titleWidth = 1050;
-    DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 title,
-                 (1600 - titleWidth) / 2 + 3, titleY + 3, 60, (Color){60, 0, 0, 255});
-    DrawDoomText(assets->doomFont, assets->fontLoaded,
-                 title,
-                 (1600 - titleWidth) / 2, titleY, 60, ORANGE);
 
-    // === BOARD SANS PANEL ROUGE ===
+    // === Board without the red frame ===
     int boardY = 150;
     float slotRatio = 1.40f;
     int slotSize = (int)(130 * slotRatio);
-    int slotSpacing = -50;  // Négatif pour superposer et compenser les bords de la texture
+    int slotSpacing = -50;  // Negative spacing to overlap and hide harsh texture borders
     int totalWidth = 12 * slotSize + 11 * slotSpacing;
     int startX = (1600 - totalWidth) / 2;
 
     Vector2 mp = GetMousePosition();
     bool onlineMatch = settings && settings->onlineMatchActive;
-    NetworkClient *client = onlineMatch ? settings->netClient : NULL;
+    NetworkClient* client = onlineMatch ? settings->netClient : NULL;
     bool ourTurnOnline = onlineMatch && client && NetworkClient_IsOurTurn(client);
     bool canInteract = !game->gameOver && ((onlineMatch && ourTurnOnline) || (!onlineMatch && game->currentPlayer == 1));
 
@@ -115,7 +104,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
         int x = startX + i * (slotSize + slotSpacing);
 
-        // Utiliser la texture carres.png pour les slots
+        // Use carres.png texture for slots when available
         if (assets->slotTexture.id > 0) {
             Color slotTint = WHITE;
             if (game && game->selectedSlot == i) {
@@ -131,21 +120,21 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                 slotTint);
         }
         else {
-            // Fallback si l'image n'existe pas
+            // Fallback style when the texture is not available
             Color slotColor = (Color){20, 20, 30, 255};
             if (game && game->selectedSlot == i) {
                 slotColor = (Color){100, 50, 0, 255};
             }
 
-            // Slot avec effet 3D et dégradé
+            // Slot with faux 3D shading
             DrawRectangle(x + 3, boardY + 3, slotSize, slotSize, (Color){0, 0, 0, 150});
             DrawRectangleGradientV(x, boardY, slotSize, slotSize, 
                                   slotColor, (Color){slotColor.r / 2, slotColor.g / 2, slotColor.b / 2, 255});
             
-            // Bordure interne dorée
+            // Inner golden border
             DrawRectangleLinesEx((Rectangle){x + 2, boardY + 2, slotSize - 4, slotSize - 4}, 
                                 2, (Color){100, 80, 40, 200});
-            // Bordure externe orange
+            // Outer orange border
             DrawRectangleLinesEx((Rectangle){x, boardY, slotSize, slotSize}, 3, (Color){180, 80, 20, 255});
         }
 
@@ -175,7 +164,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                             }
                         } else if (settings) {
                             snprintf(settings->onlineError, sizeof(settings->onlineError),
-                                     "Déplacement impossible");
+                                     "Impossible Move");
                             settings->onlineStatus[0] = '\0';
                         }
                         game->selectedSlot = -1;
@@ -188,8 +177,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                     }
                 }
                 else {
-                    // Offline mode is disabled/deprecated in this branch as per requirement.
-                    // Logic moved to server.
+                    // Offline mode is deprecated in this branch; logic lives on the server.
                     game->selectedSlot = -1;
                 }
             }
@@ -197,11 +185,11 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
         if (game && game->board[i] != 0) {
 
-            // Server uses simple 1/0 logic, so we map any non-zero value to a default coin index (e.g., 0)
-            // unless we have specific coin IDs. For now, use the player's selected coin style.
+              // Server uses simple 1/0 logic, so map any non-zero value to a default coin index unless
+              // we have specific coin IDs. For now, use the player's selected coin style.
             int coinIndex = 0; // Default to first coin style if board just has '1'
             
-            // If board has specific values (e.g. 1-6), use them.
+              // If board has specific values (e.g. 1-6), use them.
             if (abs(game->board[i]) > 0) {
                  // If the server sends 1 for all coins, we just render coin 0.
                  // If the server sent 1..6, we could use abs(game->board[i]) - 1.
@@ -214,10 +202,10 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                 assets->coinTextures[coinIndex].id > 0) {
                 float coinSize = 90 * slotRatio;
                 
-                // Surbrillance sur le coin au survol
+                // Highlight the coin when hovered and the match is not over
                 Color coinTint = WHITE;
                 if (isHovered && !game->gameOver) {
-                    coinTint = (Color){255, 255, 200, 255}; // Teinte jaune/dorée claire
+                    coinTint = (Color){255, 255, 200, 255}; // Light golden highlight while hovering
                 }
                 
                 DrawTexturePro(
@@ -235,7 +223,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         }
     }
 
-    // === STATUS MESSAGE AVEC CARD STYLE DOOM ===
+    // === Status message displayed with Doom styled card ===
     int msgCardY = 340;
     int msgCardW = 1200;
     int msgCardH = 100;
@@ -248,7 +236,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         DrawRectangleLinesEx((Rectangle){msgCardX, msgCardY, msgCardW, msgCardH},
                             4, (Color){255, 69, 0, 255});
 
-        const char *statusText = NULL;
+        const char* statusText = NULL;
         Color statusColor = ORANGE;
 
         if (settings && settings->onlineError[0]) {
@@ -259,7 +247,7 @@ void DrawGameScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             statusText = settings->onlineStatus;
         }
         else if (onlineMatch) {
-            statusText = ourTurnOnline ? "YOUR TURN" : "En attente de l'adversaire...";
+            statusText = ourTurnOnline ? "YOUR TURN" : "Waiting for opponent to play...";
         }
         else if (game->currentPlayer == 1) {
             statusText = "YOUR TURN";

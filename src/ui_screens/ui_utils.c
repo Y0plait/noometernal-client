@@ -27,8 +27,8 @@
 #include "ui/ui_utils.h"
 #include <raylib.h>
 
-// Fonction utilitaire pour créer une zone cliquable centrée réduite
-// ratio: 0.0 à 1.0, où 0.5 = 50% de la taille originale
+// Utility helper that builds a centered hitbox scaled down from the original button
+// ratio: 0.0 to 1.0, where 0.5 equals half of the original size
 Rectangle GetCenteredHitbox(Rectangle btn, float ratio) {
     float newWidth = btn.width * ratio;
     float newHeight = btn.height * ratio;
@@ -43,12 +43,12 @@ Rectangle GetCenteredHitbox(Rectangle btn, float ratio) {
     };
 }
 
-// Pas de réduction - utilise le bouton entier
+// No reduction applied; use the full button bounds
 Rectangle GetFullHitbox(Rectangle btn) {
     return btn;
 }
 
-void DrawDoomText(Font font, bool fontLoaded, const char *text, int x, int y, int fontSize, Color color) {
+void DrawDoomText(Font font, bool fontLoaded, const char* text, int x, int y, int fontSize, Color color) {
     if (fontLoaded) {
         DrawTextEx(font, text, (Vector2){x, y}, fontSize, fontSize * 0.05f, color);
     }
