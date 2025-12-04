@@ -144,7 +144,7 @@ release:
   release:
     tag_name: $CI_COMMIT_TAG
     name: "Release $CI_COMMIT_TAG"
-    description: "NoomEternal Client Release $CI_COMMIT_TAG. See [CHANGELOG.md]()"
+    description: "NoomEternal Client Release $CI_COMMIT_TAG."
     assets:
       links:
         - name: noometernal-client-amd64-$CI_COMMIT_TAG
