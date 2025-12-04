@@ -59,7 +59,7 @@ build-project:
   before_script:
     - echo $CI_JOB_ID
     # Writing GE_JOB_ID variable to environment file, will need the value in the next stage.
-    - echo AMD64_JOB_ID=$CI_JOB_ID >> generate_executables.env
+    - echo AMD64_JOB_ID=$CI_JOB_ID >> amd64_job.env
   needs:
     - docker-build
   script:
@@ -74,6 +74,87 @@ build-project:
     paths:
       - build/noometernal-client
     expire_in: 1 day
+    reports:
+      # To ensure we've access to this file in the next stage
+      dotenv: amd64_job.env
+
+build-arm64:
+  stage: build
+  image: arm64v8/alpine:latest
+  tags:
+    - saas-linux-small-arm64
+  needs:
+    - docker-build
+  allow_failure: true
+  before_script:
+    - apk add --no-cache
+        gcc
+        g++
+        musl-dev
+        make
+        cmake
+        ffmpeg
+        ffmpeg-dev
+        git
+        curl
+        pkgconfig
+        linux-headers
+        xorg-server-dev
+        libx11-dev
+        libxrandr-dev
+        libxinerama-dev
+        libxcursor-dev
+        libxi-dev
+    - echo $CI_JOB_ID
+    # Writing GE_JOB_ID variable to environment file, will need the value in the next stage.
+    - echo ARM64_JOB_ID=$CI_JOB_ID >> arm64_job.env
+  script:
+    - >
+      git config --global
+      url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf
+      "https://${CI_SERVER_HOST}"
+    - git submodule update --init --recursive
+    - make clean-all
+    - make all
+    - mkdir -p build-arm64
+    - mv build/noometernal-client build-arm64/noometernal-client
+  artifacts:
+    paths:
+      - build-arm64/noometernal-client
+    expire_in: 30 days
+    reports:
+      # To ensure we've access to this file in the next stage
+      dotenv: arm64_job.env
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs:
+    - job: build-project
+      artifacts: true
+    - job: build-arm64
+      artifacts: true
+  script:
+    - echo "Publishing release for $CI_COMMIT_TAG"
+    - echo 'running release_job'
+    - echo 'Previous AMD Job ID is printed below'
+    - echo $AMD64_JOB_ID
+    - echo 'Previous ARM Job ID is printed below'
+    - echo $ARM64_JOB_ID
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: "Release $CI_COMMIT_TAG"
+    description: "NoomEternal Client Release $CI_COMMIT_TAG. See [CHANGELOG.md]()"
+    assets:
+      links:
+        - name: noometernal-client-amd64-$CI_COMMIT_TAG
+          url: "${CI_PROJECT_URL}/-/jobs/${AMD64_JOB_ID}/artifacts/raw/build/noometernal-client"
+          link_type: package
+        - name: noometernal-client-arm64-$CI_COMMIT_TAG
+          url: "${CI_PROJECT_URL}/-/jobs/${ARM64_JOB_ID}/artifacts/raw/build-arm64/noometernal-client"
+          link_type: package
+  only:
+    - tags
 
 build-docs:
   stage: docs
@@ -112,79 +193,4 @@ pages:
   only:
     - main
     - master
-    - tags
-
-build-arm64:
-  stage: build
-  image: arm64v8/alpine:latest
-  tags:
-    - saas-linux-small-arm64
-  needs:
-    - docker-build
-  allow_failure: true
-  before_script:
-    - apk add --no-cache
-        gcc
-        g++
-        musl-dev
-        make
-        cmake
-        ffmpeg
-        ffmpeg-dev
-        git
-        curl
-        pkgconfig
-        linux-headers
-        xorg-server-dev
-        libx11-dev
-        libxrandr-dev
-        libxinerama-dev
-        libxcursor-dev
-        libxi-dev
-    - echo $CI_JOB_ID
-    # Writing GE_JOB_ID variable to environment file, will need the value in the next stage.
-    - echo ARM64_JOB_ID=$CI_JOB_ID >> generate_executables.env
-  script:
-    - >
-      git config --global
-      url."https://oauth2:glpat-M_bDygmeevEA_v6VogneL286MQp1OmoyNTJlCw.01.120hkofpz@${CI_SERVER_HOST}".insteadOf
-      "https://${CI_SERVER_HOST}"
-    - git submodule update --init --recursive
-    - make clean-all
-    - make all
-    - mkdir -p build-arm64
-    - mv build/noometernal-client build-arm64/noometernal-client
-  artifacts:
-    paths:
-      - build-arm64/noometernal-client
-    expire_in: 30 days
-
-release:
-  stage: release
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
-  needs:
-    - job: build-project
-      artifacts: true
-    - job: build-arm64
-      artifacts: true
-  script:
-    - echo "Publishing release for $CI_COMMIT_TAG"
-    - echo 'running release_job'
-    - echo 'Previous AMD Job ID is printed below'
-    - echo $AMD64_JOB_ID
-    - echo 'Previous ARM Job ID is printed below'
-    - echo $ARM64_JOB_ID
-  release:
-    tag_name: $CI_COMMIT_TAG
-    name: "Release $CI_COMMIT_TAG"
-    description: "NoomEternal Client Release $CI_COMMIT_TAG. See [CHANGELOG.md]()"
-    assets:
-      links:
-        - name: noometernal-client-amd64-$CI_COMMIT_TAG
-          url: "${CI_PROJECT_URL}/-/jobs/${AMD64_JOB_ID}/artifacts/raw/build/noometernal-client"
-          link_type: package
-        - name: noometernal-client-arm64-$CI_COMMIT_TAG
-          url: "${CI_PROJECT_URL}/-/jobs/${ARM64_JOB_ID}/artifacts/raw/build-arm64/noometernal-client"
-          link_type: package
-  only:
     - tags
