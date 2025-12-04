@@ -25,13 +25,13 @@
    ========================= SHOP SCREEN =======================
    ============================================================ */
 
-void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen,
-                    int coinPrices[6], int *currentCoin, GameSettings *settings) {
+void DrawShopScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen,
+                    int coinPrices[6], int* currentCoin, GameSettings* settings) {
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 140});
 
-    // BACK BUTTON en haut à gauche
+    // BACK BUTTON displayed at the top-left corner
     Vector2 mp = GetMousePosition();
-    NetworkClient *netClient = settings ? settings->netClient : NULL;
+    NetworkClient* netClient = settings ? settings->netClient : NULL;
     NetworkState netState = netClient ? NetworkClient_GetState(netClient) : NET_DISCONNECTED;
     bool shopOnline = (netState == NET_CONNECTED);
     Rectangle backB = {30, 30, 300, 280};
@@ -49,7 +49,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     }
 
     if (settings) {
-        const char *statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
+        const char* statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
         if (statusText[0] != '\0') {
             DrawDoomText(assets->eternalFont, assets->fontLoaded,
                          statusText,
@@ -59,7 +59,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
         if (!shopOnline) {
             DrawDoomText(assets->eternalFont, assets->fontLoaded,
-                         "Connecte-toi via le bouton WiFi pour utiliser le shop",
+                         "Connect via the WiFi button to access the shop",
                          1600 / 2 - 400, 80,
                          24, LIGHTGRAY);
         }
@@ -71,7 +71,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int centerX = 1600 / 2;
     int centerY = 450;
     
-    // === GALERIE DE MINIATURES CLIQUABLES ===
+    // === CLICKABLE THUMBNAIL GALLERY ===
     int thumbnailSize = 120;
     int thumbnailSpacing = 20;
     int galleryY = 80;
@@ -87,13 +87,13 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         bool isHovered = CheckCollisionPointRec(mp, thumbHitbox);
         bool isOwned = player->ownedSkins[i];
         
-        // Cadre de la miniature avec effet de sélection
+        // Thumbnail frame with hover and selection states
         Color borderColor;
         int borderThickness;
         if (isSelected) {
             borderColor = (Color){255, 69, 0, 255}; // Orange DOOM
             borderThickness = 5;
-            // Effet de glow pour la sélection
+            // Glow effect to emphasize the active selection
             DrawRectangle(thumbX - 3, galleryY - 3, thumbnailSize + 6, thumbnailSize + 6, 
                          (Color){255, 100, 0, 100});
         }
@@ -106,12 +106,12 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             borderThickness = 3;
         }
         
-        // Background de la miniature
+        // Thumbnail background
         DrawRectangle(thumbX, galleryY, thumbnailSize, thumbnailSize, (Color){20, 15, 10, 230});
         DrawRectangleGradientV(thumbX, galleryY, thumbnailSize, thumbnailSize,
                               (Color){30, 20, 10, 200}, (Color){15, 10, 5, 230});
         
-        // Afficher la pièce en miniature
+        // Render the mini coin preview
         if (assets->coinTextures[i].id > 0) {
             Color coinTint = isOwned ? WHITE : (Color){80, 80, 80, 200};
             int coinPadding = 10;
@@ -125,7 +125,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                 coinTint);
         }
         
-        // Indicateur "LOCKED" pour les pièces non possédées
+        // "LOCKED" indicator for unowned coins
         if (!isOwned) {
             DrawRectangle(thumbX, galleryY, thumbnailSize, thumbnailSize, (Color){0, 0, 0, 180});
             DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -134,7 +134,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                         30, (Color){200, 50, 50, 255});
         }
         
-        // Indicateur "EQUIPPED" pour la pièce équipée
+        // "EQUIPPED" indicator for the currently equipped coin
         if (player->selectedCoin == i) {
             DrawRectangle(thumbX, galleryY + thumbnailSize - 25, thumbnailSize, 25, 
                          (Color){0, 150, 0, 200});
@@ -144,16 +144,16 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                         25, WHITE);
         }
         
-        // Bordure
+        // Border outline
         DrawRectangleLinesEx(thumbRect, borderThickness, borderColor);
         
-        // Interaction : clic pour sélectionner
+        // Click to select
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, thumbHitbox)) {
             *currentCoin = i;
         }
     }
     
-    // Grande pièce au centre (500x500)
+    // Large center coin preview (500x500)
     int coinSize = 500;
     Rectangle coinRect = {
         centerX - coinSize / 2,
@@ -172,7 +172,7 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             WHITE);
     }
     
-    // Boutons et prix
+    // Buttons and price labels
     int btnWidth = 400;
     int btnHeight = 300;
     int btnY = 800 - btnHeight;
@@ -180,14 +180,14 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     
     if (player->ownedSkins[*currentCoin]) {
         if (player->selectedCoin == *currentCoin) {
-            // Bouton EQUIPPED - plus gros et plus bas
+            // EQUIPPED message shown when the coin is already active
             DrawDoomText(assets->doomFont, assets->fontLoaded,
                          "EQUIPPED",
                          centerX - 70 , btnY + 150,
                          64, GREEN);
         }
         else {
-            // Bouton EQUIP
+            // EQUIP button rendering
             Rectangle equipBtn = {centerX - btnWidth / 2, btnY, btnWidth, btnHeight};
             Rectangle equipHitbox = GetCenteredHitbox(equipBtn, 0.4f);
             Color equipTint = CheckCollisionPointRec(mp, equipHitbox) ? (Color){255, 200, 100, 255} : WHITE;
@@ -221,20 +221,20 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                         settings->onlineStatus[0] = '\0';
                     }
                 } else if (settings) {
-                    snprintf(settings->onlineError, sizeof(settings->onlineError), "Connecte-toi pour équiper des skins");
+                    snprintf(settings->onlineError, sizeof(settings->onlineError), "Connect to equip skins");
                     settings->onlineStatus[0] = '\0';
                 }
             }
         }
     }
     else {
-        // Afficher le prix au-dessus du bouton BUY
+        // Display the price label above the BUY button
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      TextFormat("%d SOULS", coinPrices[*currentCoin]),
                      centerX - 70, btnY - 250 ,
                      52, GOLD);
         
-        // Bouton BUY
+        // BUY button rendering
         Rectangle buyBtn = {centerX - btnWidth / 2, btnY, btnWidth, btnHeight};
         Rectangle buyHitbox = GetCenteredHitbox(buyBtn, 0.4f);
         bool canAfford = player->souls >= coinPrices[*currentCoin];
@@ -275,11 +275,11 @@ void DrawShopScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                 }
             } else if (settings) {
                 if (!shopOnline) {
-                    snprintf(settings->onlineError, sizeof(settings->onlineError), "Connecte-toi pour acheter des skins");
+                        snprintf(settings->onlineError, sizeof(settings->onlineError), "Connect to buy skins");
                 } else if (!canAfford) {
-                    snprintf(settings->onlineError, sizeof(settings->onlineError), "Pas assez de souls");
+                        snprintf(settings->onlineError, sizeof(settings->onlineError), "Not enough souls");
                 } else {
-                    snprintf(settings->onlineError, sizeof(settings->onlineError), "Action impossible");
+                        snprintf(settings->onlineError, sizeof(settings->onlineError), "Action not available");
                 }
                 settings->onlineStatus[0] = '\0';
             }

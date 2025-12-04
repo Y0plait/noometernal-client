@@ -21,7 +21,7 @@
    ======================== LOADING SCREEN =====================
    ============================================================ */
 
-void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings) {
+void DrawLoadingScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress, GameSettings* settings) {
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, 180});
 
@@ -29,7 +29,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     int centerY = 800 / 2 - 60;
 
 
-    // --- COIN DISPLAY WITH ROTATION (SANS BOUGER) ---
+    // --- COIN DISPLAY WITH FIXED CENTER ROTATION ---
     if (assets->coinTextures[player->selectedCoin].id > 0) {
         int coinDisplaySize = 645;
         float scale = (float)coinDisplaySize /
@@ -48,7 +48,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
             assets->coinTextures[player->selectedCoin].height
         };
 
-        // IMPORTANT : dest.x et dest.y = POSITION DU CENTRE
+        // Destination rectangle stores the center position directly
         Rectangle dest = (Rectangle){
             centerX,
             centerY,
@@ -56,7 +56,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
             drawHeight
         };
 
-        // Pivot au centre exact → garantit AUCUN déplacement
+        // Pivot at the exact center to guarantee zero drift while rotating
         Vector2 origin = (Vector2){ drawWidth / 2, drawHeight / 2 };
 
         DrawTexturePro(
@@ -85,7 +85,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         ORANGE
     );
 
-    // Petit effet de particules (décoration) sous le coin
+    // Decorative particle effect rendered below the coin
     for (int i = 0; i < 3; i++) {
         int px = centerX - 30 + i * 30;
         int py = centerY + 280 + (int)(sinf(GetTime() * 2 + i) * 5);
@@ -99,7 +99,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         settings->isTransitioning = true;
     }
 
-    const char *statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
+    const char* statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
     if (statusText[0] != '\0') {
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      statusText,
@@ -130,7 +130,7 @@ void DrawLoadingScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
             settings->onlineMatchCancelRequested = true;
             settings->onlineStatus[0] = '\0';
             snprintf(settings->onlineError, sizeof(settings->onlineError),
-                     "Connexion annulée par l'utilisateur");
+                     "Connection canceled by the user");
             settings->targetScreen = SCREEN_HOME;
             settings->isTransitioning = true;
         }

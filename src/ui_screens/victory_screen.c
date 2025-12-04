@@ -30,11 +30,11 @@ static float GetCenteredTextX(Font font, bool fontLoaded, const char *text, floa
     return (totalWidth - (float)width) * 0.5f;
 }
 
-void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, GameSettings *settings) {
+void DrawVictoryScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress, GameSettings* settings) {
     const float screenWidth = 1600.0f;
     const float screenHeight = 800.0f;
 
-    // Background b2.jpg avec scaling comme game screen
+    // Background uses the same scaling strategy as the game screen
     if (assets->gameBackground.id > 0) {
         float scaleX = screenWidth / assets->gameBackground.width;
         float scaleY = screenHeight / assets->gameBackground.height;
@@ -59,7 +59,7 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
         DrawRectangle(0, 0, (int)screenWidth, (int)screenHeight, (Color){255, 100, 0, 30});
     }
 
-    const char *victoryText = "VICTORY";
+    const char* victoryText = "VICTORY";
     const int victoryFontSize = 100;
     float victoryX = GetCenteredTextX(assets->doomFont, assets->fontLoaded, victoryText, (float)victoryFontSize, screenWidth);
     DrawDoomText(assets->doomFont, assets->fontLoaded,
@@ -69,7 +69,7 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
     int centerX = (int)(screenWidth / 2.0f);
     int centerY = 300;
 
-    // Afficher le coin sélectionné au centre
+    // Display the selected coin in the center of the screen
     int coinDisplaySize = 350;
     if (assets->coinTextures[player->selectedCoin].id > 0) {
         DrawTexturePro(
@@ -81,14 +81,14 @@ void DrawVictoryScreen(Assets *assets, PlayerData *player, GameScreen *currentSc
             WHITE);
     }
 
-    const char *soulsText = "SOULS EARNED: +250";
+    const char* soulsText = "SOULS EARNED: +250";
     const int infoFontSize = 28;
     float soulsX = GetCenteredTextX(assets->eternalFont, assets->fontLoaded, soulsText, (float)infoFontSize, screenWidth);
     DrawDoomText(assets->eternalFont, assets->fontLoaded,
                  soulsText,
                  (int)soulsX, 420, infoFontSize, GOLD);
 
-    const char *xpText = "XP GAINED: +200";
+    const char* xpText = "XP GAINED: +200";
     float xpX = GetCenteredTextX(assets->eternalFont, assets->fontLoaded, xpText, (float)infoFontSize, screenWidth);
     DrawDoomText(assets->eternalFont, assets->fontLoaded,
                  xpText,

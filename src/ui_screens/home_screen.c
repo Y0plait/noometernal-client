@@ -20,7 +20,7 @@
    ====================== HOME SCREEN FIX ======================
    ============================================================ */
 
-void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScreen, float *loadingProgress, float transitionAlpha, GameSettings *settings) {
+void DrawHomeScreen(Assets* assets, PlayerData* player, GameScreen* currentScreen, float* loadingProgress, float transitionAlpha, GameSettings* settings) {
     // --- Input State Management ---
     static bool showConnectionPopup = false;
     static int activeInput = -1; // 0: Username, 1: IP, 2: Port
@@ -41,7 +41,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         int key = GetCharPressed();
         while (key > 0) {
             if ((key >= 32) && (key <= 125)) {
-                char *target = (activeInput == 0) ? tempUsername : (activeInput == 1) ? tempIP : tempPort;
+                char* target = (activeInput == 0) ? tempUsername : (activeInput == 1) ? tempIP : tempPort;
                 int maxLen = (activeInput == 0) ? 31 : (activeInput == 1) ? 63 : 15;
                 int len = strlen(target);
                 if (len < maxLen) {
@@ -52,7 +52,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
             key = GetCharPressed();
         }
         if (IsKeyPressed(KEY_BACKSPACE)) {
-            char *target = (activeInput == 0) ? tempUsername : (activeInput == 1) ? tempIP : tempPort;
+            char* target = (activeInput == 0) ? tempUsername : (activeInput == 1) ? tempIP : tempPort;
             int len = strlen(target);
             if (len > 0) target[len - 1] = '\0';
         }
@@ -60,7 +60,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
 
     DrawRectangle(0, 0, 1600, 800, (Color){0, 0, 0, (unsigned char)(100 * transitionAlpha)});
 
-    // === PLAYER STATS CARD (thème DOOM) ===
+    // === PLAYER STATS CARD (DOOM theme) ===
     int cardW = 420;
     int cardH = 240;
     int cardX = 30;
@@ -81,7 +81,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     DrawDoomText(assets->doomFont, assets->fontLoaded, player->username,
                  cardX + 15, cardY + 15, 48, (Color){255, 69, 0, (unsigned char)(255 * transitionAlpha)});
 
-    // Username et Server IP (sous le nom)
+    // Username and server address shown beneath the title
     if (assets->eternalFontLoaded) {
         DrawTextEx(assets->eternalFont, TextFormat("%s @ %s", player->username, player->serverIP),
                    (Vector2){cardX + 15, cardY + 50}, 18, 0.9f, 
@@ -101,7 +101,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
     int currentXP = player->xp;
     int maxXP = xpPerLevel;
 
-    // Niveau
+    // Level indicator
     if (assets->eternalFontLoaded) {
         DrawTextEx(assets->eternalFont, "LVL", (Vector2){cardX + 15, cardY + 75},
                    24, 1.2f, (Color){150, 150, 150, (unsigned char)(255 * transitionAlpha)});
@@ -235,7 +235,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
         btnWidth,
         btnHeight};
 
-    // Hitboxes centrées réduites (40% de la taille)
+    // Reduced center hitboxes (40% of the button size)
     Rectangle shopHitbox = GetCenteredHitbox(shopBtn, 0.4f);
     Rectangle playHitbox = GetCenteredHitbox(playBtn, 0.4f);
 
@@ -286,7 +286,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                      60, border);
     }
 
-    // INTERACTIONS avec hitboxes réduites
+    // Button interactions using the reduced hitboxes
     if (canLaunchOnline && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mp, playHitbox)) {
         settings->targetScreen = SCREEN_LOADING;
         settings->isTransitioning = true;
@@ -302,7 +302,7 @@ void DrawHomeScreen(Assets *assets, PlayerData *player, GameScreen *currentScree
                  "Connexion au serveur %s:%d...", player->serverIP, player->serverPort);
     }
 
-    const char *statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
+    const char* statusText = settings->onlineError[0] ? settings->onlineError : settings->onlineStatus;
     if (statusText[0] != '\0') {
         DrawDoomText(assets->doomFont, assets->fontLoaded,
                      statusText,
