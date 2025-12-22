@@ -175,11 +175,11 @@ int main(void) {
 					settings.onlineState = ONLINE_STATE_IN_GAME;
 					if (NetworkClient_IsOurTurn(activeClient)) {
 						snprintf(settings.onlineStatus,
-								 sizeof(settings.onlineStatus), "YOUR TURN");
+								 sizeof(settings.onlineStatus), "Your turn");
 					} else {
 						snprintf(settings.onlineStatus,
 								 sizeof(settings.onlineStatus),
-								 "En attente de l'adversaire...");
+								 "Waiting for opponent to play...");
 					}
 					settings.onlineMatchReady = true;
 					settings.onlineMatchActive = true;
