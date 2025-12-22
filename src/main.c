@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <unistd.h> // For getpid()
+
 
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 800
@@ -219,8 +219,8 @@ int main(void) {
 			settings.onlineState == ONLINE_STATE_IN_GAME && activeClient &&
 			settings.onlineError[0] == '\0') {
 			const char* status = NetworkClient_IsOurTurn(activeClient)
-									 ? "YOUR TURN"
-									 : "En attente de l'adversaire...";
+									 ? "Your turn"
+									 : "Waiting for opponent to play...";
 			snprintf(settings.onlineStatus, sizeof(settings.onlineStatus), "%s",
 					 status);
 		}
