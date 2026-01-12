@@ -84,6 +84,7 @@
 #include <fcntl.h>
 #include <libemap.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -285,6 +286,24 @@ bool NetworkClient_Connect(NetworkClient* client, const char* server_ip,
 	printf("[NETWORK] SO_REUSEPORT not available on this platform, "
 		   "continuing...\n");
 #endif
+
+	// Enable TCP keepalive to detect dead connections
+	if (setsockopt(client->socket_fd, SOL_SOCKET, SO_KEEPALIVE, &yes,
+				   sizeof(yes)) == -1) {
+		printf("[NETWORK] WARNING: Failed to set SO_KEEPALIVE: %s\n",
+			   strerror(errno));
+	} else {
+		printf("[NETWORK] SO_KEEPALIVE set\n");
+	}
+
+	// Disable Nagle's algorithm for lower latency
+	if (setsockopt(client->socket_fd, IPPROTO_TCP, TCP_NODELAY, &yes,
+				   sizeof(yes)) == -1) {
+		printf("[NETWORK] WARNING: Failed to set TCP_NODELAY: %s\n",
+			   strerror(errno));
+	} else {
+		printf("[NETWORK] TCP_NODELAY set\n");
+	}
 
 	// Set non-blocking
 	if (set_nonblocking(client->socket_fd) < 0) {

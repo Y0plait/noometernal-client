@@ -18,6 +18,7 @@
 #include "types.h"
 #include "ui.h"
 #include <math.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,6 +30,9 @@
 #define CONFIG_FILE "config/client.ini"
 
 int main(void) {
+	// Ignore SIGPIPE to prevent crashes when writing to closed sockets
+	signal(SIGPIPE, SIG_IGN);
+	
 	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "NoomEternal");
 	SetTargetFPS(60);
 
