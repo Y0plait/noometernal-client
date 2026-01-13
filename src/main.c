@@ -6,11 +6,6 @@
  * manages the main game loop with screen transitions, and handles cleanup on exit.
  * The main loop processes network events asynchronously, updates game state,
  * renders the current screen, and manages audio playback.
- *
- * @mainpage NoomEternal - Client
- *
- * A Doom Eternal-inspired game client with raylib-based rendering and EMAP
- * network protocol support for online multiplayer gameplay.
  */
 
 /**
