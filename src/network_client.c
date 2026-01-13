@@ -83,6 +83,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <libemap.h>
+#include <netdb.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <stdio.h>
@@ -323,16 +324,38 @@ bool NetworkClient_Connect(NetworkClient* client, const char* server_ip,
 	server_addr.sin_family = AF_INET;
 	server_addr.sin_port = htons(port);
 
-	if (inet_pton(AF_INET, server_ip, &server_addr.sin_addr) <= 0) {
-		snprintf(client->error_message, sizeof(client->error_message),
-				 "Invalid server address: %s", server_ip);
-		printf("[NETWORK] ERROR: %s\n", client->error_message);
-		close(client->socket_fd);
-		client->socket_fd = -1;
-		client->state = NET_ERROR;
-		return false;
+	// Try to parse as IP address first
+	if (inet_pton(AF_INET, server_ip, &server_addr.sin_addr) > 0) {
+		printf("[NETWORK] Server address parsed as IPv4: %s:%d\n", server_ip, port);
+	} else {
+		// Not a valid IPv4 address, try DNS resolution
+		printf("[NETWORK] Not an IPv4 address, attempting DNS resolution for %s\n", server_ip);
+		
+		struct addrinfo hints, *res, *p;
+		memset(&hints, 0, sizeof(hints));
+		hints.ai_family = AF_INET;
+		hints.ai_socktype = SOCK_STREAM;
+		
+		int gai_result = getaddrinfo(server_ip, NULL, &hints, &res);
+		if (gai_result != 0) {
+			snprintf(client->error_message, sizeof(client->error_message),
+					 "DNS resolution failed for %s: %s", server_ip, gai_strerror(gai_result));
+			printf("[NETWORK] ERROR: %s\n", client->error_message);
+			close(client->socket_fd);
+			client->socket_fd = -1;
+			client->state = NET_ERROR;
+			return false;
+		}
+		
+		// Use the first result
+		p = res;
+		struct sockaddr_in *ipv4 = (struct sockaddr_in *)p->ai_addr;
+		server_addr.sin_addr = ipv4->sin_addr;
+		freeaddrinfo(res);
+		
+		printf("[NETWORK] DNS resolved %s to %s:%d\n", server_ip,
+			   inet_ntoa(server_addr.sin_addr), port);
 	}
-	printf("[NETWORK] Server address parsed: %s:%d\n", server_ip, port);
 
 	client->state = NET_CONNECTING;
 
