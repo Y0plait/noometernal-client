@@ -2,15 +2,16 @@
  * @file game_logic.c
  * @brief Implementation of game board and state initialization.
  *
- * Provides functions to create and reset game boards, initializing the game state
- * for new matches or between rounds.
+ * Provides functions to create and reset game boards, initializing the game
+ * state for new matches or between rounds.
  */
 
 /**
  * @brief Initialize the game board to its starting state.
  *
  * Sets all board positions to empty (0), resets the current player, clears win
- * condition, and resets the selected slot. Called at match start or after reset.
+ * condition, and resets the selected slot. Called at match start or after
+ * reset.
  *
  * @param game Pointer to the GameState instance to initialize.
  */

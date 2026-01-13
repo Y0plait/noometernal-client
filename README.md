@@ -4,7 +4,6 @@
 
 [![Latest Release](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/-/badges/release.svg)](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/-/releases)
 
-
 ## Vue d'ensemble
 
 **NoomEternal Client** est un client de jeu Doom Eternal-inspiré développé en C avec le framework raylib. L'application combine une interface utilisateur immersive, une gestion locale des ressources et une connectivité en ligne pour permettre des matchs multijoueurs.
@@ -43,12 +42,14 @@
 ## Flux de fonctionnement
 
 ### 1. Initialisation
+
 - Chargement de la configuration depuis `config/client.ini`
 - Initialisation des assets (textures, musiques, polices)
 - Création du contexte de client réseau
 - Affichage de l'écran d'intro
 
 ### 2. Boucle principale
+
 - **Traitement réseau** : Vérification des messages entrants sans bloquer le jeu
 - **Mises à jour** : Logique du jeu, transitions d'écrans, gestion des entrées
 - **Rendu** : Affichage de l'écran courant, UI et éléments de jeu
@@ -69,6 +70,7 @@
 ### 4. Interactions réseau
 
 Le client établit une connexion EMAP au serveur pour :
+
 - Récupérer les données de profil du joueur
 - Envoyer/recevoir des mouvements de jeu
 - Traiter les actions du magasin

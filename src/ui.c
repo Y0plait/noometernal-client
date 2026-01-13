@@ -2,17 +2,18 @@
  * @file ui.c
  * @brief Implementation of asset loading and unloading for UI rendering.
  *
- * Loads textures, fonts, audio streams, and video content from disk into memory.
- * Gracefully handles missing files and provides fallback rendering capabilities.
+ * Loads textures, fonts, audio streams, and video content from disk into
+ * memory. Gracefully handles missing files and provides fallback rendering
+ * capabilities.
  */
 
 /**
  * @brief Load all game assets from disk.
  *
  * Attempts to load all textures, fonts, music, and video files from the assets
- * directory. Sets appropriate flags in the Assets structure for each successfully
- * loaded resource. Missing files are logged but do not prevent application startup.
- * Video queue buffers are configured for smooth playback.
+ * directory. Sets appropriate flags in the Assets structure for each
+ * successfully loaded resource. Missing files are logged but do not prevent
+ * application startup. Video queue buffers are configured for smooth playback.
  *
  * @param assets Pointer to Assets structure to populate with loaded resources.
  */
@@ -20,8 +21,9 @@
 /**
  * @brief Unload and release all previously loaded assets.
  *
- * Frees all textures, fonts, music streams, and video media that were successfully
- * loaded. Must be called during shutdown. Safe to call multiple times.
+ * Frees all textures, fonts, music streams, and video media that were
+ * successfully loaded. Must be called during shutdown. Safe to call multiple
+ * times.
  *
  * @param assets Pointer to Assets structure containing resources to release.
  */

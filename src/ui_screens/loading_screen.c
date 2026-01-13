@@ -2,8 +2,8 @@
  * @file loading_screen.c
  * @brief Implementation of the loading/matchmaking screen.
  *
- * Renders a loading screen with animated coin, progress bar, decorative particles,
- * and options to cancel matchmaking or loading operations.
+ * Renders a loading screen with animated coin, progress bar, decorative
+ * particles, and options to cancel matchmaking or loading operations.
  */
 
 /**

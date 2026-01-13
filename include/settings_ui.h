@@ -2,8 +2,9 @@
  * @file settings_ui.h
  * @brief Settings menu UI rendering and interaction.
  *
- * Provides functions to draw an overlay settings button and a settings panel with
- * audio and display controls. The panel is modal and can be dismissed by the user.
+ * Provides functions to draw an overlay settings button and a settings panel
+ * with audio and display controls. The panel is modal and can be dismissed by
+ * the user.
  */
 
 #ifndef SETTINGS_UI_H
@@ -38,7 +39,8 @@ void DrawSettingsButton(Assets* assets, float transitionAlpha,
  * @param settings Pointer to GameSettings to read and update with user input.
  * @param audioAvailable Boolean indicating if audio device is ready; affects
  *                       music volume slider availability.
- * @param showSettings Pointer to visibility flag; set to false when user clicks close.
+ * @param showSettings Pointer to visibility flag; set to false when user clicks
+ * close.
  */
 void DrawSettingsPanel(Assets* assets, GameSettings* settings,
 					   bool audioAvailable, bool* showSettings);

@@ -16,8 +16,8 @@
  * - HOME/SHOP: lobby.mp3 (fade-in over 9 seconds)
  * - GAME/LOADING/VICTORY/GAMEOVER: song.mp3 (fade-in over 10 seconds)
  *
- * Applies current volume setting and handles stream updates. Returns immediately
- * if audio is unavailable.
+ * Applies current volume setting and handles stream updates. Returns
+ * immediately if audio is unavailable.
  *
  * @param assets Pointer to Assets containing loaded music streams.
  * @param settings Pointer to GameSettings for volume and fade timer.

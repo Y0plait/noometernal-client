@@ -1,2 +1,30 @@
 /**
- * @file loading_screen.h\n * @brief Loading/matchmaking screen with progress indication.\n *\n * Displays a loading screen with progress bar and status messages for asset\n * loading, matchmaking wait, and online connection establishment.\n */\n\n#ifndef LOADING_SCREEN_H\n#define LOADING_SCREEN_H\n\n#include \"types.h\"\n\n/**\n * @brief Render the loading/matchmaking screen.\n *\n * Shows loading progress and status messages for network initialization and\n * matchmaking. Displays live network status updates and connection state.\n *\n * @param assets Pointer to shared assets (textures, fonts).\n * @param player Pointer to player data for context.\n * @param currentScreen Pointer to current screen for state management.\n * @param loadingProgress Pointer to progress value [0.0, 1.0].\n * @param settings Game settings including online status and error messages.\n */\nvoid DrawLoadingScreen(Assets* assets, PlayerData* player,\n\t\t\t\t   GameScreen* currentScreen, float* loadingProgress,\n\t\t\t\t   GameSettings* settings);\n\n#endif // LOADING_SCREEN_H
+ * @file loading_screen.h
+ * @brief Loading/matchmaking screen with progress indication.
+ *
+ * Displays a loading screen with progress bar and status messages for asset
+ * loading, matchmaking wait, and online connection establishment.
+ */
+
+#ifndef LOADING_SCREEN_H
+#define LOADING_SCREEN_H
+
+#include "types.h"
+
+/**
+ * @brief Render the loading/matchmaking screen.
+ *
+ * Shows loading progress and status messages for network initialization and
+ * matchmaking. Displays live network status updates and connection state.
+ *
+ * @param assets Pointer to shared assets (textures, fonts).
+ * @param player Pointer to player data for context.
+ * @param currentScreen Pointer to current screen for state management.
+ * @param loadingProgress Pointer to progress value [0.0, 1.0].
+ * @param settings Game settings including online status and error messages.
+ */
+void DrawLoadingScreen(Assets* assets, PlayerData* player,
+					   GameScreen* currentScreen, float* loadingProgress,
+					   GameSettings* settings);
+
+#endif // LOADING_SCREEN_H

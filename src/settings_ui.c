@@ -2,8 +2,8 @@
  * @file settings_ui.c
  * @brief Implementation of settings UI panel and button rendering.
  *
- * Provides functions to render an overlay settings button and a modal settings panel
- * with audio volume, SFX volume, music toggle, and FPS display controls.
+ * Provides functions to render an overlay settings button and a modal settings
+ * panel with audio volume, SFX volume, music toggle, and FPS display controls.
  */
 
 #include "settings_ui.h"

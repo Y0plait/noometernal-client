@@ -3,14 +3,16 @@
  * @brief Implementation of the shop/marketplace screen.
  *
  * Renders the in-game shop interface for purchasing coins and cosmetic skins.
- * Provides visual feedback for item selection, ownership status, and purchase actions.
+ * Provides visual feedback for item selection, ownership status, and purchase
+ * actions.
  */
 
 /**
  * @brief Render the shop screen with coin selection and purchase interface.
  *
  * Displays available coins/skins with pricing, handles currency transactions,
- * and manages cosmetic equipping. Shows player's current balance and item ownership.
+ * and manages cosmetic equipping. Shows player's current balance and item
+ * ownership.
  *
  * @param assets Pointer to loaded assets (coin textures, fonts).
  * @param player Pointer to player data (currency, owned items).

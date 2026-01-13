@@ -2,7 +2,8 @@
  * @file ui_utils.c
  * @brief Implementation of UI utility functions.
  *
- * Provides helper functions for hitbox calculations and custom font text rendering.
+ * Provides helper functions for hitbox calculations and custom font text
+ * rendering.
  */
 
 /**

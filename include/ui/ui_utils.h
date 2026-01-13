@@ -37,8 +37,8 @@ Rectangle GetFullHitbox(Rectangle btn);
 /**
  * @brief Render text using a custom font with Doom-style appearance.
  *
- * Draws text at the specified position using the provided font. If the font failed
- * to load, falls back to raylib's default font for readability.
+ * Draws text at the specified position using the provided font. If the font
+ * failed to load, falls back to raylib's default font for readability.
  *
  * @param font The Font object to use for rendering.
  * @param fontLoaded Boolean indicating if the font was successfully loaded.

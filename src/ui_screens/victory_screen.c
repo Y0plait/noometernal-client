@@ -2,8 +2,8 @@
  * @file victory_screen.c
  * @brief Implementation of the victory/win screen.
  *
- * Displays victory message, earned rewards (XP, coins/souls), selected coin preview,
- * and buttons for continuing or retrying.
+ * Displays victory message, earned rewards (XP, coins/souls), selected coin
+ * preview, and buttons for continuing or retrying.
  */
 
 /**

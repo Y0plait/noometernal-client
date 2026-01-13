@@ -2,8 +2,8 @@
  * @file shop_screen.h
  * @brief In-game shop/marketplace screen rendering.
  *
- * Renders the shop interface where players can purchase coins, skins, and cosmetics
- * using earned currency.
+ * Renders the shop interface where players can purchase coins, skins, and
+ * cosmetics using earned currency.
  */
 
 #ifndef SHOP_SCREEN_H
@@ -15,8 +15,8 @@
  * @brief Render the shop screen for purchasing coins and skins.
  *
  * Displays available items for purchase, their prices, and the player's current
- * currency. Handles purchasing logic, inventory updates, and network synchronization
- * of shop actions.
+ * currency. Handles purchasing logic, inventory updates, and network
+ * synchronization of shop actions.
  *
  * @param assets Pointer to loaded assets (item textures, fonts).
  * @param player Pointer to player data (currency, inventory).

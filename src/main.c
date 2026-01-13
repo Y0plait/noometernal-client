@@ -1,11 +1,12 @@
 /**
  * @file main.c
- * @brief Entry point and main event loop for the NoomEternal client application.
+ * @brief Entry point and main event loop for the NoomEternal client
+ * application.
  *
  * Initializes all subsystems (window, audio, configuration, assets, network),
- * manages the main game loop with screen transitions, and handles cleanup on exit.
- * The main loop processes network events asynchronously, updates game state,
- * renders the current screen, and manages audio playback.
+ * manages the main game loop with screen transitions, and handles cleanup on
+ * exit. The main loop processes network events asynchronously, updates game
+ * state, renders the current screen, and manages audio playback.
  */
 
 /**
@@ -49,7 +50,6 @@
 #include <string.h>
 #include <time.h>
 
-
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 800
 #define CONFIG_FILE "config/client.ini"
@@ -57,7 +57,7 @@
 int main(void) {
 	// Ignore SIGPIPE to prevent crashes when writing to closed sockets
 	signal(SIGPIPE, SIG_IGN);
-	
+
 	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "NoomEternal");
 	SetTargetFPS(60);
 

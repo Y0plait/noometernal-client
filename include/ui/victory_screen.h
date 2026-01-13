@@ -1,1 +1,30 @@
-/**\n * @file victory_screen.h\n * @brief Victory screen displaying match results and rewards.\n *\n * Shows player victory, rewards earned (XP, souls), and options to return\n * to menu or play again.\n */\n\n#ifndef VICTORY_SCREEN_H\n#define VICTORY_SCREEN_H\n\n#include \"types.h\"\n\n/**\n * @brief Render the victory screen.\n *\n * Displays victory message, earned rewards (XP, souls, progression),\n * and buttons for continuing or returning to menu.\n *\n * @param assets Pointer to assets (victory textures, fonts).\n * @param player Pointer to player data for reward display.\n * @param currentScreen Pointer to current screen for navigation.\n * @param loadingProgress Pointer to loading progress (unused).\n * @param settings Game settings for UI and audio preferences.\n */\nvoid DrawVictoryScreen(Assets* assets, PlayerData* player,\n\t\t\t\t   GameScreen* currentScreen, float* loadingProgress,\n\t\t\t\t   GameSettings* settings);\n\n#endif // VICTORY_SCREEN_H
+/**
+ * @file victory_screen.h
+ * @brief Victory screen displaying match results and rewards.
+ *
+ * Shows player victory, rewards earned (XP, souls), and options to return
+ * to menu or play again.
+ */
+
+#ifndef VICTORY_SCREEN_H
+#define VICTORY_SCREEN_H
+
+#include "types.h"
+
+/**
+ * @brief Render the victory screen.
+ *
+ * Displays victory message, earned rewards (XP, souls, progression),
+ * and buttons for continuing or returning to menu.
+ *
+ * @param assets Pointer to assets (victory textures, fonts).
+ * @param player Pointer to player data for reward display.
+ * @param currentScreen Pointer to current screen for navigation.
+ * @param loadingProgress Pointer to loading progress (unused).
+ * @param settings Game settings for UI and audio preferences.
+ */
+void DrawVictoryScreen(Assets* assets, PlayerData* player,
+					   GameScreen* currentScreen, float* loadingProgress,
+					   GameSettings* settings);
+
+#endif // VICTORY_SCREEN_H

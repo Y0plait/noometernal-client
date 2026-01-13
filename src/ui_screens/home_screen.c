@@ -2,8 +2,8 @@
  * @file home_screen.c
  * @brief Implementation of the home/main menu screen.
  *
- * Renders the main menu interface with player profile display, available game modes,
- * shop access, and online/offline matchmaking options.
+ * Renders the main menu interface with player profile display, available game
+ * modes, shop access, and online/offline matchmaking options.
  */
 
 /**

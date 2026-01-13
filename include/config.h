@@ -34,8 +34,8 @@ typedef struct {
 /**
  * @brief Initialize configuration with default values.
  *
- * Sets sensible defaults for all configuration fields. Called when no configuration
- * file exists or the user requests a reset.
+ * Sets sensible defaults for all configuration fields. Called when no
+ * configuration file exists or the user requests a reset.
  *
  * @param config Pointer to ClientConfig to initialize.
  */

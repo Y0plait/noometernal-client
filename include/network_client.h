@@ -17,8 +17,8 @@
 /**
  * @brief Network connection lifecycle states.
  *
- * Tracks the progression of a client's connection from initial connection through
- * handshake, lobby wait, active gameplay, and game completion or error.
+ * Tracks the progression of a client's connection from initial connection
+ * through handshake, lobby wait, active gameplay, and game completion or error.
  */
 typedef enum {
 	NET_DISCONNECTED, /**< No active connection. */
@@ -131,7 +131,8 @@ bool NetworkClient_SendShopAction(NetworkClient* client, uint8_t action,
  *
  * Non-blocking read of available data on the socket. Parses EMAP messages
  * and updates game state, player profile, and turn information accordingly.
- * Handles various message types: turn notifications, move results, player updates.
+ * Handles various message types: turn notifications, move results, player
+ * updates.
  *
  * @param client Pointer to NetworkClient whose messages will be processed.
  * @param game Pointer to GameState to update with server board/turn changes.

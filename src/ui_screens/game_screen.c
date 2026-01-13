@@ -2,17 +2,17 @@
  * @file game_screen.c
  * @brief Implementation of the main gameplay screen rendering.
  *
- * Renders the game board with 12 slots, player coins, opponent coins, HUD elements,
- * and handles all input for move selection and execution. Includes visual feedback
- * for slot hover, selection, and move validation.
+ * Renders the game board with 12 slots, player coins, opponent coins, HUD
+ * elements, and handles all input for move selection and execution. Includes
+ * visual feedback for slot hover, selection, and move validation.
  */
 
 /**
  * @brief Render the game screen with board, pieces, and HUD.
  *
- * Draws the game board with all interactive slots, coins, player status information,
- * turn indicators, and game control buttons. Processes mouse input for move selection
- * and sends valid moves to the network client.
+ * Draws the game board with all interactive slots, coins, player status
+ * information, turn indicators, and game control buttons. Processes mouse input
+ * for move selection and sends valid moves to the network client.
  *
  * @param assets Pointer to loaded assets (textures, fonts).
  * @param player Pointer to player data for HUD display.
