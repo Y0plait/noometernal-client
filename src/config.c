@@ -109,17 +109,7 @@ bool LoadConfig(ClientConfig* config, const char* filename) {
 		} else if (strcmp(section, "Game") == 0 ||
 				   strcmp(section, "Display") == 0) {
 			if (strcmp(key, "ShowFPS") == 0)
-				***@brief Save the client configuration to an INI file.**Writes
-						the current ClientConfig to an INI -
-					format file organized by
-						sections.*Creates the file if it does not exist.Human -
-					readable key =
-					value pairs.*
-					*@param config Pointer to ClientConfig to save.*
-					@param filename Path where the INI file will be written.*
-					@ return true if file saved successfully,
-							 false on I / O error.* /
-								 (strcmp(value, "true") == 0 ||
+				config->showFPS = (strcmp(value, "true") == 0 ||
 								  strcmp(value, "1") == 0);
 		}
 	}
@@ -129,7 +119,17 @@ bool LoadConfig(ClientConfig* config, const char* filename) {
 	return true;
 }
 
-// Sauvegarder la configuration dans un fichier INI
+/**
+ * @brief Save the client configuration to an INI file.
+ *
+ * Writes the current ClientConfig to an INI-format file organized by
+ * sections. Creates the file if it does not exist. Outputs human-readable
+ * key=value pairs.
+ *
+ * @param config Pointer to ClientConfig to save.
+ * @param filename Path where the INI file will be written.
+ * @return true if file saved successfully, false on I/O error.
+ */
 bool SaveConfig(const ClientConfig* config, const char* filename) {
 	FILE* file = fopen(filename, "w");
 	if (!file) {
