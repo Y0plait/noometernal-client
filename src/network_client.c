@@ -78,6 +78,10 @@
  * @return A string describing the last network error, or an empty string if
  * none.
  */
+
+// Feature test macro for POSIX functions on Linux
+#define _POSIX_C_SOURCE 200112L
+
 #include "network_client.h"
 #include <arpa/inet.h>
 #include <errno.h>
