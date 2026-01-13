@@ -1,46 +1,31 @@
 /**
- * @brief Initialize the client configuration with default values.
+ * @file config.c
+ * @brief Implementation of client configuration persistence.
  *
- * This function sets reasonable defaults for the audio, player, network, and
- * game settings stored within the provided ClientConfig structure. It is
- * typically called when no configuration file could be loaded or when resetting
- * settings to a known state.
- *
- * @param config Pointer to the ClientConfig structure to initialize.
+ * Provides loading, saving, and initialization of client-side settings from
+ * INI files. Supports audio preferences, network endpoint configuration, and
+ * display settings.
  */
 
-/**
- * @brief Load the client configuration from an INI file.
- *
- * The function attempts to read the configuration from the specified file. If
- * the file does not exist or cannot be opened, it falls back to loading default
- * values via InitDefaultConfig and returns false. Otherwise, it parses sections
- * and keys to populate the ClientConfig structure and returns true on success.
- *
- * @param config Pointer to the ClientConfig structure to populate.
- * @param filename Path to the INI file to load.
- * @return true if the configuration was successfully loaded, false if defaults
- * were used.
- */
-
-/**
- * @brief Save the client configuration to an INI file.
- *
- * This function writes the current configuration held within the ClientConfig
- * structure to the provided filename using an INI-style format grouped by
- * logical sections. It reports success via the return value and logs an error
- * message if the file could not be opened.
- *
- * @param config Pointer to the ClientConfig structure to persist.
- * @param filename Path to the INI file to write.
- * @return true if the configuration was successfully saved, false otherwise.
- */
 #include "config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-// Initialiser la configuration avec des valeurs par défaut
+/**
+ * @brief Initialize the client configuration with default values.
+ *
+ * Sets all configuration fields to reasonable defaults. Called when no config
+ * file exists or cannot be read.
+ *
+ * Defaults:
+ * - Music volume: 50%, enabled
+ * - SFX volume: 70%
+ * - Server: localhost:5001
+ * - FPS display: off
+ *
+ * @param config Pointer to ClientConfig to initialize.
+ */
 void InitDefaultConfig(ClientConfig* config) {
 	config->musicVolume = 0.5f;
 	config->sfxVolume = 0.7f;
@@ -52,7 +37,17 @@ void InitDefaultConfig(ClientConfig* config) {
 	config->showFPS = false;
 }
 
-// Charger la configuration depuis un fichier INI
+/**
+ * @brief Load the client configuration from an INI file.
+ *
+ * Reads configuration from an INI-format file with sections [Audio], [Network],
+ * and [Display]. If the file does not exist, falls back to defaults.
+ * Parses key=value pairs and populates the ClientConfig structure.
+ *
+ * @param config Pointer to ClientConfig to populate.
+ * @param filename Path to the INI file.
+ * @return true if file loaded successfully, false if defaults were used.
+ */
 bool LoadConfig(ClientConfig* config, const char* filename) {
 	FILE* file = fopen(filename, "r");
 	if (!file) {
@@ -114,7 +109,16 @@ bool LoadConfig(ClientConfig* config, const char* filename) {
 		} else if (strcmp(section, "Game") == 0 ||
 				   strcmp(section, "Display") == 0) {
 			if (strcmp(key, "ShowFPS") == 0)
-				config->showFPS =
+	**
+ * @brief Save the client configuration to an INI file.
+ *
+ * Writes the current ClientConfig to an INI-format file organized by sections.
+ * Creates the file if it does not exist. Human-readable key=value pairs.
+ *
+ * @param config Pointer to ClientConfig to save.
+ * @param filename Path where the INI file will be written.
+ * @return true if file saved successfully, false on I/O error.
+ */
 					(strcmp(value, "true") == 0 || strcmp(value, "1") == 0);
 		}
 	}

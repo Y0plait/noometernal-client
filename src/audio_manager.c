@@ -1,5 +1,29 @@
+/**
+ * @file audio_manager.c
+ * @brief Implementation of dynamic music management with fade transitions.
+ *
+ * Provides screen-aware music selection, automatic fade-in/fade-out, and volume
+ * control. Handles graceful fallback when audio device is unavailable.
+ */
+
 #include "audio_manager.h"
 
+/**
+ * @brief Update and manage background music playback with transitions.
+ *
+ * Selects appropriate music based on the current screen:
+ * - INTRO: all music stops
+ * - HOME/SHOP: lobby.mp3 (fade-in over 9 seconds)
+ * - GAME/LOADING/VICTORY/GAMEOVER: song.mp3 (fade-in over 10 seconds)
+ *
+ * Applies current volume setting and handles stream updates. Returns immediately
+ * if audio is unavailable.
+ *
+ * @param assets Pointer to Assets containing loaded music streams.
+ * @param settings Pointer to GameSettings for volume and fade timer.
+ * @param currentScreen The active GameScreen determining music selection.
+ * @param audioAvailable Boolean indicating audio device readiness.
+ */
 void UpdateBackgroundMusic(Assets* assets, GameSettings* settings,
 						   GameScreen currentScreen, bool audioAvailable) {
 	if (!audioAvailable || !assets->musicLoaded || !settings->musicEnabled) {

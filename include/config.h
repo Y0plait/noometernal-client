@@ -31,9 +31,37 @@ typedef struct {
 	bool showFPS;
 } ClientConfig;
 
-// Fonctions pour charger/sauvegarder la configuration
-bool LoadConfig(ClientConfig* config, const char* filename);
-bool SaveConfig(const ClientConfig* config, const char* filename);
+/**
+ * @brief Initialize configuration with default values.
+ *
+ * Sets sensible defaults for all configuration fields. Called when no configuration
+ * file exists or the user requests a reset.
+ *
+ * @param config Pointer to ClientConfig to initialize.
+ */
 void InitDefaultConfig(ClientConfig* config);
+
+/**
+ * @brief Load configuration from INI file.
+ *
+ * Reads client settings from disk. Falls back to defaults if file not found.
+ * Supports [Audio], [Network], and [Display] sections.
+ *
+ * @param config Pointer to ClientConfig to populate.
+ * @param filename Path to the INI file.
+ * @return true if loaded successfully, false if defaults were used.
+ */
+bool LoadConfig(ClientConfig* config, const char* filename);
+
+/**
+ * @brief Save configuration to INI file.
+ *
+ * Persists the current configuration to disk in INI format.
+ *
+ * @param config Pointer to ClientConfig to save.
+ * @param filename Path where the INI file will be written.
+ * @return true if saved successfully, false on I/O error.
+ */
+bool SaveConfig(const ClientConfig* config, const char* filename);
 
 #endif // CONFIG_H

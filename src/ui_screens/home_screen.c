@@ -1,19 +1,24 @@
 /**
- * @brief Draws the home screen UI elements including player stats, selected
- * coin, and interaction buttons.
+ * @file home_screen.c
+ * @brief Implementation of the home/main menu screen.
  *
- * @param assets Pointer to the loaded assets required for drawing fonts,
- * textures, and buttons.
- * @param player Pointer to the player data containing stats, selected coin
- * index, and display information.
- * @param currentScreen Pointer to the current game screen (unused but kept for
- * potential future use).
- * @param loadingProgress Pointer to the loading progress float, reset when
- * transitioning to another screen.
- * @param transitionAlpha Float interpolation value controlling fade
- * transitions.
- * @param settings Pointer to game settings struct used to initiate screen
- * transitions.
+ * Renders the main menu interface with player profile display, available game modes,
+ * shop access, and online/offline matchmaking options.
+ */
+
+/**
+ * @brief Render the home menu screen.
+ *
+ * Displays player statistics, level progress, currency balance, and interactive
+ * buttons for starting a game, accessing the shop, or initiating online play.
+ * Handles all menu navigation input.
+ *
+ * @param assets Pointer to loaded assets for rendering.
+ * @param player Pointer to player data for profile display.
+ * @param currentScreen Pointer to current screen for navigation.
+ * @param loadingProgress Pointer to loading progress value.
+ * @param transitionAlpha Current transition fade alpha.
+ * @param settings Pointer to game settings for navigation and online state.
  */
 #include "ui/home_screen.h"
 #include "ui/ui_utils.h"

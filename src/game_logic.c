@@ -1,19 +1,26 @@
 /**
  * @file game_logic.c
- * @brief Provides the core game logic for initializing the board, validating
- * moves, executing turns, and determining game-over conditions for the
- * NooMeternal client.
+ * @brief Implementation of game board and state initialization.
+ *
+ * Provides functions to create and reset game boards, initializing the game state
+ * for new matches or between rounds.
  */
 
 /**
- * @brief Initializes the game board with a fixed number of coins placed
- * randomly and sets initial player state.
- * @param game Pointer to the current GameState instance to initialize.
+ * @brief Initialize the game board to its starting state.
+ *
+ * Sets all board positions to empty (0), resets the current player, clears win
+ * condition, and resets the selected slot. Called at match start or after reset.
+ *
+ * @param game Pointer to the GameState instance to initialize.
  */
 
 /**
- * @brief Resets the game to its initial state by reinitializing the board and
- * player state.
+ * @brief Reset the game to its initial state.
+ *
+ * Clears all board state and resets variables. Equivalent to InitGameBoard().
+ * Used between matches or when the user requests a fresh start.
+ *
  * @param game Pointer to the GameState instance to reset.
  */
 #include "game_logic.h"

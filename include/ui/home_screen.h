@@ -1,25 +1,29 @@
+/**
+ * @file home_screen.h
+ * @brief Main menu and lobby screen rendering.
+ *
+ * Renders the home screen interface with options for playing, accessing the shop,
+ * viewing player stats, and initiating online matchmaking.
+ */
+
 #ifndef HOME_SCREEN_H
 #define HOME_SCREEN_H
 
 #include "types.h"
 
 /**
- * @brief Renders the home screen UI using the provided assets and player state.
+ * @brief Render the home/main menu screen.
  *
- * Draws the home screen interface based on the current game settings, player
- * data, and transition state. The loading progress and transition alpha control
- * visual feedback during asynchronous asset loading or screen transitions.
+ * Displays the menu interface with the player's profile information, level, currency,
+ * and buttons to start game, visit shop, or enter online matchmaking. Handles all
+ * input for menu navigation and selection.
  *
- * @param assets         Pointer to the shared assets required for rendering.
- * @param player         Pointer to the player data used to personalize the UI.
- * @param currentScreen  Pointer to the current game screen state for
- * context-sensitive updates.
- * @param loadingProgress Pointer to the loading progress value to display
- * progress UI.
- * @param transitionAlpha Alpha value to apply for transition effects between
- * screens.
- * @param settings       Pointer to the game settings that affect home screen
- * presentation.
+ * @param assets Pointer to shared assets for textures and fonts.
+ * @param player Player data for profile display (level, souls, username).
+ * @param currentScreen Pointer to current screen for navigation handling.
+ * @param loadingProgress Pointer to loading progress value for async operations.
+ * @param transitionAlpha Current screen transition alpha for fade effects [0.0, 1.0].
+ * @param settings Game settings including online state and navigation flags.
  */
 void DrawHomeScreen(Assets* assets, PlayerData* player,
 					GameScreen* currentScreen, float* loadingProgress,

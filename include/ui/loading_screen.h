@@ -1,22 +1,2 @@
-#ifndef LOADING_SCREEN_H
-#define LOADING_SCREEN_H
-
-#include "types.h"
-
 /**
- * Renders the loading screen, updating visuals according to the current assets,
- * player data, screen state, loading progress, and game settings.
- *
- * @param assets Pointer to the shared assets required for rendering.
- * @param player Pointer to the player data used for contextual information.
- * @param currentScreen Pointer to the current game screen state.
- * @param loadingProgress Pointer to the float representing overall loading
- * progress.
- * @param settings Pointer to the active game settings affecting the loading
- * screen.
- */
-void DrawLoadingScreen(Assets* assets, PlayerData* player,
-					   GameScreen* currentScreen, float* loadingProgress,
-					   GameSettings* settings);
-
-#endif // LOADING_SCREEN_H
+ * @file loading_screen.h\n * @brief Loading/matchmaking screen with progress indication.\n *\n * Displays a loading screen with progress bar and status messages for asset\n * loading, matchmaking wait, and online connection establishment.\n */\n\n#ifndef LOADING_SCREEN_H\n#define LOADING_SCREEN_H\n\n#include \"types.h\"\n\n/**\n * @brief Render the loading/matchmaking screen.\n *\n * Shows loading progress and status messages for network initialization and\n * matchmaking. Displays live network status updates and connection state.\n *\n * @param assets Pointer to shared assets (textures, fonts).\n * @param player Pointer to player data for context.\n * @param currentScreen Pointer to current screen for state management.\n * @param loadingProgress Pointer to progress value [0.0, 1.0].\n * @param settings Game settings including online status and error messages.\n */\nvoid DrawLoadingScreen(Assets* assets, PlayerData* player,\n\t\t\t\t   GameScreen* currentScreen, float* loadingProgress,\n\t\t\t\t   GameSettings* settings);\n\n#endif // LOADING_SCREEN_H

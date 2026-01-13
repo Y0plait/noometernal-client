@@ -1,18 +1,41 @@
+/**
+ * @file ui.h
+ * @brief UI resource management and screen rendering interface.
+ *
+ * Coordinates loading/unloading of all game assets (textures, fonts, audio) and
+ * provides the public interface for all screen rendering functions. Acts as the
+ * central hub for UI-related operations.
+ */
+
 #ifndef UI_H
 #define UI_H
 
 #include "types.h"
 
-// Asset management
-void LoadAssets(Assets* assets);
 /**
- * @brief Releases all resources held by the given assets container.
+ * @brief Load all game assets from disk.
  *
- * @param assets Pointer to the assets structure whose resources are to be unloaded.
+ * Attempts to load textures, fonts, audio streams, and video files. Sets appropriate
+ * success flags in the Assets structure for each resource. Gracefully handles missing
+ * files by skipping them while logging warnings, allowing the application to continue
+ * with fallback rendering.
+ *
+ * @param assets Pointer to the Assets structure to populate with loaded resources.
+ */
+void LoadAssets(Assets* assets);
+
+/**
+ * @brief Unload and release all previously loaded assets.
+ *
+ * Frees all textures, fonts, music streams, and video media. Must be called exactly
+ * once during shutdown before closing the rendering context. Safe to call multiple
+ * times if needed, but only on assets that were successfully loaded.
+ *
+ * @param assets Pointer to the Assets structure containing resources to release.
  */
 void UnloadAssets(Assets* assets);
 
-// Include all screen headers
+/* Screen rendering headers */
 #include "ui/ui_utils.h"
 #include "ui/home_screen.h"
 #include "ui/shop_screen.h"

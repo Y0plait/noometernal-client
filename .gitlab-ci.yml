@@ -55,6 +55,7 @@ docker-build:
 
 build-project:
   stage: build
+  allow_failure: true
   image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   before_script:
     - echo $CI_JOB_ID

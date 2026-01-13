@@ -1,11 +1,27 @@
+/**
+ * @file settings_ui.c
+ * @brief Implementation of settings UI panel and button rendering.
+ *
+ * Provides functions to render an overlay settings button and a modal settings panel
+ * with audio volume, SFX volume, music toggle, and FPS display controls.
+ */
+
 #include "settings_ui.h"
-#include "ui.h" // For DrawDoomText if needed, or we can duplicate/move it.
-// Assuming DrawDoomText is available via ui.h or we need to include it.
-// Checking main.c includes: "ui.h" is there.
+#include "ui.h"
 
 #define SCREEN_WIDTH 1600
 #define SCREEN_HEIGHT 800
 
+/**
+ * @brief Render settings button in top-right corner with interaction handling.
+ *
+ * Draws a small clickable settings icon. Toggles panel visibility on click.
+ * Uses transition alpha for fade effects during screen transitions.
+ *
+ * @param assets Pointer to Assets (for button texture).
+ * @param transitionAlpha Screen transition fade alpha [0.0, 1.0].
+ * @param showSettings Pointer to panel visibility flag (toggled on click).
+ */
 void DrawSettingsButton(Assets* assets, float transitionAlpha,
 						bool* showSettings) {
 	Vector2 mousePos = GetMousePosition();

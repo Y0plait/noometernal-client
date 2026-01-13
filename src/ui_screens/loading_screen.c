@@ -1,24 +1,23 @@
 /**
- * @brief Renders the loading screen with a rotating coin, progress tracking,
- * particle decorations, and a cancel button.
+ * @file loading_screen.c
+ * @brief Implementation of the loading/matchmaking screen.
  *
- * This function displays an overlay covering the entire viewport, draws the
- * selected coin texture centered on the screen with a smooth rotation,
- * increments and clamps the loading progress, renders decorative particle
- * circles beneath the coin, and updates transition targets when loading
- * completes. It also draws a cancel button that transitions back to the home
- * screen when clicked.
+ * Renders a loading screen with animated coin, progress bar, decorative particles,
+ * and options to cancel matchmaking or loading operations.
+ */
+
+/**
+ * @brief Render the loading screen with progress indicator.
  *
- * @param assets Pointer to the loaded asset bundle containing textures, fonts,
- * and button graphics.
- * @param player Pointer to the player data, including the selected coin index
- * for display.
- * @param currentScreen Pointer to the current GameScreen (unused in this
- * implementation but kept for API consistency).
- * @param loadingProgress Pointer to the current loading progress ratio
- * [0.0, 1.0]; this function increments it over time.
- * @param settings Pointer to the runtime settings structure used to trigger
- * screen transitions.
+ * Displays animated loading visualization with rotating coin, progress bar,
+ * and status messages for asset loading or matchmaking. Provides cancel button
+ * for user interruption.
+ *
+ * @param assets Pointer to loaded assets (coin textures, fonts).
+ * @param player Pointer to player data for selected coin display.
+ * @param currentScreen Pointer to current screen.
+ * @param loadingProgress Pointer to loading progress [0.0, 1.0].
+ * @param settings Pointer to game settings including online status.
  */
 #include "ui/loading_screen.h"
 #include "ui/ui_utils.h"

@@ -1,31 +1,29 @@
 /**
  * @file ui.c
- * @brief Handles loading and unloading of UI-related assets for the Doom
- * Eternal-themed client.
+ * @brief Implementation of asset loading and unloading for UI rendering.
+ *
+ * Loads textures, fonts, audio streams, and video content from disk into memory.
+ * Gracefully handles missing files and provides fallback rendering capabilities.
  */
 
 /**
- * @brief Loads required UI assets such as textures, fonts, music, and video
- * content.
+ * @brief Load all game assets from disk.
  *
- * This function initializes the asset flags, attempts to load textures and
- * media files from the expected asset paths, and configures media buffers for
- * smoother playback. It also sets texture filters for loaded fonts to improve
- * rendering quality.
+ * Attempts to load all textures, fonts, music, and video files from the assets
+ * directory. Sets appropriate flags in the Assets structure for each successfully
+ * loaded resource. Missing files are logged but do not prevent application startup.
+ * Video queue buffers are configured for smooth playback.
  *
- * @param assets Pointer to the Assets structure that will be populated with
- * loaded resources.
+ * @param assets Pointer to Assets structure to populate with loaded resources.
  */
 
 /**
- * @brief Unloads all previously loaded UI assets.
+ * @brief Unload and release all previously loaded assets.
  *
- * Symmetrically frees textures, fonts, music streams, and video media that were
- * successfully loaded, ensuring that resources are released cleanly before the
- * application exits or reloads.
+ * Frees all textures, fonts, music streams, and video media that were successfully
+ * loaded. Must be called during shutdown. Safe to call multiple times.
  *
- * @param assets Pointer to the Assets structure containing the resources to be
- * released.
+ * @param assets Pointer to Assets structure containing resources to release.
  */
 #include "ui.h"
 #include <stdio.h>

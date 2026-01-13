@@ -1,4 +1,12 @@
 /**
+ * @file gameover_screen.c
+ * @brief Implementation of the defeat/game over screen.
+ *
+ * Displays game over message, match statistics, selected coin preview, and
+ * buttons for retrying or returning to menu.
+ */
+
+/**
  * @brief Renders the Game Over screen, including the background, selected coin
  * display, statistics, and interactive buttons.
  *

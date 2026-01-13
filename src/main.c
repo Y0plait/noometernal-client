@@ -1,13 +1,43 @@
 /**
- * @brief Entry point for the NoomEternal client.
+ * @file main.c
+ * @brief Entry point and main event loop for the NoomEternal client application.
  *
- * Initializes the window, audio, configuration, assets, and game state.
- * Handles the main loop, including screen transitions, audio playback,
- * UI rendering, settings updates, and game logic updates, while respecting
- * the user's configuration preferences. On exit, saves configuration,
- * unloads assets, shuts down audio (if available), and closes the window.
+ * Initializes all subsystems (window, audio, configuration, assets, network),
+ * manages the main game loop with screen transitions, and handles cleanup on exit.
+ * The main loop processes network events asynchronously, updates game state,
+ * renders the current screen, and manages audio playback.
  *
- * @return Exit status code (0 if successful).
+ * @mainpage NoomEternal - Client
+ *
+ * A Doom Eternal-inspired game client with raylib-based rendering and EMAP
+ * network protocol support for online multiplayer gameplay.
+ */
+
+/**
+ * @brief Main entry point for the NoomEternal client application.
+ *
+ * Performs complete application initialization:
+ * - Initializes raylib window (1600x800, 60 FPS target)
+ * - Sets up audio device (gracefully handles unavailability)
+ * - Loads client configuration from INI file
+ * - Initializes player data and game state
+ * - Creates network client context
+ * - Loads all game assets
+ *
+ * Main loop:
+ * - Processes non-blocking network messages
+ * - Handles screen transitions with fade effects
+ * - Updates game logic and input handling
+ * - Renders current screen
+ * - Updates background music
+ *
+ * Cleanup:
+ * - Saves configuration to disk
+ * - Unloads all assets
+ * - Closes audio device
+ * - Closes window
+ *
+ * @return Exit status code (0 on success, non-zero on error).
  */
 #include "audio_manager.h"
 #include "config.h"

@@ -1,4 +1,11 @@
 /**
+ * @file ui_utils.c
+ * @brief Implementation of UI utility functions.
+ *
+ * Provides helper functions for hitbox calculations and custom font text rendering.
+ */
+
+/**
  * @brief Creates a hitbox centered inside the provided button rectangle, scaled
  * by a given ratio.
  *
