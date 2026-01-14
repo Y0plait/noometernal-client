@@ -1,8 +1,6 @@
 # NoomEternal - Client
 
-[![pipeline status](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/badges/main/pipeline.svg)](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/-/commits/main)
-
-[![Latest Release](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/-/badges/release.svg)](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/-/releases)
+[![pipeline status](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/badges/main/pipeline.svg)](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/-/commits/main) [![Latest Release](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/-/badges/release.svg)](https://gitlab.com/sco-chartreux/3ics-25-26/moulin-anton/projet-c/noometernal-client/-/releases)
 
 ## Vue d'ensemble
 
@@ -39,7 +37,7 @@
 └─────────────────────────────────────────────────┘
 ```
 
-## Flux de fonctionnement
+## Fonctionnement
 
 ### 1. Initialisation
 
@@ -114,8 +112,9 @@ NoomEternal-Client/
 
 - **raylib** : Framework graphique pour le rendu et l'entrée utilisateur
 - **raylib-media** : Support de la vidéo et audio en streaming
+- **ffmpeg**: Librairies videos pour raylib-media
 - **EMAP** : Protocole de communication réseau structuré
-- **libc standard** : Fonctions réseau POSIX (sockets)
+- **librairies UI (debian)**: `libxcursor-dev`, `libxtst-dev`, `libxinerama-dev`, `libgl1-mesa-dev`.
 
 ## Compilation et exécution
 
