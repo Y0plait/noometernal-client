@@ -23,7 +23,7 @@
  * Main loop:
  * - Processes non-blocking network messages
  * - Handles screen transitions with fade effects
- * - Updates game logic and input handling
+ * - Updates game logic and input handling123
  * - Renders current screen
  * - Updates background music
  *

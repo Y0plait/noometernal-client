@@ -1,84 +1,3 @@
-/**
- * @brief Establish a connection to the game server and perform the initial
- * handshake.
- *
- * @param client Pointer to the NetworkClient to configure.
- * @param server_ip The IP address of the server to connect to.
- * @param port The port number to use for the connection.
- * @param username The username to present to the server.
- * @param player Pointer to the PlayerData structure to populate from the server
- * response.
- * @return true on successful connection and handshake, false on failure
- * (error_message is set).
- */
-
-/**
- * @brief Send a request to join a game session on the server.
- *
- * @param client Pointer to the connected NetworkClient.
- * @return true when the game join request is acknowledged, false otherwise.
- */
-
-/**
- * @brief Poll the server while waiting for the game to start from the lobby.
- *
- * @param client Pointer to the client in the lobby state.
- * @param game Pointer to the GameState to initialize when the game starts.
- * @return true while still waiting or on recoverable notifications, false when
- * the game is ready (or on fatal error).
- */
-
-/**
- * @brief Send a move to the server when it is the client’s turn.
- *
- * @param client Pointer to the active NetworkClient in a game.
- * @param coin_index Index of the coin being moved.
- * @param target_pos Position to move the coin to.
- * @return true when the move request was successfully sent, false on validation
- * or send errors.
- */
-
-/**
- * @brief Process incoming EMAP messages from the server during a game session.
- *
- * @param client Pointer to the client whose state will be updated.
- * @param game Pointer to the game state to keep in sync with the server.
- * @param player Pointer to the player data used when sending final updates.
- * @return true on success, false if a fatal network error occurs.
- */
-
-/**
- * @brief Cleanly disconnect from the server, sending any final player updates
- * if necessary.
- *
- * @param client Pointer to the NetworkClient to disconnect.
- * @param player Pointer to the player data to send before closing the
- * connection (when applicable).
- */
-
-/**
- * @brief Query whether it is currently the client’s turn to play.
- *
- * @param client Pointer to the active NetworkClient.
- * @return true if it is the client’s turn and the client is in a game, false
- * otherwise.
- */
-
-/**
- * @brief Retrieve the current network state of the client.
- *
- * @param client Pointer to the NetworkClient whose state is requested.
- * @return The current NetworkState enumeration value.
- */
-
-/**
- * @brief Obtain the most recent network error message.
- *
- * @param client Pointer to the NetworkClient containing the error message.
- * @return A string describing the last network error, or an empty string if
- * none.
- */
-
 // Feature test macro for POSIX functions on Linux
 #define _POSIX_C_SOURCE 200112L
 
@@ -99,7 +18,15 @@
 
 #define RECV_TIMEOUT_MS 100
 
-// Helper to set socket to non-blocking mode
+/**
+ * @brief Configure a socket file descriptor to non-blocking mode.
+ *
+ * Sets the O_NONBLOCK flag on the socket using fcntl, allowing read/write
+ * operations to return immediately rather than blocking.
+ *
+ * @param fd File descriptor of the socket to configure.
+ * @return 0 on success, -1 on error.
+ */
 static int set_nonblocking(int fd) {
 	int flags = fcntl(fd, F_GETFL, 0);
 	if (flags == -1)
@@ -107,6 +34,16 @@ static int set_nonblocking(int fd) {
 	return fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 }
 
+/**
+ * @brief Update local player profile data from server payload.
+ *
+ * Synchronizes player statistics (level, XP, currency) and skin ownership
+ * from a server payload. Ensures selected skin is valid; falls back to first
+ * owned skin if necessary. Marks profile as ready.
+ *
+ * @param player Pointer to PlayerData to update.
+ * @param payload Pointer to server payload containing updated player info.
+ */
 static void client_update_profile(PlayerData* player,
 								  const EMAP_PayloadPlayerDataUpdate* payload) {
 	if (!player || !payload) {
@@ -142,7 +79,20 @@ static void client_update_profile(PlayerData* player,
 	player->profileReady = true;
 }
 
-// Helper to receive with timeout (non-blocking)
+/**
+ * @brief Receive and decode an EMAP message from a non-blocking socket.
+ *
+ * Peeks at socket buffer to verify a complete packet is available before
+ * reading. Decodes the EMAP message and optionally stores raw payload bytes.
+ * Handles incomplete packets gracefully.
+ *
+ * @param sock Non-blocking socket to read from.
+ * @param msg_out Pointer to EMAP_Message to populate with decoded data.
+ * @param raw_payload Optional buffer to store raw payload bytes.
+ * @param raw_len Pointer to store actual payload size (may be NULL).
+ * @param raw_capacity Maximum size of raw_payload buffer.
+ * @return 0 on success, -1 on error, -2 if no complete packet available.
+ */
 static int recv_message_nonblocking(int sock, EMAP_Message* msg_out,
 									uint8_t* raw_payload, uint16_t* raw_len,
 									size_t raw_capacity) {
@@ -236,6 +186,11 @@ static int recv_message_nonblocking(int sock, EMAP_Message* msg_out,
 	return result;
 }
 
+/**
+ * @brief Initialize a NetworkClient structure.
+ *
+ * @param client Pointer to the NetworkClient to initialize.
+ */
 void NetworkClient_Init(NetworkClient* client) {
 	client->socket_fd = -1;
 	client->state = NET_DISCONNECTED;
@@ -245,6 +200,19 @@ void NetworkClient_Init(NetworkClient* client) {
 	client->player_id = 0;
 }
 
+/**
+ * @brief Establish a connection to the game server and perform the initial
+ * handshake.
+ *
+ * @param client Pointer to the NetworkClient to configure.
+ * @param server_ip The IP address of the server to connect to.
+ * @param port The port number to use for the connection.
+ * @param username The username to present to the server.
+ * @param player Pointer to the PlayerData structure to populate from the server
+ * response.
+ * @return true on successful connection and handshake, false on failure
+ * (error_message is set).
+ */
 bool NetworkClient_Connect(NetworkClient* client, const char* server_ip,
 						   int port, const char* username, PlayerData* player) {
 	printf("[NETWORK] Starting connection to %s:%d as '%s'\n", server_ip, port,
@@ -517,6 +485,12 @@ bool NetworkClient_Connect(NetworkClient* client, const char* server_ip,
 	return true;
 }
 
+/**
+ * @brief Send a request to join a game session on the server.
+ *
+ * @param client Pointer to the connected NetworkClient.
+ * @return true when the game join request is acknowledged, false otherwise.
+ */
 bool NetworkClient_JoinGame(NetworkClient* client) {
 	if (client->state != NET_CONNECTED) {
 		snprintf(client->error_message, sizeof(client->error_message),
@@ -568,6 +542,14 @@ bool NetworkClient_JoinGame(NetworkClient* client) {
 	return true;
 }
 
+/**
+ * @brief Poll the server while waiting for the game to start from the lobby.
+ *
+ * @param client Pointer to the client in the lobby state.
+ * @param game Pointer to the GameState to initialize when the game starts.
+ * @return true while still waiting or on recoverable notifications, false when
+ * the game is ready (or on fatal error).
+ */
 bool NetworkClient_WaitForGame(NetworkClient* client, GameState* game) {
 	if (client->state != NET_IN_LOBBY) {
 		return false;
@@ -629,6 +611,15 @@ bool NetworkClient_WaitForGame(NetworkClient* client, GameState* game) {
 	return true;
 }
 
+/**
+ * @brief Send a move to the server when it is the client's turn.
+ *
+ * @param client Pointer to the active NetworkClient in a game.
+ * @param coin_index Index of the coin being moved.
+ * @param target_pos Position to move the coin to.
+ * @return true when the move request was successfully sent, false on validation
+ * or send errors.
+ */
 bool NetworkClient_SendMove(NetworkClient* client, uint8_t coin_index,
 							uint8_t target_pos) {
 	if (client->state != NET_IN_GAME) {
@@ -669,7 +660,14 @@ bool NetworkClient_SendMove(NetworkClient* client, uint8_t coin_index,
 	client->waiting_for_ack = true;
 	return true;
 }
-
+/**
+ * @brief Send a shop action request to the server.
+ *
+ * @param client Pointer to the connected NetworkClient.
+ * @param action The shop action to perform.
+ * @param skin_index The index of the skin to act upon.
+ * @return true on successful send, false on error.
+ */
 bool NetworkClient_SendShopAction(NetworkClient* client, uint8_t action,
 								  uint8_t skin_index) {
 	if (!client) {
@@ -714,6 +712,14 @@ bool NetworkClient_SendShopAction(NetworkClient* client, uint8_t action,
 	return true;
 }
 
+/**
+ * @brief Process incoming EMAP messages from the server during a game session.
+ *
+ * @param client Pointer to the client whose state will be updated.
+ * @param game Pointer to the game state to keep in sync with the server.
+ * @param player Pointer to the player data used when sending final updates.
+ * @return true on success, false if a fatal network error occurs.
+ */
 bool NetworkClient_ProcessMessages(NetworkClient* client, GameState* game,
 								   PlayerData* player) {
 	bool handleGameMessages =
@@ -841,6 +847,12 @@ bool NetworkClient_ProcessMessages(NetworkClient* client, GameState* game,
 	return true;
 }
 
+/**
+ * @brief Cleanly disconnect from the server, sending any final player updates
+ * if necessary.
+ *
+ * @param client Pointer to the NetworkClient to disconnect.
+ */
 void NetworkClient_Disconnect(NetworkClient* client) {
 	if (!client) {
 		return;
@@ -857,14 +869,34 @@ void NetworkClient_Disconnect(NetworkClient* client) {
 	client->error_message[0] = '\0';
 }
 
+/**
+ * @brief Query whether it is currently the client's turn to play.
+ *
+ * @param client Pointer to the active NetworkClient.
+ * @return true if it is the client's turn and the client is in a game, false
+ * otherwise.
+ */
 bool NetworkClient_IsOurTurn(NetworkClient* client) {
 	return client->is_our_turn && client->state == NET_IN_GAME;
 }
 
+/**
+ * @brief Retrieve the current network state of the client.
+ *
+ * @param client Pointer to the NetworkClient whose state is requested.
+ * @return The current NetworkState enumeration value.
+ */
 NetworkState NetworkClient_GetState(NetworkClient* client) {
 	return client->state;
 }
 
+/**
+ * @brief Obtain the most recent network error message.
+ *
+ * @param client Pointer to the NetworkClient containing the error message.
+ * @return A string describing the last network error, or an empty string if
+ * none.
+ */
 const char* NetworkClient_GetError(NetworkClient* client) {
 	return client->error_message;
 }

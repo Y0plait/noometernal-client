@@ -38,6 +38,19 @@
    ======================== GAME OVER SCREEN ===================
    ============================================================ */
 
+/**
+ * @brief Calculate the X position to center text horizontally on screen.
+ *
+ * Measures the text width using the provided font and computes the starting
+ * X coordinate to center it. Falls back to simple calculation if font is not
+ * loaded.
+ *
+ * @param font The Raylib Font to use for text measurement.
+ * @param fontLoaded Whether the font was successfully loaded.
+ * @param text The text string to measure.
+ * @param screenWidth The width of the screen or target area.
+ * @return The X coordinate for centered text placement.
+ */
 static float GetCenteredTextX(Font font, bool fontLoaded, const char* text,
 							  float fontSize, float totalWidth) {
 	if (fontLoaded) {

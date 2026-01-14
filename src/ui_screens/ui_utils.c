@@ -41,8 +41,18 @@
 #include "ui/ui_utils.h"
 #include <raylib.h>
 
-// Utility helper that builds a centered hitbox scaled down from the original
-// button ratio: 0.0 to 1.0, where 0.5 equals half of the original size
+/**
+ * @brief Create a scaled hitbox centered within a button rectangle.
+ *
+ * Reduces the button size by the specified ratio and centers the resulting
+ * hitbox within the original button bounds. Useful for creating smaller
+ * clickable areas than the visual button size.
+ *
+ * @param btn The original button rectangle.
+ * @param ratio Scaling factor (0.0 to 1.0), where 0.5 creates a hitbox half
+ *             the original size.
+ * @return Rectangle containing the centered, scaled hitbox.
+ */
 Rectangle GetCenteredHitbox(Rectangle btn, float ratio) {
 	float newWidth = btn.width * ratio;
 	float newHeight = btn.height * ratio;
@@ -52,9 +62,32 @@ Rectangle GetCenteredHitbox(Rectangle btn, float ratio) {
 	return (Rectangle){btn.x + offsetX, btn.y + offsetY, newWidth, newHeight};
 }
 
-// No reduction applied; use the full button bounds
+/**
+ * @brief Return the full button rectangle as the hitbox.
+ *
+ * Passthrough function that returns the button bounds unchanged, useful for
+ * consistency with GetCenteredHitbox when no scaling is desired.
+ *
+ * @param btn The button rectangle to use as hitbox.
+ * @return The button rectangle unchanged.
+ */
 Rectangle GetFullHitbox(Rectangle btn) { return btn; }
 
+/**
+ * @brief Draw styled text with font fallback support.
+ *
+ * Draws text using the provided custom font if loaded; otherwise falls back
+ * to the default Raylib font. Automatically applies letter spacing based on
+ * font size.
+ *
+ * @param font The Raylib Font to use (ignored if fontLoaded is false).
+ * @param fontLoaded Boolean indicating whether the font is ready to use.
+ * @param text The text string to draw.
+ * @param x Screen X coordinate for text position.
+ * @param y Screen Y coordinate for text position.
+ * @param fontSize The font size in pixels.
+ * @param color The color to draw the text in.
+ */
 void DrawDoomText(Font font, bool fontLoaded, const char* text, int x, int y,
 				  int fontSize, Color color) {
 	if (fontLoaded) {

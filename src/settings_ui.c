@@ -54,6 +54,18 @@ void DrawSettingsButton(Assets* assets, float transitionAlpha,
 	}
 }
 
+/**
+ * @brief Render the settings panel overlay with configuration controls.
+ *
+ * Displays a modal panel with sliders for music volume, SFX volume, toggles for
+ * music enable/disable and FPS display, and a close button. Updates GameSettings
+ * based on user interaction.
+ *
+ * @param assets Pointer to Assets for rendering.
+ * @param settings Pointer to GameSettings to read and update.
+ * @param transitionAlpha Screen transition fade alpha [0.0, 1.0].
+ * @param showSettings Pointer to panel visibility flag (toggled by close button).
+ */
 void DrawSettingsPanel(Assets* assets, GameSettings* settings,
 					   bool audioAvailable, bool* showSettings) {
 	Vector2 mousePos = GetMousePosition();

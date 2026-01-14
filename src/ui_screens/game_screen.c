@@ -34,6 +34,19 @@
    ========================= GAME SCREEN =======================
    ============================================================ */
 
+/**
+ * @brief Validate a move on the game board from client-side perspective.
+ *
+ * Checks that the source position contains a coin, destination is empty,
+ * destination index is less than source (moving toward position 0), and the
+ * destination is not blocked by a coin to its left. Used for client-side
+ * validation before sending to server.
+ *
+ * @param game Pointer to GameState containing the board.
+ * @param fromIndex Index of the coin to move (0-11).
+ * @param toIndex Destination index (0-11).
+ * @return true if the move is valid, false otherwise.
+ */
 static bool ClientMoveIsValid(const GameState* game, int fromIndex,
 							  int toIndex) {
 	if (!game) {
